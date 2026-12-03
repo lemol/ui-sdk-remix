@@ -1,0 +1,52 @@
+.meter {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 340px);
+}
+
+.meter-stack {
+  display: grid;
+  gap: 20px;
+  width: min(100%, 340px);
+}
+
+.meter-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.meter-label {
+  font-weight: 500;
+}
+
+.meter-value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-track {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--subtle);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Core sizes the indicator with an inline width, from --meter-value on the root. */
+.meter-indicator {
+  position: absolute;
+  inset-block: 0;
+  border-radius: inherit;
+  background: var(--highlight);
+}
+
+.meter[data-level="high"] .meter-indicator {
+  background: var(--warning);
+}
+
+.meter[data-level="critical"] .meter-indicator {
+  background: var(--danger);
+}

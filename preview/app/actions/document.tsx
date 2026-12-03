@@ -1,0 +1,57 @@
+import type { ScriptEntry } from "remix/assets"
+import { unsafeHTML, type Handle, type RemixNode } from "remix/component"
+import { ImportMap } from "remix/component/server"
+import { getHref, getMainScriptEntry } from "../assets.ts"
+
+export type DocumentProps = {
+  title: string
+  description?: string
+  scriptEntry: ScriptEntry
+  /** Stylesheet URLs, the site's first. */
+  styles: string[]
+  children?: RemixNode
+}
+
+/**
+ * Applies the saved theme before the first paint, so a dark page never
+ * flashes light. The theme switch keeps it up to date afterwards.
+ */
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`
+
+export function Document(handle: Handle<DocumentProps>) {
+  return () => {
+    const { title, description, scriptEntry, styles, children } = handle.props
+    const { href, importMap, preloads } = scriptEntry
+    return (
+      <html lang="en">
+        <head>
+          <meta charSet="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <title>{title}</title>
+          {description && <meta name="description" content={description} />}
+          <meta name="color-scheme" content="light dark" />
+          <script innerHTML={unsafeHTML(themeScript)} />
+          {styles.map((style) => (
+            <link key={style} rel="stylesheet" href={style} />
+          ))}
+          <ImportMap value={importMap} />
+          {preloads.map((preload) => (
+            <link key={preload} rel="modulepreload" href={preload} />
+          ))}
+          <script type="module" src={href} />
+        </head>
+        <body>{children}</body>
+      </html>
+    )
+  }
+}
+
+/** What every page's document needs: the browser entry and the site's stylesheet, plus `styles`. */
+export async function documentAssets(styles: string[] = []) {
+  const [scriptEntry, site, ...rest] = await Promise.all([
+    getMainScriptEntry(),
+    getHref("ui/public/site.css"),
+    ...styles.map((style) => getHref(style)),
+  ])
+  return { scriptEntry, styles: [site, ...rest] }
+}

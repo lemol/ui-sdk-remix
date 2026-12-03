@@ -1,0 +1,70 @@
+.accordion {
+  width: min(100%, 420px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.accordion-item + .accordion-item {
+  border-top: 1px solid var(--border);
+}
+
+.accordion-header {
+  margin: 0;
+  font: inherit;
+}
+
+.accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.accordion-trigger:hover {
+  background: var(--subtle);
+}
+
+.accordion-trigger[data-disabled] {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
+.accordion-chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--muted);
+  transition: rotate 200ms;
+}
+
+.accordion-trigger[aria-expanded="true"] .accordion-chevron {
+  rotate: 180deg;
+}
+
+/* Core measures the panel into --accordion-panel-height, so its height can animate. */
+.accordion-panel {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+  color: var(--muted);
+  transition: height 200ms ease;
+}
+
+.accordion-panel[data-starting-style],
+.accordion-panel[data-ending-style] {
+  height: 0;
+}
+
+.accordion-panel p {
+  margin: 0;
+  padding: 0 16px 14px;
+}

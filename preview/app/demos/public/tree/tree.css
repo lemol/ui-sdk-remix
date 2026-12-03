@@ -1,0 +1,133 @@
+.tree-demo {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 300px);
+}
+
+.tree {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  font-size: 14px;
+}
+
+/* Each item holds its row (the label) and, for a branch, its group. */
+.tree [data-slot="tree-item"] {
+  outline: none;
+}
+
+.tree [data-slot="tree-group"] {
+  margin-left: 14px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+
+.tree [data-slot="tree-label"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 2px;
+  border-radius: var(--radius-small);
+  cursor: default;
+  user-select: none;
+}
+
+.tree [data-slot="tree-label"]:hover {
+  background: var(--subtle);
+}
+
+.tree [data-slot="tree-item"]:focus-visible > [data-slot="tree-label"] {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.tree [data-slot="tree-item"][data-selected] > [data-slot="tree-label"] {
+  background: var(--highlight-soft);
+  color: var(--highlight);
+}
+
+.tree [data-slot="tree-item"][data-disabled] > [data-slot="tree-label"] {
+  color: var(--faint);
+}
+
+.tree-indicator,
+.tree-indicator-space,
+.tree [data-slot="tree-indicator"] {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--muted);
+}
+
+.tree-indicator svg {
+  width: 14px;
+  height: 14px;
+  transition: rotate 150ms;
+}
+
+.tree [data-slot="tree-item"][data-expanded] > [data-slot="tree-label"] .tree-indicator svg {
+  rotate: 90deg;
+}
+
+.tree-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--muted);
+}
+
+/* Rows the tree renders from data: a checkbox, then the label. */
+.tree-data [data-slot="tree-item"] {
+  position: relative;
+}
+
+.tree-data [data-slot="tree-item"] > [data-slot="tree-label"] {
+  padding-left: 30px;
+}
+
+.tree [data-slot="tree-checkbox"] {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+
+.tree [data-slot="tree-checkbox"][data-checked],
+.tree [data-slot="tree-checkbox"][data-indeterminate] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.tree [data-slot="tree-checkbox"][data-checked]::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid var(--accent-foreground);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+
+.tree [data-slot="tree-checkbox"][data-indeterminate]::after {
+  content: "";
+  width: 8px;
+  height: 1.5px;
+  background: var(--accent-foreground);
+}
+
+.tree-output {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}

@@ -1,0 +1,81 @@
+import { createLocalStorage, createPreference } from "@ui-sdk/core"
+import { clientEntry, type Handle } from "remix/component"
+import { Preferences, usePreference } from "ui-sdk-remix/preferences"
+import { Toggle, ToggleGroup } from "ui-sdk-remix/toggle"
+
+// Not global: the attributes go on the Preferences element, so they style only what's inside it.
+const density = createPreference({
+  values: ["comfortable", "compact"],
+  defaultValue: "comfortable",
+  attribute: "data-density",
+  storage: createLocalStorage("preview-reading-density"),
+})
+
+const textSize = createPreference({
+  values: ["small", "medium", "large"],
+  defaultValue: "medium",
+  attribute: "data-text-size",
+  storage: createLocalStorage("preview-reading-text-size"),
+})
+
+/** What a choice needs of a preference, whatever its values. */
+type Choosable = {
+  values: readonly string[]
+  initialState: { value: string }
+  get(): { value: string }
+  set(value: string): void
+  subscribe(listener: () => void): () => void
+}
+
+function Choice(handle: Handle<{ label: string; preference: Choosable }>) {
+  const state = usePreference(handle, handle.props.preference)
+  return () => {
+    const { label, preference } = handle.props
+    return (
+      <div class="preferences-choice">
+        <span class="preferences-label">{label}</span>
+        <ToggleGroup
+          class="preferences-options"
+          aria-label={label}
+          value={[state().value]}
+          onValueChange={(value) => {
+            if (value[0]) preference.set(value[0])
+          }}
+        >
+          {preference.values.map((option) => (
+            <Toggle key={option} class="preferences-option" value={option}>
+              {option[0]!.toUpperCase() + option.slice(1)}
+            </Toggle>
+          ))}
+        </ToggleGroup>
+      </div>
+    )
+  }
+}
+
+export const PreferencesDemo = clientEntry(import.meta.url, function PreferencesDemo() {
+  return () => (
+    <Preferences preferences={[density, textSize]}>
+      <div class="preferences-card">
+        <div class="preferences-controls">
+          <Choice label="Density" preference={density} />
+          <Choice label="Text size" preference={textSize} />
+        </div>
+        <ul class="preferences-inbox">
+          <li>
+            <strong>Release notes</strong>
+            <span>Every component now has a page with a live demo.</span>
+          </li>
+          <li>
+            <strong>Design review</strong>
+            <span>Moved to Thursday at 15:00.</span>
+          </li>
+          <li>
+            <strong>Build passed</strong>
+            <span>137 tests, typecheck and exports.</span>
+          </li>
+        </ul>
+      </div>
+    </Preferences>
+  )
+})

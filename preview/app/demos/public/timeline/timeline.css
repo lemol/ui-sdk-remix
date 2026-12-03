@@ -1,0 +1,115 @@
+.timeline {
+  display: grid;
+  width: min(100%, 420px);
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  column-gap: 14px;
+  padding-bottom: 22px;
+  border-radius: var(--radius-small);
+  outline-offset: 4px;
+}
+
+.timeline-item[data-last] {
+  padding-bottom: 0;
+}
+
+.timeline-marker {
+  grid-column: 1;
+  grid-row: 1;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  margin: 4px 3px 0;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--background);
+}
+
+.timeline-marker[data-complete] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+
+/* The current step gets a ring, and aria-current="step" on its item. */
+.timeline-marker[data-current] {
+  border-color: var(--highlight);
+  box-shadow: 0 0 0 4px var(--highlight-soft);
+}
+
+/* The line runs from each marker down to the next one. */
+.timeline-connector {
+  position: absolute;
+  top: 22px;
+  bottom: 2px;
+  left: 9px;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-connector[data-complete] {
+  background: var(--foreground);
+}
+
+.timeline-connector[data-last] {
+  display: none;
+}
+
+.timeline-body {
+  grid-column: 2;
+  display: grid;
+  gap: 2px;
+}
+
+.timeline-title {
+  font-weight: 550;
+}
+
+.timeline-item[data-upcoming] .timeline-title {
+  color: var(--muted);
+}
+
+.timeline-time {
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.timeline-description {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Horizontal: steps side by side, the line running right. */
+.timeline[data-orientation="horizontal"] {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: min(100%, 620px);
+}
+
+.timeline-item[data-orientation="horizontal"] {
+  grid-template-columns: none;
+  grid-template-rows: 20px auto;
+  row-gap: 10px;
+  padding: 0 12px 0 0;
+}
+
+.timeline-item[data-orientation="horizontal"] .timeline-marker {
+  margin: 3px 0 0;
+}
+
+.timeline-connector[data-orientation="horizontal"] {
+  top: 9px;
+  bottom: auto;
+  left: 22px;
+  right: 6px;
+  width: auto;
+  height: 2px;
+}
+
+.timeline-item[data-orientation="horizontal"] .timeline-body {
+  grid-column: 1;
+  grid-row: 2;
+}

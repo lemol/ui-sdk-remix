@@ -1,0 +1,101 @@
+.date-field {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 300px);
+}
+
+.date-field [data-slot="field"] {
+  display: grid;
+  gap: 6px;
+}
+
+.date-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.date-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.date-input {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-input:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 22%, transparent);
+}
+
+.date-input[data-invalid] {
+  border-color: var(--danger);
+}
+
+.date-input[data-disabled] {
+  opacity: 0.55;
+}
+
+/* Each editable part is an input sized to its digits. */
+.date-input input[data-slot$="-segment"] {
+  width: auto;
+  padding: 2px 1px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  outline: none;
+  caret-color: transparent;
+}
+
+.date-input input[data-slot$="-segment"]:focus {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.date-input input[data-slot$="-segment"]::placeholder {
+  color: var(--faint);
+}
+
+.date-input span[data-slot$="-segment"] {
+  padding: 0 1px;
+  color: var(--faint);
+}
+
+.date-value {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.date-locales {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.date-locale {
+  display: grid;
+  grid-template-columns: 130px auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.date-locale dt {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.date-locale dd {
+  margin: 0;
+}

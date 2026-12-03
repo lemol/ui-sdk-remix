@@ -1,0 +1,100 @@
+.number-field,
+.number-stack {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 240px);
+}
+
+.number-input {
+  display: grid;
+  gap: 6px;
+}
+
+.number-input-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Dragging across the scrub area changes the value. */
+.number-input-scrub {
+  justify-self: start;
+  cursor: ew-resize;
+}
+
+.number-input-scrub .number-input-label {
+  cursor: inherit;
+}
+
+.number-input-group {
+  display: flex;
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.number-input-group:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.number-input-control {
+  flex: 1;
+  min-width: 0;
+  width: 4ch;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+}
+
+.number-input-wide {
+  width: 9ch;
+}
+
+.number-input-button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  border: 0;
+  background: var(--subtle);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.number-input-button:first-child {
+  border-right: 1px solid var(--border);
+}
+
+.number-input-button:last-child {
+  border-left: 1px solid var(--border);
+}
+
+.number-input-button:hover {
+  background: var(--border);
+}
+
+/* At the minimum or maximum, the button that would pass it is disabled. */
+.number-input-button:disabled {
+  color: var(--faint);
+  background: var(--surface);
+  cursor: not-allowed;
+}
+
+.number-input-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.number-input-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}

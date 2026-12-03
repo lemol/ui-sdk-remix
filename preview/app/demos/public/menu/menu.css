@@ -1,0 +1,139 @@
+.menu-demo {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.menu-trigger:hover,
+.menu-trigger[aria-expanded="true"] {
+  background: var(--subtle);
+}
+
+.menu-trigger svg,
+.menu-sub-trigger svg {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.menu-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* Core positions the menu beside its trigger; reset the browser's popover box. */
+.menu-content {
+  min-width: 220px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms, scale 120ms;
+}
+
+.menu-content[data-starting-style],
+.menu-content[data-ending-style] {
+  opacity: 0;
+  scale: 0.97;
+}
+
+/* Items are highlighted with focus or the pointer; data-highlighted marks either. */
+.menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 28px;
+  border-radius: var(--radius-small);
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+
+.menu-item[data-highlighted] {
+  background: var(--subtle);
+}
+
+.menu-item[data-disabled] {
+  color: var(--faint);
+}
+
+.menu-item[data-destructive] {
+  color: var(--danger);
+}
+
+.menu-item[data-destructive][data-highlighted] {
+  background: var(--danger-soft);
+}
+
+.menu-sub-trigger svg {
+  margin-left: auto;
+}
+
+.menu-item [data-slot="menu-shortcut"] {
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.menu-indicator {
+  position: absolute;
+  left: 10px;
+  font-size: 13px;
+}
+
+.menu-label {
+  padding: 6px 10px 4px 28px;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--border);
+}
+
+.menu-context-area {
+  display: grid;
+  place-items: center;
+  width: min(100%, 360px);
+  height: 160px;
+  padding: 16px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  user-select: none;
+}
+
+.menu-context-area[data-open] {
+  border-color: var(--highlight);
+}

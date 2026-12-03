@@ -1,0 +1,87 @@
+.preferences-card {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 420px);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.preferences-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.preferences-choice {
+  display: grid;
+  gap: 6px;
+}
+
+.preferences-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.preferences-options {
+  display: flex;
+  padding: 2px;
+  border-radius: var(--radius-small);
+  background: var(--subtle);
+}
+
+.preferences-option {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.preferences-option[data-pressed] {
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+.preferences-inbox {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text, 14px);
+}
+
+.preferences-inbox li {
+  display: grid;
+  gap: 2px;
+  padding: var(--space, 12px) 0;
+  border-top: 1px solid var(--border);
+}
+
+.preferences-inbox span {
+  color: var(--muted);
+}
+
+/* The preferences' attributes, on the Preferences element, set the variables above. */
+[data-density="compact"] .preferences-inbox {
+  --space: 5px;
+}
+
+[data-density="compact"] .preferences-inbox li {
+  grid-template-columns: 9em 1fr;
+  gap: 8px;
+}
+
+[data-text-size="small"] .preferences-inbox {
+  --text: 12.5px;
+}
+
+[data-text-size="large"] .preferences-inbox {
+  --text: 16.5px;
+}

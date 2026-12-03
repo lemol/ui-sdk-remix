@@ -1,0 +1,327 @@
+import type { Handle, RemixNode } from "remix/component"
+import type { ApiReference, Field, PartDoc, PrimitiveDoc } from "../../docs/api.ts"
+import type { CatalogEntry } from "../../docs/catalog.ts"
+import type { ComponentDoc, Example } from "../../docs/types.ts"
+import { routes } from "../../routes.ts"
+import { highlight, languageOf } from "../../ui/highlight.tsx"
+import { inline } from "../../ui/inline.tsx"
+import type { TocItem } from "../../ui/layout.tsx"
+import { ExampleCode, type ExampleFile } from "../../ui/public/example-code.tsx"
+
+const demos = new URL("../../demos/public/", import.meta.url).pathname
+
+export type LoadedExample = Example & { id: string; files: ExampleFile[] }
+
+const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+
+async function readFile(file: string): Promise<ExampleFile> {
+  const source = (await Bun.file(`${demos}${file}`).text()).trimEnd()
+  const name = file.split("/").pop()!
+  return { name, source, code: highlight(source, languageOf(name)) }
+}
+
+/** Each example with its files, highlighted, for the code tabs. */
+export async function loadExamples(doc: ComponentDoc | undefined): Promise<LoadedExample[]> {
+  if (!doc) return []
+  const styles = doc.styles ? await readFile(doc.styles) : undefined
+  return Promise.all(
+    doc.examples.map(async (example, index) => ({
+      ...example,
+      id: index === 0 ? "demo" : `example-${slugify(example.title)}`,
+      files: [await readFile(example.file), ...(styles ? [styles] : [])],
+    })),
+  )
+}
+
+export function tocFor(doc: ComponentDoc | undefined, examples: LoadedExample[]): TocItem[] {
+  const toc: TocItem[] = [
+    { id: "installation", title: "Installation" },
+    { id: "usage", title: "Usage" },
+  ]
+  if (examples.length > 1) {
+    toc.push({ id: "examples", title: "Examples" })
+    for (const example of examples.slice(1)) toc.push({ id: example.id, title: example.title, depth: 3 })
+  }
+  if (doc?.keyboard?.length) toc.push({ id: "keyboard", title: "Keyboard" })
+  if (doc?.notes) toc.push({ id: "remix-notes", title: "Remix notes" })
+  toc.push({ id: "api-reference", title: "API Reference" })
+  return toc
+}
+
+function CodeBlock(handle: Handle<{ code: string; file?: string; language?: "tsx" | "css" | "sh" }>) {
+  return () => {
+    const { code, file, language } = handle.props
+    return (
+      <figure class="code-block">
+        {file && <figcaption>{file}</figcaption>}
+        <pre>
+          <code>{highlight(code, language ?? (file ? languageOf(file) : "tsx"))}</code>
+        </pre>
+      </figure>
+    )
+  }
+}
+
+function ExampleView(handle: Handle<{ example: LoadedExample; label: string }>) {
+  return () => {
+    const { example, label } = handle.props
+    const Demo = example.component
+    return (
+      <div class="example">
+        <div class="example-preview">
+          <Demo />
+        </div>
+        <ExampleCode label={label} files={example.files} />
+      </div>
+    )
+  }
+}
+
+function FieldTable(handle: Handle<{ fields: Field[]; caption: string; kind: "prop" | "state" }>) {
+  return () => {
+    const { fields, caption, kind } = handle.props
+    return (
+      <div class="table-scroll">
+        <table class="api-table">
+          <caption>{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{kind === "prop" ? "Prop" : "Field"}</th>
+              <th scope="col">Type</th>
+              {kind === "prop" && <th scope="col">Default</th>}
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fields.map((field) => (
+              <tr key={field.name}>
+                <th scope="row">
+                  <code>{field.name}</code>
+                </th>
+                <td>
+                  <code class="api-type">{field.type || "—"}</code>
+                </td>
+                {kind === "prop" && <td>{field.defaultValue ? <code>{field.defaultValue}</code> : "—"}</td>}
+                <td>{field.description ? inline(field.description) : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+}
+
+function StateDetails(handle: Handle<{ name: string; fields: Field[] }>) {
+  return () =>
+    handle.props.fields.length > 0 && (
+      <details class="api-state">
+        <summary>
+          State for <code>render</code> and functions of state
+        </summary>
+        <FieldTable fields={handle.props.fields} caption={`${handle.props.name} state`} kind="state" />
+      </details>
+    )
+}
+
+function PartReference(handle: Handle<{ part: PartDoc }>) {
+  return () => {
+    const { part } = handle.props
+    return (
+      <section class="api-part" aria-labelledby={`api-${part.name}`}>
+        <h4 id={`api-${part.name}`}>
+          <code>{part.name}</code>
+          <span class="api-slot">data-slot="{part.dataSlot}"</span>
+        </h4>
+        {part.description && <p>{inline(part.description)}</p>}
+        {part.props.length > 0 && <FieldTable fields={part.props} caption={`${part.name} props`} kind="prop" />}
+        <StateDetails name={part.name} fields={part.state} />
+      </section>
+    )
+  }
+}
+
+function PrimitiveReference(handle: Handle<{ primitive: PrimitiveDoc }>) {
+  return () => {
+    const { primitive } = handle.props
+    return (
+      <section class="api-primitive" aria-labelledby={`api-${primitive.name}`}>
+        <h3 id={`api-${primitive.name}`}>
+          <code>{primitive.name}</code>
+          {primitive.parts.length > 0 || primitive.options.length > 0 ? <span class="api-slot">data-slot="{primitive.dataSlot}"</span> : null}
+        </h3>
+        {primitive.description && <p>{inline(primitive.description)}</p>}
+        {primitive.options.length > 0 && <FieldTable fields={primitive.options} caption={`${primitive.name} props`} kind="prop" />}
+        <StateDetails name={primitive.name} fields={primitive.state} />
+        {primitive.parts.map((part) => (
+          <PartReference key={part.name} part={part} />
+        ))}
+      </section>
+    )
+  }
+}
+
+type ComponentPageProps = {
+  entry: CatalogEntry
+  doc: ComponentDoc | undefined
+  api: ApiReference | undefined
+  examples: LoadedExample[]
+  pager: { previous?: CatalogEntry; next?: CatalogEntry }
+}
+
+export function ComponentPage(handle: Handle<ComponentPageProps>) {
+  return () => {
+    const { entry, doc, api, examples, pager } = handle.props
+    const [first, ...rest] = examples
+    const imports = api?.components ?? []
+    const usage = `import {\n${imports.map((name) => `  ${name},`).join("\n")}\n} from "ui-sdk-remix/${entry.slug}"`
+    return (
+      <article class="page">
+        <header class="page-header">
+          <p class="eyebrow">
+            <a href={routes.components.index.href()}>Components</a>
+          </p>
+          <h1>{entry.title}</h1>
+          <p class="lead">{entry.description}</p>
+        </header>
+
+        {first ? (
+          <section class="example-section" aria-label={`${entry.title} demo`}>
+            {first.description && <p>{typeof first.description === "string" ? inline(first.description) : first.description}</p>}
+            <ExampleView example={first} label={entry.title} />
+          </section>
+        ) : (
+          <p class="callout">This component has no live example yet. Its API is below.</p>
+        )}
+
+        <section aria-labelledby="installation">
+          <h2 id="installation">Installation</h2>
+          <CodeBlock code="bun add ui-sdk-remix @ui-sdk/core remix" language="sh" />
+        </section>
+
+        <section aria-labelledby="usage">
+          <h2 id="usage">Usage</h2>
+          {imports.length > 0 && <CodeBlock code={usage} />}
+          {doc?.composition && (
+            <>
+              <p>The parts nest like this:</p>
+              <CodeBlock code={doc.composition} />
+            </>
+          )}
+          <p>
+            Every part takes its element's props, <code>class</code>, <code>style</code> and <code>children</code> as
+            values or functions of its state, <code>render</code> to render your own element, and <code>mix</code> for
+            Remix mixins, which run before the part's own.
+          </p>
+        </section>
+
+        {rest.length > 0 && (
+          <section aria-labelledby="examples">
+            <h2 id="examples">Examples</h2>
+            {rest.map((example) => (
+              <section key={example.id} class="example-section" aria-labelledby={example.id}>
+                <h3 id={example.id}>{example.title}</h3>
+                {example.description && <p>{typeof example.description === "string" ? inline(example.description) : example.description}</p>}
+                <ExampleView example={example} label={`${entry.title}: ${example.title}`} />
+              </section>
+            ))}
+          </section>
+        )}
+
+        {doc?.keyboard && doc.keyboard.length > 0 && (
+          <section aria-labelledby="keyboard">
+            <h2 id="keyboard">Keyboard</h2>
+            <div class="table-scroll">
+              <table class="api-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Keys</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {doc.keyboard.map(([keys, action]) => (
+                    <tr key={keys}>
+                      <th scope="row">
+                        {keys.split(" ").map((key) => (
+                          <kbd>{key}</kbd>
+                        ))}
+                      </th>
+                      <td>{inline(action)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {doc?.notes && (
+          <section aria-labelledby="remix-notes">
+            <h2 id="remix-notes">Remix notes</h2>
+            {typeof doc.notes === "string" || (Array.isArray(doc.notes) && doc.notes.every((note) => typeof note === "string"))
+              ? [doc.notes].flat().map((note) => <p>{inline(note as string)}</p>)
+              : doc.notes}
+          </section>
+        )}
+
+        <section aria-labelledby="api-reference">
+          <h2 id="api-reference">API Reference</h2>
+          {api && (api.primitives.length > 0 || api.extra.length > 0) ? (
+            api.primitives.map((primitive) => <PrimitiveReference key={primitive.name} primitive={primitive} />)
+          ) : (
+            <p>
+              {imports.length > 0 ? (
+                <>
+                  Exports: {imports.map((name, index) => [index > 0 && ", ", <code>{name}</code>])}.
+                </>
+              ) : (
+                "See the source for this entry's exports."
+              )}
+            </p>
+          )}
+          {api && api.extra.length > 0 && (
+            <section class="api-primitive" aria-labelledby="api-more">
+              <h3 id="api-more">{api.primitives.length > 0 ? "More components" : "Components"}</h3>
+              {api.extra.map((part) => (
+                <section key={part.name} class="api-part" aria-labelledby={`api-${part.name}`}>
+                  <h4 id={`api-${part.name}`}>
+                    <code>{part.name}</code>
+                  </h4>
+                  {part.description && <p>{inline(part.description)}</p>}
+                </section>
+              ))}
+            </section>
+          )}
+          {api && api.other.length > 0 && (
+            <p>
+              Also exported:{" "}
+              {api.other.map((name, index) => [index > 0 && ", ", <code>{name}</code>] as RemixNode)}.
+            </p>
+          )}
+        </section>
+
+        <nav class="pager" aria-label="Components">
+          {pager.previous ? (
+            <a class="pager-link" rel="prev" href={routes.components.show.href({ name: pager.previous.slug })}>
+              <span class="pager-label">Previous</span>
+              <span class="pager-title">{pager.previous.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {pager.next && (
+            <a class="pager-link pager-next" rel="next" href={routes.components.show.href({ name: pager.next.slug })}>
+              <span class="pager-label">Next</span>
+              <span class="pager-title">{pager.next.title}</span>
+            </a>
+          )}
+        </nav>
+      </article>
+    )
+  }
+}

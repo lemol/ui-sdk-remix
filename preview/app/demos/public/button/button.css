@@ -1,0 +1,98 @@
+.button-demo {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms, opacity 120ms, scale 80ms;
+}
+
+.button:hover {
+  background: var(--subtle);
+}
+
+.button:active:not([data-disabled], [data-pending]) {
+  scale: 0.98;
+}
+
+.button[data-variant="solid"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.button[data-variant="solid"]:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--background));
+}
+
+.button[data-variant="ghost"] {
+  border-color: transparent;
+  background: transparent;
+}
+
+.button[data-variant="ghost"]:hover {
+  background: var(--subtle);
+}
+
+.button[data-variant="destructive"] {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.button[data-variant="destructive"]:hover {
+  background: color-mix(in srgb, var(--danger) 86%, black);
+}
+
+/* A pending button stays put: it keeps its look and shows a spinner. */
+.button[data-pending] {
+  cursor: progress;
+}
+
+.button[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 700ms linear infinite;
+}
+
+@keyframes button-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.button-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}

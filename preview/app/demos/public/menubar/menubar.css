@@ -1,0 +1,74 @@
+.menubar {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.menubar-trigger {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: default;
+}
+
+.menubar-trigger:hover,
+.menubar-trigger[aria-expanded="true"] {
+  background: var(--subtle);
+}
+
+/* Core positions each menu below its trigger; reset the browser's popover box. */
+.menubar-content {
+  min-width: 210px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  outline: none;
+}
+
+.menubar-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px 0 28px;
+  border-radius: var(--radius-small);
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+
+.menubar-item[data-highlighted] {
+  background: var(--subtle);
+}
+
+.menubar-item [data-slot="menu-shortcut"] {
+  margin-left: auto;
+  padding-left: 20px;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.menubar-indicator {
+  position: absolute;
+  left: 10px;
+  font-size: 13px;
+}
+
+.menubar-separator {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--border);
+}

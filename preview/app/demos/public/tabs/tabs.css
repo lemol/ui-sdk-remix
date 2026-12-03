@@ -1,0 +1,103 @@
+.tabs {
+  width: min(100%, 460px);
+}
+
+.tabs-list {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs-tab {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tabs-tab:hover {
+  color: var(--foreground);
+}
+
+.tabs-tab[aria-selected="true"] {
+  color: var(--foreground);
+}
+
+.tabs-tab[data-disabled] {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
+.tabs-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Core measures the selected tab into --active-tab-* on the indicator. */
+.tabs-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: var(--active-tab-left);
+  width: var(--active-tab-width);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--foreground);
+  transition: left 200ms ease, width 200ms ease;
+}
+
+.tabs-indicator:not([data-visible]) {
+  display: none;
+}
+
+.tabs-panel {
+  padding: 16px 4px;
+  border-radius: var(--radius-small);
+}
+
+.tabs-panel h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.tabs-panel p,
+.tabs-panel ul {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tabs-panel ul {
+  padding-left: 18px;
+}
+
+.tabs-vertical {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 20px;
+  width: min(100%, 520px);
+}
+
+.tabs-vertical .tabs-list {
+  flex-direction: column;
+  border-bottom: 0;
+  border-right: 1px solid var(--border);
+  padding-right: 8px;
+}
+
+.tabs-vertical .tabs-tab {
+  border-radius: var(--radius-small);
+  text-align: left;
+}
+
+.tabs-vertical .tabs-tab[aria-selected="true"] {
+  background: var(--subtle);
+}
+
+.tabs-vertical .tabs-panel {
+  padding-top: 4px;
+}

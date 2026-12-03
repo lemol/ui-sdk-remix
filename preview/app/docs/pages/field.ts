@@ -1,0 +1,39 @@
+import { FieldDemo } from "../../demos/public/field/basic.tsx"
+import { FieldSetDemo } from "../../demos/public/field/fieldset.tsx"
+import { jsx } from "remix/component/jsx-runtime"
+import { defineDoc } from "../types.ts"
+
+export default defineDoc({
+  styles: "field/field.css",
+  examples: [
+    {
+      title: "Validation",
+      description:
+        "The browser validates the email. Submit it empty, or with a wrong address: the matching FieldError shows, and the input is marked invalid and described by it.",
+      component: FieldDemo,
+      file: "field/basic.tsx",
+    },
+    {
+      title: "Fieldset",
+      description:
+        "A FieldSet disables every field inside it, and FieldGroup lays out fields that belong together. Turn the switch off to edit the address.",
+      component: FieldSetDemo,
+      file: "field/fieldset.tsx",
+    },
+  ],
+  composition: `<FieldSet>
+  <FieldLegend />
+  <FieldGroup>
+    <Field name="…">
+      <FieldLabel />
+      <Input />            {/* or any control, or <FieldControl /> */}
+      <FieldDescription />
+      <FieldError match="valueMissing" />
+    </Field>
+  </FieldGroup>
+</FieldSet>`,
+  notes: jsx("p", {
+    children:
+      "Controls join the nearest Field through Remix context: Input, Textarea, Checkbox, Switch, Radio, Select and the other form controls take its id, name, disabled state, label and descriptions without being wired up by hand.",
+  }),
+})

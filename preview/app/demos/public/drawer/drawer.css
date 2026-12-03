@@ -1,0 +1,134 @@
+.drawer-trigger,
+.drawer-button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.drawer-trigger:hover {
+  background: var(--subtle);
+}
+
+.drawer-button {
+  width: 100%;
+  margin-top: 16px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Core fades the backdrop as the drawer is dragged. */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.45);
+}
+
+/* Core moves the drawer with `translate` while it's dragged, opened and closed. */
+.drawer-content {
+  position: fixed;
+  inset: auto 0 0;
+  max-height: 85vh;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow);
+  overflow: auto;
+}
+
+.drawer-left {
+  inset: 0 auto 0 0;
+  width: min(320px, 85vw);
+  max-height: none;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0 16px 16px 0;
+}
+
+.drawer-handle {
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: 10px auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: grab;
+}
+
+.drawer-inner {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 20px 24px 28px;
+}
+
+.drawer-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.drawer-description {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.drawer-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.drawer-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.drawer-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.drawer-list span {
+  color: var(--muted);
+}
+
+.drawer-nav {
+  display: grid;
+  gap: 2px;
+}
+
+.drawer-nav a {
+  padding: 8px 10px;
+  border-radius: var(--radius-small);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.drawer-nav a:hover {
+  background: var(--subtle);
+}

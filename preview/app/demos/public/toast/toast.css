@@ -1,0 +1,135 @@
+.toast-demo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.toast-button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.toast-button:hover {
+  background: var(--subtle);
+}
+
+/*
+ * The region is a popover in the top layer, placed in a corner here. Core
+ * sets each toast's --toast-index and --toast-offset (the height of the
+ * toasts in front of it), and data-expanded on the region while hovered or
+ * focused, so the stack can fan out.
+ */
+.toast-region {
+  position: fixed;
+  inset: auto 20px 20px auto;
+  width: min(360px, calc(100vw - 40px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+
+.toast-region [data-slot="toast-list"] {
+  position: relative;
+  height: var(--toast-front-height);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toast-region [data-slot="toast"] {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: calc(10 - var(--toast-index));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--toast-front-height);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  translate: 0 calc(var(--toast-index) * -10px);
+  scale: calc(1 - var(--toast-index) * 0.05);
+  transform-origin: bottom center;
+  transition: translate 250ms, scale 250ms, opacity 250ms;
+}
+
+/* Behind the front toast, a toast is cut to the front's height while the stack is collapsed. */
+.toast-region:not([data-expanded]) [data-slot="toast"]:not([data-front]) {
+  height: var(--toast-front-height);
+  overflow: hidden;
+}
+
+.toast-region:not([data-expanded]) [data-slot="toast"]:not([data-front]) > * {
+  opacity: 0;
+}
+
+.toast-region[data-expanded] [data-slot="toast"] {
+  translate: 0 calc(-1 * (var(--toast-offset) + var(--toast-index) * 8px));
+  scale: 1;
+}
+
+.toast-region [data-slot="toast"][data-starting-style],
+.toast-region [data-slot="toast"][data-ending-style] {
+  opacity: 0;
+  translate: 0 100%;
+}
+
+.toast-region [data-slot="toast"] > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-region [data-slot="toast-title"] {
+  font-weight: 600;
+}
+
+.toast-region [data-slot="toast"][data-type="success"] [data-slot="toast-title"]::before {
+  content: "✓ ";
+  color: var(--success);
+}
+
+.toast-region [data-slot="toast"][data-type="error"] [data-slot="toast-title"]::before {
+  content: "✕ ";
+  color: var(--danger);
+}
+
+.toast-region [data-slot="toast-description"] {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.toast-region [data-slot="toast-action"],
+.toast-region [data-slot="toast-close"] {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.toast-region [data-slot="toast-action"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}

@@ -1,0 +1,42 @@
+import { ScrollAreaDemo } from "../../demos/public/scroll-area/basic.tsx"
+import { ScrollAreaChat } from "../../demos/public/scroll-area/chat.tsx"
+import { ScrollAreaHorizontal } from "../../demos/public/scroll-area/horizontal.tsx"
+import { inline } from "../../ui/inline.tsx"
+import { defineDoc } from "../types.ts"
+
+export default defineDoc({
+  styles: "scroll-area/scroll-area.css",
+  examples: [
+    {
+      title: "Basic",
+      description: inline(
+        "The viewport scrolls natively, so wheel, touch, keys and find in page all work; the scrollbar is drawn on top. The shadows follow `data-at-y-start` and `data-at-y-end` on the root.",
+      ),
+      component: ScrollAreaDemo,
+      file: "scroll-area/basic.tsx",
+    },
+    {
+      title: "Horizontal",
+      description: inline("A scrollbar with `orientation=\"horizontal\"` follows the viewport's sideways scroll."),
+      component: ScrollAreaHorizontal,
+      file: "scroll-area/horizontal.tsx",
+    },
+    {
+      title: "Follow the end",
+      description: inline(
+        "With `stickToEnd`, new messages keep the view at the bottom, unless you've scrolled up. Then `ScrollAreaScrollToEnd` shows, and takes you back.",
+      ),
+      component: ScrollAreaChat,
+      file: "scroll-area/chat.tsx",
+    },
+  ],
+  composition: `<ScrollArea>
+  <ScrollAreaViewport>
+    <ScrollAreaContent />
+  </ScrollAreaViewport>
+  <ScrollAreaScrollbar>
+    <ScrollAreaThumb />
+  </ScrollAreaScrollbar>
+  <ScrollAreaScrollToEnd />
+</ScrollArea>`,
+})

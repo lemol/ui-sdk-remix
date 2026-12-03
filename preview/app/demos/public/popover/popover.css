@@ -1,0 +1,124 @@
+.popover-trigger,
+.popover-button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.popover-trigger:hover,
+.popover-trigger[aria-expanded="true"] {
+  background: var(--subtle);
+}
+
+/* Core positions the content beside its trigger and sets data-side; reset the browser's popover box. */
+.popover-content {
+  width: 300px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow);
+  overflow: visible;
+  transform-origin: var(--transform-origin);
+  transition: opacity 150ms, scale 150ms;
+}
+
+.popover-content[data-starting-style],
+.popover-content[data-ending-style] {
+  opacity: 0;
+  scale: 0.96;
+}
+
+.popover-small {
+  width: auto;
+  padding: 10px 14px;
+}
+
+.popover-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.popover-small .popover-title {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.popover-description {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.popover-row {
+  display: flex;
+  gap: 8px;
+}
+
+.popover-input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--muted);
+  font: 13px var(--font-mono);
+}
+
+.popover-button {
+  text-transform: none;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* A square turned 45°, its two outer edges bordered; core centers it on the trigger. */
+.popover-arrow {
+  width: 10px;
+  height: 10px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  rotate: 45deg;
+}
+
+[data-side="bottom"] > .popover-arrow {
+  top: -6px;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}
+
+[data-side="top"] > .popover-arrow {
+  bottom: -6px;
+  border-left-color: transparent;
+  border-top-color: transparent;
+}
+
+[data-side="right"] > .popover-arrow {
+  left: -6px;
+  border-right-color: transparent;
+  border-top-color: transparent;
+}
+
+[data-side="left"] > .popover-arrow {
+  right: -6px;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.popover-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

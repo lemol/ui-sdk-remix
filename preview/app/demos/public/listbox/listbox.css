@@ -1,0 +1,114 @@
+.listbox-demo {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 380px);
+}
+
+.listbox-label {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.listbox {
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  outline: none;
+}
+
+.listbox:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.listbox-compact {
+  width: min(100%, 240px);
+}
+
+.listbox-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  font-size: 14px;
+  cursor: default;
+}
+
+.listbox-item[data-highlighted] {
+  background: var(--subtle);
+}
+
+.listbox-item[data-selected] {
+  border-color: var(--border-strong);
+  background: var(--subtle);
+}
+
+.listbox-compact .listbox-item[data-selected] {
+  border-color: transparent;
+  background: var(--highlight-soft);
+  color: var(--highlight);
+}
+
+.listbox-item[data-disabled] {
+  color: var(--faint);
+}
+
+.listbox-item-body {
+  display: grid;
+}
+
+.listbox-item-name {
+  font-weight: 500;
+}
+
+.listbox-item-detail {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.listbox-item[data-disabled] .listbox-item-detail {
+  color: var(--faint);
+}
+
+.listbox-item-price {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.listbox-indicator {
+  display: flex;
+  width: 16px;
+}
+
+.listbox-indicator svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* The indicator renders only for the chosen item; keep its column for the rest. */
+.listbox-item:not([data-selected]) .listbox-item-price::after {
+  content: "";
+  display: inline-block;
+  width: 28px;
+}
+
+.listbox-group-label {
+  padding: 8px 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.listbox-output {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}

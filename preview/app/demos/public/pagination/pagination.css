@@ -1,0 +1,77 @@
+.pagination-demo {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.pagination-summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pagination-button:hover {
+  background: var(--subtle);
+}
+
+/* The current page has aria-current="page". */
+.pagination-button[aria-current="page"] {
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
+  font-weight: 600;
+}
+
+/* Previous and Next are disabled at the ends. */
+.pagination-button[data-disabled] {
+  color: var(--faint);
+  cursor: default;
+  background: none;
+}
+
+.pagination-step {
+  padding: 0 10px;
+}
+
+.pagination-step svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pagination-ellipsis {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 34px;
+  color: var(--muted);
+}

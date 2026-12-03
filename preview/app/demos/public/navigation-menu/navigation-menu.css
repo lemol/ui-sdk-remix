@@ -1,0 +1,114 @@
+.nav-list {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+}
+
+.nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-trigger:hover,
+.nav-trigger[aria-expanded="true"] {
+  color: var(--foreground);
+  background: var(--subtle);
+}
+
+/* Core measures the open trigger into --active-item-*; this dot follows it. */
+.nav-indicator {
+  position: absolute;
+  bottom: -9px;
+  left: calc(var(--active-item-left) - var(--nav-list-left, 0px));
+  width: var(--active-item-width);
+  height: 6px;
+  display: none;
+}
+
+/* The viewport is positioned below the list by core, and sized to the open panel. */
+.nav-viewport {
+  width: var(--viewport-width);
+  height: var(--viewport-height);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transform-origin: var(--transform-origin);
+  transition: width 200ms, height 200ms, opacity 150ms, scale 150ms;
+}
+
+.nav-viewport[data-starting-style],
+.nav-viewport[data-ending-style] {
+  opacity: 0;
+  scale: 0.97;
+}
+
+.nav-content {
+  width: max-content;
+  padding: 8px;
+}
+
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 220px);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-card {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.nav-card span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.nav-card:hover,
+.nav-link:hover {
+  background: var(--subtle);
+}
+
+.nav-links {
+  display: grid;
+  min-width: 200px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  text-decoration: none;
+  font-size: 14px;
+}

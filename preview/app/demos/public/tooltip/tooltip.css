@@ -1,0 +1,88 @@
+.tooltip-toolbar {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.tooltip-trigger {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tooltip-trigger:hover {
+  background: var(--subtle);
+  color: var(--foreground);
+}
+
+.tooltip-trigger svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tooltip-text-trigger {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-small);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Core positions the tooltip and sets data-side; reset the browser's popover box. */
+.tooltip-content {
+  max-width: 240px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow: visible;
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms, scale 120ms;
+}
+
+.tooltip-content[data-starting-style],
+.tooltip-content[data-ending-style] {
+  opacity: 0;
+  scale: 0.96;
+}
+
+.tooltip-arrow {
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+[data-side="bottom"] > .tooltip-arrow {
+  top: -4px;
+}
+
+[data-side="top"] > .tooltip-arrow {
+  bottom: -4px;
+}
+
+[data-side="right"] > .tooltip-arrow {
+  left: -4px;
+}
+
+[data-side="left"] > .tooltip-arrow {
+  right: -4px;
+}

@@ -1,0 +1,145 @@
+.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 340px;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The box: the checkbox itself, or its ::before when it holds its own label. */
+.checkbox-field .checkbox,
+.checkbox-option .checkbox-indicator,
+.checkbox-option::before {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface-raised);
+  transition: background-color 120ms, border-color 120ms;
+}
+
+.checkbox-field .checkbox {
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+}
+
+.checkbox-field .checkbox[data-checked] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.checkbox-field .checkbox:hover:not([data-checked]) {
+  border-color: var(--foreground);
+}
+
+.checkbox-indicator {
+  display: grid;
+  place-items: center;
+}
+
+.checkbox-indicator svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.checkbox-text {
+  display: grid;
+  gap: 2px;
+}
+
+.checkbox-label {
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.checkbox-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* A group of checkboxes that hold their own labels. */
+.checkbox-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 240px;
+}
+
+.checkbox-group {
+  display: grid;
+  gap: 10px;
+}
+
+.checkbox-option {
+  position: relative;
+  padding-left: 28px;
+  min-height: 20px;
+}
+
+.checkbox-option::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(50% - 9px + var(--offset, 0px));
+}
+
+.checkbox-option[data-checked]::before,
+.checkbox-option[data-indeterminate]::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.checkbox-option:hover:not([data-checked], [data-indeterminate])::before {
+  border-color: var(--foreground);
+}
+
+.checkbox-option .checkbox-indicator {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 9px + var(--offset, 0px));
+  border-color: transparent;
+  background: none;
+  color: var(--accent-foreground);
+}
+
+.checkbox-parent {
+  padding-bottom: 10px;
+  /* Its border sits below its padding, so the box moves up to center on the text. */
+  --offset: -5px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.checkbox-group > .checkbox-option:not(.checkbox-parent) {
+  margin-left: 14px;
+}
+
+.checkbox-indicator[data-indeterminate] .checkbox-check,
+.checkbox-indicator:not([data-indeterminate]) .checkbox-dash {
+  display: none;
+}
+
+.checkbox-output {
+  color: var(--muted);
+  font-size: 13.5px;
+}

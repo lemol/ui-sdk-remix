@@ -1,0 +1,125 @@
+.token-demo {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 440px);
+}
+
+.token-input {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.token-input:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* The editor is contenteditable; core keeps tokens inside it as atomic hosts. */
+.token-editor {
+  min-height: 84px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  outline: none;
+}
+
+.token-editor[data-empty]::before {
+  content: "Write a message…";
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.token {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px 0 6px;
+  border-radius: 4px;
+  background: var(--highlight-soft);
+  color: var(--highlight);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.token-channel {
+  background: var(--subtle);
+  color: var(--foreground);
+}
+
+.token[data-selected] {
+  outline: 2px solid var(--ring);
+}
+
+.token-remove {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  border-radius: 3px;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.token-remove:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.token-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.token-sent {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.token-sent li {
+  justify-self: end;
+  max-width: 85%;
+  padding: 6px 12px;
+  border-radius: 12px 12px 2px 12px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 13.5px;
+}
+
+/* The trigger menu's popup, opened at the caret in the top layer. */
+[data-slot="trigger-menu-content"] {
+  min-width: 200px;
+  max-height: min(240px, var(--available-height));
+  margin-top: 4px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow);
+}
+
+[data-slot="trigger-menu-item"] {
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  font-size: 14px;
+  cursor: default;
+}
+
+[data-slot="trigger-menu-item"][data-highlighted] {
+  background: var(--subtle);
+}
+
+[data-slot="trigger-menu-empty"] {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}

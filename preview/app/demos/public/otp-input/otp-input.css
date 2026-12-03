@@ -1,0 +1,84 @@
+.otp-demo {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.otp-prompt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* One invisible input lies over the slots and takes the typing. */
+.otp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.otp-group {
+  display: flex;
+}
+
+.otp-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 52px;
+  border: 1px solid var(--border-strong);
+  margin-left: -1px;
+  background: var(--surface-raised);
+  font: 500 22px var(--font-mono);
+  transition: border-color 120ms, box-shadow 120ms;
+}
+
+.otp-slot:first-child {
+  margin-left: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.otp-slot:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* The slot typing goes to, while the input has focus. */
+.otp[data-focused] .otp-slot[data-active] {
+  z-index: 1;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
+}
+
+/* The real caret is hidden, so the active empty slot draws one. */
+.otp[data-focused] .otp-slot[data-fake-caret]::after {
+  content: "";
+  width: 1.5px;
+  height: 24px;
+  background: var(--foreground);
+  animation: otp-caret 1s steps(2, start) infinite;
+}
+
+@keyframes otp-caret {
+  to {
+    visibility: hidden;
+  }
+}
+
+.otp-separator {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--border-strong);
+}
+
+.otp[data-complete] .otp-slot {
+  border-color: var(--success);
+}
+
+.otp-status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}

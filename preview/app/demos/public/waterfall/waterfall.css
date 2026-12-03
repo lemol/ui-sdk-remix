@@ -1,0 +1,173 @@
+/* Rows share three columns: the label, the time axis, and the duration. */
+.waterfall {
+  --label-width: 170px;
+  --end-width: 64px;
+  position: relative;
+  width: min(100%, 640px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  font-size: 13px;
+}
+
+.waterfall-header,
+.waterfall-row {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr) var(--end-width);
+  align-items: center;
+  column-gap: 12px;
+  padding: 0 12px;
+}
+
+.waterfall-header {
+  height: 34px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.waterfall-end {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.waterfall-time {
+  position: relative;
+  height: 100%;
+}
+
+/* Each tick sits at --waterfall-tick along the axis. */
+.waterfall-axis {
+  position: absolute;
+  inset: 0;
+}
+
+.waterfall-axis [data-slot="waterfall-tick"] {
+  position: absolute;
+  top: 50%;
+  left: var(--waterfall-tick);
+  translate: 0 -50%;
+  padding-left: 4px;
+  border-left: 1px solid var(--border-strong);
+  color: var(--faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* A mark at --waterfall-mark, its line running down through the rows. */
+.waterfall-mark {
+  position: absolute;
+  top: 4px;
+  left: var(--waterfall-mark);
+  translate: -50% 0;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--highlight-soft);
+  color: var(--highlight);
+  font-size: 10.5px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.waterfall-mark::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 1000px;
+  border-left: 1px dashed var(--highlight);
+  opacity: 0.6;
+}
+
+.waterfall-row {
+  height: 32px;
+  outline: none;
+  cursor: default;
+}
+
+.waterfall-row + .waterfall-row {
+  border-top: 1px solid var(--border);
+}
+
+.waterfall-row:hover {
+  background: var(--surface);
+}
+
+.waterfall-row[data-selected] {
+  background: var(--highlight-soft);
+}
+
+.waterfall-row:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+/* --waterfall-level indents nested spans. */
+.waterfall-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-left: calc((var(--waterfall-level) - 1) * 16px + 18px);
+  outline: none;
+}
+
+.waterfall-label[data-branch] {
+  padding-left: calc((var(--waterfall-level) - 1) * 16px);
+}
+
+.waterfall-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.waterfall-indicator {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  cursor: pointer;
+}
+
+.waterfall-indicator::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  rotate: -45deg;
+  transition: rotate 150ms;
+}
+
+.waterfall-indicator[data-expanded]::before {
+  rotate: 45deg;
+}
+
+/* The bar starts at --waterfall-start of the axis, and spans --waterfall-size of it. */
+.waterfall-bar {
+  height: 10px;
+  width: max(var(--waterfall-size), 2px);
+  margin-left: var(--waterfall-start);
+  border-radius: 3px;
+  background: var(--foreground);
+  outline: none;
+}
+
+.waterfall-bar[data-level="2"] {
+  background: var(--faint);
+}
+
+.waterfall-bar:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.waterfall-cell {
+  color: var(--muted);
+  outline: none;
+}
