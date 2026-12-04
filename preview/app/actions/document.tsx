@@ -14,7 +14,9 @@ export type DocumentProps = {
 
 /**
  * Applies the saved theme before the first paint, so a dark page never
- * flashes light. The theme switch keeps it up to date afterwards.
+ * flashes light. The theme switch keeps it up to date afterwards, and the
+ * document's `data-rmx-preserve-attrs` keeps it across client navigations,
+ * whose incoming `<html>` has no `data-theme`.
  */
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`
 
@@ -23,7 +25,7 @@ export function Document(handle: Handle<DocumentProps>) {
     const { title, description, scriptEntry, styles, children } = handle.props
     const { href, importMap, preloads } = scriptEntry
     return (
-      <html lang="en">
+      <html lang="en" data-rmx-preserve-attrs="data-theme">
         <head>
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />

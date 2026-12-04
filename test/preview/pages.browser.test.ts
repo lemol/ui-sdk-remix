@@ -43,6 +43,17 @@ describe("the preview app", () => {
     })
   }, 60_000)
 
+  test("the theme stays when a link navigates on the client", async () => {
+    await withPreviewPage("/components", async (page, errors) => {
+      await page.getByRole("button", { name: "Dark theme" }).click()
+      await page.locator('.sidebar a[href="/components/tabs"]').click()
+      await page.waitForSelector("h1:text-is('Tabs')")
+      expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark")
+      expect(await page.getByRole("button", { name: "Dark theme" }).getAttribute("aria-pressed")).toBe("true")
+      expect(errors).toEqual([])
+    })
+  }, 60_000)
+
   for (const entry of pages) {
     test(`${entry.title}: renders, hydrates without errors, and shows its code`, async () => {
       const { status, html } = await previewHtml(`/components/${entry.slug}`)
