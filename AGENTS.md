@@ -32,6 +32,14 @@ Use Bun for everything: `bun install`, `bun test`, `bun run <script>`.
     listing its demos.
 - `scripts/preview-shot.ts`: screenshot a preview page and print its console
   errors.
+- `docs/llms.txt` and `docs/components/<component>.md`: the docs the package
+  ships for agents in apps. They are generated from README.md, the preview's
+  catalog, docs pages and demos, and the API reference: don't edit them, run
+  `bun run docs` after changing any of those. `bun run check` fails while
+  they're out of date. `docs/mixins.md` is written by hand.
+- `skills/ui-sdk-remix/SKILL.md`: the skill the package ships. It points at
+  `docs/llms.txt` rather than repeating it; keep its rules in step with
+  README.md's.
 
 ## Writing docs and comments
 

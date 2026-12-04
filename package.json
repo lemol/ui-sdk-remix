@@ -90,6 +90,8 @@
   },
   "files": [
     "src",
+    "docs",
+    "skills",
     "README.md"
   ],
   "scripts": {
@@ -98,7 +100,8 @@
     "test:server": "bun test test/server.test.tsx test/server",
     "test:browser": "bun test test/browser",
     "exports": "bun scripts/exports.ts",
-    "check": "bun scripts/exports.ts --check && bun run typecheck && bun run test",
+    "docs": "bun scripts/docs.ts",
+    "check": "bun scripts/exports.ts --check && bun scripts/docs.ts --check && bun run typecheck && bun run test",
     "preview": "bun --watch preview/server.ts"
   },
   "peerDependencies": {

@@ -75,3 +75,7 @@ preview/
 3. Describe the page in `app/docs/pages/<slug>.ts` with `defineDoc()`: its
    examples (the first shows under the title), the parts' composition, keys,
    and notes on what is particular to this package.
+4. Run `bun run docs`. The package ships each page as Markdown too, in
+   `docs/components/<slug>.md`, with `docs/llms.txt` as their index, for
+   agents. Both are generated from the catalog, the page and its demos, and
+   `bun run check` fails while they're out of date.

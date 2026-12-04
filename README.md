@@ -63,6 +63,22 @@ Import each component from its own entry, like `ui-sdk-remix/tabs` or
 `ui-sdk-remix/select`. The package root exports everything at once, but the
 entries load less.
 
+## Agents
+
+The docs for the installed version ship in the package as Markdown, and
+`docs/llms.txt` is their index. Add a note like this to your app's
+`AGENTS.md`:
+
+```md
+Before using ui-sdk-remix, read node_modules/ui-sdk-remix/docs/llms.txt,
+then the page in its docs/components/ for each component you use. Read
+node_modules/remix/INDEX.md for Remix itself.
+```
+
+If your agent supports skills, add
+`node_modules/ui-sdk-remix/skills/ui-sdk-remix/` to its skills: it says
+when to read those docs, and the rules for building with the package.
+
 ## How it works
 
 Every entry exports a namespace per primitive: `ui-sdk-remix/tabs` exports
@@ -93,8 +109,8 @@ state.
 
 ## Examples
 
-The [preview app](#preview-app) has a page for every component, and
-`preview/app/demos/public/` holds every demo as a file you can copy.
+Every component has a page in `docs/components/`, with its demos as code
+you can copy.
 
 ### An accordion
 
@@ -500,8 +516,9 @@ See `preview/README.md` for how it's built and how to add a page.
 ```sh
 bun install
 bunx playwright install chromium   # once, for the browser tests
-bun run check                       # exports up to date, tsc, every test
+bun run check                       # exports and docs up to date, tsc, every test
 bun run exports                     # writes package.json exports from src/
+bun run docs                        # writes docs/llms.txt and docs/components/
 bun test test/preview               # the preview app's pages and demos
 ```
 
