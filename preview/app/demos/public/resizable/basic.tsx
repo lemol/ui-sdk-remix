@@ -3,20 +3,20 @@ import { Resizable, ResizableHandle, ResizablePanel } from "ui-sdk-remix/resizab
 
 export const ResizableDemo = clientEntry(import.meta.url, function ResizableDemo() {
   return () => (
-    <Resizable class="resizable">
-      <ResizablePanel class="resizable-panel" defaultSize={24} minSize={15} aria-label="Files">
-        <p class="resizable-heading">Files</p>
-        <ul class="resizable-files">
+    <Resizable>
+      <ResizablePanel defaultSize={24} minSize={15} aria-label="Files">
+        <p>Files</p>
+        <ul>
           <li>routes.ts</li>
           <li>router.ts</li>
           <li data-active="">controller.tsx</li>
           <li>document.tsx</li>
         </ul>
       </ResizablePanel>
-      <ResizableHandle class="resizable-handle" aria-label="Resize files" />
-      <ResizablePanel class="resizable-panel" minSize={30} aria-label="Editor">
-        <p class="resizable-heading">controller.tsx</p>
-        <pre class="resizable-code">{`export default createController(routes, {
+      <ResizableHandle aria-label="Resize files" />
+      <ResizablePanel minSize={30} aria-label="Editor">
+        <p>controller.tsx</p>
+        <pre>{`export default createController(routes, {
   actions: {
     home(context) {
       return context.render(<Home />)
@@ -24,10 +24,10 @@ export const ResizableDemo = clientEntry(import.meta.url, function ResizableDemo
   },
 })`}</pre>
       </ResizablePanel>
-      <ResizableHandle class="resizable-handle" aria-label="Resize preview" />
-      <ResizablePanel class="resizable-panel" defaultSize={28} minSize={15} aria-label="Preview">
-        <p class="resizable-heading">Preview</p>
-        <p class="resizable-muted">Drag a handle, or focus it and use the arrow keys.</p>
+      <ResizableHandle aria-label="Resize preview" />
+      <ResizablePanel defaultSize={28} minSize={15} aria-label="Preview">
+        <p>Preview</p>
+        <p>Drag a handle, or focus it and use the arrow keys.</p>
       </ResizablePanel>
     </Resizable>
   )

@@ -2,7 +2,6 @@ import { AlertDialogDemo } from "../../demos/public/alert-dialog/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "alert-dialog/alert-dialog.css",
   examples: [{ title: "Basic", component: AlertDialogDemo, file: "alert-dialog/basic.tsx" }],
   composition: `<AlertDialog>
   <AlertDialogTrigger />

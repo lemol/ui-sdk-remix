@@ -44,9 +44,9 @@ describe("the preview's input demos work", () => {
   test("Rating: a press on the fourth star rates it Good", async () => {
     await withPreviewPage("/components/rating", async (page, errors) => {
       const preview = demo(page)
-      expect(await preview.locator(".rating-output").textContent()).toBe("Okay")
+      expect(await preview.locator("output").textContent()).toBe("Okay")
       await preview.getByRole("radio", { name: "4 stars" }).click()
-      expect(await preview.locator(".rating-output").textContent()).toBe("Good")
+      expect(await preview.locator("output").textContent()).toBe("Good")
       expect(await preview.locator('[data-slot="rating-item"][data-filled]').count()).toBe(4)
       expect(errors).toEqual([])
     })
@@ -58,7 +58,7 @@ describe("the preview's input demos work", () => {
       const calendar = preview.getByRole("radio", { name: "Calendar" })
       await calendar.click()
       expect(await calendar.getAttribute("aria-checked")).toBe("true")
-      expect(await preview.locator(".segmented-caption strong").textContent()).toBe("calendar")
+      expect(await preview.getByText("Showing tasks as a").locator("strong").textContent()).toBe("calendar")
       expect(errors).toEqual([])
     })
   }, 60_000)

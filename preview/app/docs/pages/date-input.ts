@@ -3,7 +3,6 @@ import { DateInputLocales } from "../../demos/public/date-input/locales.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "date-input/date-input.css",
   examples: [
     { title: "Basic", component: DateInputDemo, file: "date-input/basic.tsx" },
     {

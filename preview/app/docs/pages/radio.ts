@@ -3,7 +3,6 @@ import { RadioCards } from "../../demos/public/radio/cards.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "radio/radio.css",
   examples: [
     {
       title: "Basic",
@@ -14,7 +13,7 @@ export default defineDoc({
     {
       title: "Cards",
       description:
-        "A Radio is a button, so it can hold any content: here, a plan's name, details and price. The value is controlled, and a disabled radio is skipped by the arrow keys.",
+        "A label around each Radio makes the whole row choose it, and names the radio by everything in it: here, a plan's name, details and price. The value is controlled, and a disabled radio is skipped by the arrow keys.",
       component: RadioCards,
       file: "radio/cards.tsx",
     },

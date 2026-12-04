@@ -51,7 +51,7 @@ describe("overlay demos", () => {
 
   test("Hover Card shows the profile on hover", async () => {
     await withPreviewPage("/components/hover-card", async (page, errors) => {
-      await page.locator(".hover-card-trigger").first().hover()
+      await page.getByRole("link", { name: "@ada" }).first().hover()
       const card = page.locator('[data-slot="hover-card-content"]').first()
       await card.waitFor()
       expect(await card.textContent()).toContain("Ada Lovelace")

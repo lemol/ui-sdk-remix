@@ -7,10 +7,9 @@ const limit = 24
 export const InputControlled = clientEntry(import.meta.url, function InputControlled(handle: Handle) {
   let username = "ada"
   return () => (
-    <Field name="username" class="input-field">
-      <FieldLabel class="input-label">Username</FieldLabel>
+    <Field name="username" style={{ width: "min(100%, 20rem)" }}>
+      <FieldLabel>Username</FieldLabel>
       <Input
-        class="input input-standalone"
         value={username}
         onValueChange={(next) => {
           // Lowercase letters, digits and dashes only.
@@ -18,7 +17,7 @@ export const InputControlled = clientEntry(import.meta.url, function InputContro
           handle.update()
         }}
       />
-      <FieldDescription class="input-description">
+      <FieldDescription>
         ui-sdk.dev/@{username || "…"} · {username.length}/{limit}
       </FieldDescription>
     </Field>

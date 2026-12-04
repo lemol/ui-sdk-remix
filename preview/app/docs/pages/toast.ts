@@ -2,11 +2,10 @@ import { ToastDemo } from "../../demos/public/toast/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "toast/toast.css",
   examples: [
     {
       title: "Basic",
-      description: "A toaster made with createToaster() shows its toasts in its ToastRegion. Hover the stack to expand it.",
+      description: "A toaster made with createToaster() shows its toasts in its ToastRegion.",
       component: ToastDemo,
       file: "toast/basic.tsx",
     },
@@ -29,5 +28,5 @@ export default defineDoc({
     ["Escape", "Dismisses the focused toast."],
   ],
   notes:
-    "Toasts are data, not components you render: call toaster(…) from an event handler, and the region renders each one. Without children, the region renders a toast's title, description, action and close button itself.",
+    "Toasts are data, not components you render: call toaster(…) from an event handler, and the region renders each one. Without children, the region renders a toast's title, description and action itself, and a close button when it has `cancel`.",
 })

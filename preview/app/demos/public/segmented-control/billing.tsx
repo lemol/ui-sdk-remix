@@ -3,15 +3,15 @@ import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } fro
 
 export const SegmentedControlBilling = clientEntry(import.meta.url, function SegmentedControlBilling() {
   return () => (
-    <SegmentedControl class="segmented segmented-pill" name="billing" defaultValue="yearly" aria-label="Billing period">
-      <SegmentedControlIndicator class="segmented-indicator" />
-      <SegmentedControlItem value="monthly" class="segmented-item">
+    <SegmentedControl name="billing" defaultValue="yearly" aria-label="Billing period">
+      <SegmentedControlIndicator />
+      <SegmentedControlItem value="monthly">
         Monthly
       </SegmentedControlItem>
-      <SegmentedControlItem value="yearly" class="segmented-item">
-        Yearly <span class="segmented-badge">−20%</span>
+      <SegmentedControlItem value="yearly">
+        Yearly −20%
       </SegmentedControlItem>
-      <SegmentedControlItem value="lifetime" disabled class="segmented-item">
+      <SegmentedControlItem value="lifetime" disabled>
         Lifetime
       </SegmentedControlItem>
     </SegmentedControl>

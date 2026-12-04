@@ -3,7 +3,6 @@ import { DrawerSide } from "../../demos/public/drawer/side.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "drawer/drawer.css",
   examples: [
     { title: "Basic", component: DrawerDemo, file: "drawer/basic.tsx" },
     {

@@ -4,7 +4,6 @@ import { SliderVertical } from "../../demos/public/slider/vertical.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "slider/slider.css",
   examples: [
     { title: "Basic", component: SliderDemo, file: "slider/basic.tsx" },
     {
@@ -25,8 +24,8 @@ export default defineDoc({
   <SliderControl>
     <SliderTrack>
       <SliderIndicator />
+      <SliderThumb />
     </SliderTrack>
-    <SliderThumb />
   </SliderControl>
 </Slider>`,
   keyboard: [

@@ -4,7 +4,6 @@ import { inline } from "../../ui/inline.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "resizable/resizable.css",
   examples: [
     {
       title: "Basic",

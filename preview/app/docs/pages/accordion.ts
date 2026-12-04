@@ -3,7 +3,6 @@ import { AccordionMultiple } from "../../demos/public/accordion/multiple.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "accordion/accordion.css",
   examples: [
     { title: "Basic", component: AccordionDemo, file: "accordion/basic.tsx" },
     {

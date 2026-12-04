@@ -19,12 +19,11 @@ export const PaginationDemo = clientEntry(import.meta.url, function PaginationDe
     const first = (page - 1) * pageSize + 1
     const last = Math.min(page * pageSize, total)
     return (
-      <div class="pagination-demo">
-        <p class="pagination-summary" aria-live="polite">
+      <div>
+        <p aria-live="polite">
           Showing {first}–{last} of {total} results
         </p>
         <Pagination
-          class="pagination"
           aria-label="Results pages"
           total={total}
           pageSize={pageSize}
@@ -35,30 +34,24 @@ export const PaginationDemo = clientEntry(import.meta.url, function PaginationDe
           }}
         >
           {(state) => (
-            <PaginationList class="pagination-list">
+            <PaginationList>
               <PaginationItem>
-                <PaginationPrevious class="pagination-button pagination-step">
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="m10 4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" />
-                  </svg>
-                  Previous
+                <PaginationPrevious>
+                  <span data-slot="visually-hidden">Previous</span>
                 </PaginationPrevious>
               </PaginationItem>
               {state.items.map((item) => (
                 <PaginationItem key={String(item)}>
                   {typeof item === "number" ? (
-                    <PaginationLink class="pagination-button" page={item} />
+                    <PaginationLink page={item} />
                   ) : (
-                    <PaginationEllipsis class="pagination-ellipsis" />
+                    <PaginationEllipsis />
                   )}
                 </PaginationItem>
               ))}
               <PaginationItem>
-                <PaginationNext class="pagination-button pagination-step">
-                  Next
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="m6 4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" />
-                  </svg>
+                <PaginationNext>
+                  <span data-slot="visually-hidden">Next</span>
                 </PaginationNext>
               </PaginationItem>
             </PaginationList>

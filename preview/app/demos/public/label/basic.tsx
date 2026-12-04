@@ -4,20 +4,16 @@ import { Switch, SwitchThumb } from "ui-sdk-remix/switch"
 
 export const LabelDemo = clientEntry(import.meta.url, function LabelDemo() {
   return () => (
-    <div class="label-demo">
-      <div class="label-stack">
-        <Label for="label-demo-name" class="label">
-          Display name
-        </Label>
-        <input id="label-demo-name" class="label-input" defaultValue="Ada Lovelace" />
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "min(100%, 16rem)" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+        <Label for="label-demo-name">Display name</Label>
+        <input id="label-demo-name" data-slot="input" defaultValue="Ada Lovelace" />
       </div>
-      <div class="label-row">
-        <Switch id="label-demo-sync" class="label-switch" defaultChecked>
-          <SwitchThumb class="label-switch-thumb" />
+      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+        <Switch id="label-demo-sync" defaultChecked>
+          <SwitchThumb />
         </Switch>
-        <Label for="label-demo-sync" class="label">
-          Sync across devices
-        </Label>
+        <Label for="label-demo-sync">Sync across devices</Label>
       </div>
     </div>
   )

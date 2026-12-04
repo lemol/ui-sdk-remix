@@ -1,6 +1,10 @@
 /*
  * The preview site's styles. Tokens follow the theme: the system's, or the
- * one the theme switch saved in `data-theme`. Demo stylesheets reuse them.
+ * one the theme switch saved in `data-theme`.
+ *
+ * The components get their look from `@ui-sdk/core/web.css`, loaded before
+ * this file in the `ui-sdk` layer, so demos need no styles of their own. The
+ * site's corners follow its `--ui-radius`, so the chrome matches them.
  */
 
 :root {
@@ -28,8 +32,8 @@
   --warning: light-dark(#9a6700, #f5c451);
   --ring: light-dark(#0b65d8, #52a8ff);
   --shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.5)), 0 8px 24px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.5));
-  --radius: 8px;
-  --radius-small: 6px;
+  --radius: var(--ui-radius, 0);
+  --radius-small: var(--ui-radius, 0);
   --header-height: 56px;
 
   --tok-keyword: light-dark(#cf222e, #ff7b72);
@@ -70,26 +74,25 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-a {
+/* The site's own elements; inside a demo, web.css styles them. */
+a:where(:not(.example-preview *)) {
   color: inherit;
 }
 
-code,
-kbd,
-pre {
+:is(code, kbd, pre):where(:not(.example-preview *)) {
   font-family: var(--font-mono);
 }
 
-:not(pre) > code {
+:not(pre) > code:where(:not(.example-preview *)) {
   white-space: nowrap;
   font-size: 0.86em;
   padding: 0.1em 0.35em;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--subtle);
   border: 1px solid var(--border);
 }
 
-kbd {
+kbd:where(:not(.example-preview *)) {
   display: inline-block;
   min-width: 1.6em;
   padding: 0 0.4em;
@@ -98,7 +101,7 @@ kbd {
   text-align: center;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface-raised);
   color: var(--muted);
 }
@@ -107,7 +110,8 @@ kbd + kbd {
   margin-left: 4px;
 }
 
-:focus-visible {
+/* Inside a demo, web.css draws the focus ring. */
+:focus-visible:where(:not(.example-preview *)) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -173,7 +177,7 @@ kbd + kbd {
 .brand-framework {
   padding: 1px 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius);
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
@@ -244,7 +248,7 @@ kbd + kbd {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface-raised);
   color: var(--foreground);
   box-shadow: var(--shadow);
@@ -257,6 +261,8 @@ kbd + kbd {
 
 .search-command {
   display: flex;
+  width: 100%;
+  border: 0;
   flex-direction: column;
   max-height: inherit;
 }
@@ -311,7 +317,7 @@ kbd + kbd {
   display: flex;
   padding: 2px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius);
 }
 
 .theme-switch [data-slot="toggle"] {
@@ -321,7 +327,7 @@ kbd + kbd {
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--faint);
   cursor: pointer;
@@ -595,14 +601,17 @@ kbd + kbd {
   overflow: hidden;
 }
 
+/* A demo sees web.css's tokens and type, as it would in an app that imports it. */
 .example-preview {
   display: grid;
   place-items: center;
   min-height: 300px;
   padding: 48px 24px;
-  background-color: var(--background);
-  background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  font-family: var(--ui-font-sans);
+  font-size: var(--ui-font-size);
+  line-height: var(--ui-line-height);
   overflow-x: auto;
 }
 
@@ -718,6 +727,13 @@ kbd + kbd {
   font-size: 13px;
   line-height: 1.65;
   tab-size: 2;
+}
+
+/* web.css gives inline code a background; a code block's needs none. */
+pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
 }
 
 .code-block {
@@ -888,5 +904,120 @@ kbd + kbd {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Parts web.css leaves to the app, styled in its look the way ui-sdk.dev's
+ * own docs style them, so demos stay free of CSS. In web.css's layer, so a
+ * demo's own styles still win.
+ */
+@layer ui-sdk {
+  .example-preview {
+    :is(
+      [data-slot="image-cropper-rotate"],
+      [data-slot="image-cropper-flip"],
+      [data-slot="carousel-play-toggle"],
+      [data-slot="scroll-area-scroll-to-end"],
+      [data-slot="pagination-first"],
+      [data-slot="pagination-last"]
+    ) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--ui-spacing) * 1.5);
+      min-width: calc(var(--ui-spacing) * 8);
+      height: calc(var(--ui-spacing) * 8);
+      padding-inline: calc(var(--ui-spacing) * 3);
+      border: 1px solid var(--ui-input);
+      border-radius: var(--ui-radius);
+      background: var(--ui-background);
+      color: var(--ui-foreground);
+      font: inherit;
+      font-size: var(--ui-font-size);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:hover:not([data-disabled]) {
+        background: var(--ui-muted);
+      }
+
+      &[data-disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    /* Icon buttons inside a field or a chip. */
+    :is([data-slot="combobox-clear"], [data-slot="autocomplete-clear"], [data-slot="combobox-chip-remove"]) {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: calc(var(--ui-spacing) * 6);
+      height: calc(var(--ui-spacing) * 6);
+      padding: 0;
+      border: 0;
+      border-radius: var(--ui-radius);
+      background: none;
+      color: var(--ui-muted-foreground);
+      cursor: pointer;
+
+      &:hover {
+        background: var(--ui-muted);
+        color: var(--ui-foreground);
+      }
+
+      &:not(:has(svg))::before {
+        content: "";
+        width: 0.875rem;
+        height: 0.875rem;
+        background: currentColor;
+        mask: var(--ui-icon-x) center / contain no-repeat;
+      }
+    }
+
+    [data-slot="combobox-chip-remove"] {
+      width: calc(var(--ui-spacing) * 4);
+      height: calc(var(--ui-spacing) * 4);
+    }
+
+    [data-slot="combobox-chips"] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--ui-spacing) * 1);
+    }
+
+    [data-slot="combobox-chip"] {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--ui-spacing) * 1);
+      height: calc(var(--ui-spacing) * 6);
+      padding-inline: calc(var(--ui-spacing) * 2) calc(var(--ui-spacing) * 1);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-radius);
+      background: var(--ui-muted);
+      font-size: var(--ui-font-size);
+
+      &[data-highlighted] {
+        border-color: var(--ui-ring-border);
+      }
+    }
+
+    :is([data-slot="select-group-label"], [data-slot="listbox-group-label"], [data-slot="combobox-group-label"]) {
+      padding: calc(var(--ui-spacing) * 1.5) calc(var(--ui-spacing) * 2) calc(var(--ui-spacing) * 1);
+      color: var(--ui-muted-foreground);
+      font-size: calc(var(--ui-font-size) - 0.125rem);
+    }
+
+    /* Matched text in a filtered list. */
+    mark {
+      background: none;
+      color: inherit;
+      font-weight: 600;
+    }
   }
 }

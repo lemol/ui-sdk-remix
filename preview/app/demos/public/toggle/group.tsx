@@ -8,19 +8,18 @@ const alignments = [
 ]
 
 const marks = [
-  { value: "bold", label: "Bold", text: "B" },
-  { value: "italic", label: "Italic", text: "I" },
-  { value: "underline", label: "Underline", text: "U" },
+  { value: "bold", label: "Bold", text: <b>B</b> },
+  { value: "italic", label: "Italic", text: <i>I</i> },
+  { value: "underline", label: "Underline", text: <u>U</u> },
 ]
 
 export const ToggleGroupDemo = clientEntry(import.meta.url, function ToggleGroupDemo(handle: Handle) {
   let align = ["left"]
   let formats = ["bold"]
   return () => (
-    <div class="toggle-demo">
-      <div class="toggle-bar">
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "min(100%, 20rem)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
         <ToggleGroup
-          class="toggle-group"
           aria-label="Text alignment"
           value={align}
           onValueChange={(value) => {
@@ -29,15 +28,14 @@ export const ToggleGroupDemo = clientEntry(import.meta.url, function ToggleGroup
           }}
         >
           {alignments.map((option) => (
-            <Toggle key={option.value} value={option.value} class="toggle" aria-label={option.label}>
-              <svg viewBox="0 0 16 16" aria-hidden="true">
+            <Toggle key={option.value} value={option.value} aria-label={option.label}>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path d={option.path} />
               </svg>
             </Toggle>
           ))}
         </ToggleGroup>
         <ToggleGroup
-          class="toggle-group"
           aria-label="Text formatting"
           multiple
           value={formats}
@@ -47,15 +45,15 @@ export const ToggleGroupDemo = clientEntry(import.meta.url, function ToggleGroup
           }}
         >
           {marks.map((mark) => (
-            <Toggle key={mark.value} value={mark.value} class={`toggle toggle-${mark.value}`} aria-label={mark.label}>
+            <Toggle key={mark.value} value={mark.value} aria-label={mark.label}>
               {mark.text}
             </Toggle>
           ))}
         </ToggleGroup>
       </div>
       <p
-        class="toggle-sample"
         style={{
+          margin: 0,
           textAlign: align[0] as "left",
           fontWeight: formats.includes("bold") ? 600 : 400,
           fontStyle: formats.includes("italic") ? "italic" : "normal",

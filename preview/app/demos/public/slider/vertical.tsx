@@ -7,12 +7,12 @@ export const SliderVertical = clientEntry(import.meta.url, function SliderVertic
   const gains = [3, -2, 0, 4, 6]
 
   return () => (
-    <div class="equalizer" role="group" aria-label="Equalizer">
+    <div style={{ display: "flex", gap: "1.5rem" }} role="group" aria-label="Equalizer">
       {bands.map((band, index) => (
         <Slider
           key={band}
-          class="slider slider-vertical"
           orientation="vertical"
+          style={{ width: "auto", minWidth: 0, alignItems: "center" }}
           min={-12}
           max={12}
           value={gains[index]}
@@ -21,14 +21,14 @@ export const SliderVertical = clientEntry(import.meta.url, function SliderVertic
             handle.update()
           }}
         >
-          <output class="slider-value">{`${gains[index]! > 0 ? "+" : ""}${gains[index]} dB`}</output>
-          <SliderControl class="slider-control">
-            <SliderTrack class="slider-track">
-              <SliderIndicator class="slider-indicator" />
+          <output>{`${gains[index]! > 0 ? "+" : ""}${gains[index]} dB`}</output>
+          <SliderControl>
+            <SliderTrack>
+              <SliderIndicator />
+              <SliderThumb aria-label={`${band} gain`} />
             </SliderTrack>
-            <SliderThumb class="slider-thumb" aria-label={`${band} gain`} />
           </SliderControl>
-          <span class="slider-label">{band}</span>
+          <span>{band}</span>
         </Slider>
       ))}
     </div>

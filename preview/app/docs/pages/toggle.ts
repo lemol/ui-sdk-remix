@@ -3,7 +3,6 @@ import { ToggleGroupDemo } from "../../demos/public/toggle/group.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "toggle/toggle.css",
   examples: [
     {
       title: "Basic",

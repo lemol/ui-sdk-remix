@@ -3,7 +3,6 @@ import { ColorPickerChannels } from "../../demos/public/color-picker/channels.ts
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "color-picker/color-picker.css",
   examples: [
     {
       title: "Basic",

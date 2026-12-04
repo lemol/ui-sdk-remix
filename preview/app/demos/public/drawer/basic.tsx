@@ -19,23 +19,20 @@ const goals = [
 export const DrawerDemo = clientEntry(import.meta.url, function DrawerDemo() {
   return () => (
     <Drawer>
-      <DrawerTrigger class="drawer-trigger">Today's activity</DrawerTrigger>
-      <DrawerBackdrop class="drawer-backdrop" />
-      <DrawerContent class="drawer-content">
-        <DrawerHandle class="drawer-handle" />
-        <div class="drawer-inner">
-          <DrawerTitle class="drawer-title">Today's activity</DrawerTitle>
-          <DrawerDescription class="drawer-description">Drag the handle down, or press Escape, to close.</DrawerDescription>
-          <ul class="drawer-list">
-            {goals.map((goal) => (
-              <li key={goal.label}>
-                <span>{goal.label}</span>
-                <strong>{goal.value}</strong>
-              </li>
-            ))}
-          </ul>
-          <DrawerClose class="drawer-button">Done</DrawerClose>
-        </div>
+      <DrawerTrigger>Today's activity</DrawerTrigger>
+      <DrawerBackdrop />
+      <DrawerContent>
+        <DrawerHandle style={{ alignSelf: "center", width: "3rem" }} />
+        <DrawerTitle>Today's activity</DrawerTitle>
+        <DrawerDescription>Drag the handle down, or press Escape, to close.</DrawerDescription>
+        <ul style={{ margin: 0 }}>
+          {goals.map((goal) => (
+            <li key={goal.label}>
+              <span>{goal.label}</span>: <strong>{goal.value}</strong>
+            </li>
+          ))}
+        </ul>
+        <DrawerClose data-variant="solid">Done</DrawerClose>
       </DrawerContent>
     </Drawer>
   )

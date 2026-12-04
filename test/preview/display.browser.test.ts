@@ -111,7 +111,7 @@ describe("display demos", () => {
     })
   }, 60_000)
 
-  test("Scroll Area scrolls its viewport, and its shadows follow", async () => {
+  test("Scroll Area scrolls its viewport, and its edge attributes follow", async () => {
     await withPreviewPage("/components/scroll-area", async (page, errors) => {
       const demo = page.locator(".example-preview").first()
       const root = demo.locator("[data-slot=scroll-area]")

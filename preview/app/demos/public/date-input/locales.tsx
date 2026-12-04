@@ -10,12 +10,12 @@ const locales = [
 
 export const DateInputLocales = clientEntry(import.meta.url, function DateInputLocales() {
   return () => (
-    <dl class="date-locales">
+    <dl style={{ display: "grid", gridTemplateColumns: "auto auto", alignItems: "center", gap: "0.75rem 1.5rem", margin: 0 }}>
       {locales.map(({ locale, label }) => (
-        <div key={locale} class="date-locale">
+        <div key={locale} style={{ display: "contents" }}>
           <dt>{label}</dt>
-          <dd>
-            <DateInput class="date-input" locale={locale} defaultValue="2025-03-09" aria-label={`Date, ${label}`} />
+          <dd style={{ margin: 0 }}>
+            <DateInput locale={locale} defaultValue="2025-03-09" aria-label={`Date, ${label}`} />
           </dd>
         </div>
       ))}

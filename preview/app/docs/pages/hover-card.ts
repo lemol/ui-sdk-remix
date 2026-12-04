@@ -2,7 +2,6 @@ import { HoverCardDemo } from "../../demos/public/hover-card/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "hover-card/hover-card.css",
   examples: [
     {
       title: "Basic",

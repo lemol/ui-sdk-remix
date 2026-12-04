@@ -3,7 +3,6 @@ import { ComboboxMultiple } from "../../demos/public/combobox/multiple.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "combobox/combobox.css",
   examples: [
     {
       title: "Basic",
@@ -14,7 +13,7 @@ export default defineDoc({
     {
       title: "Multiple with chips",
       description:
-        "With multiple, each chosen person shows as a chip inside the field. Backspace in the empty input highlights the last chip, and again removes it.",
+        "With multiple, each chosen person shows as a chip before the input. Backspace in the empty input highlights the last chip, and again removes it.",
       component: ComboboxMultiple,
       file: "combobox/multiple.tsx",
     },

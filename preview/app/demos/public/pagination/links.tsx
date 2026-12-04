@@ -18,27 +18,27 @@ export const PaginationLinks = clientEntry(import.meta.url, function PaginationL
   })
 
   return () => (
-    <div class="pagination-demo">
-      <Pagination class="pagination" aria-label="Chapters" pageCount={pageCount} page={page} getHref={(n) => `#chapter-${n}`}>
-        <PaginationList class="pagination-list">
+    <div>
+      <Pagination aria-label="Chapters" pageCount={pageCount} page={page} getHref={(n) => `#chapter-${n}`}>
+        <PaginationList>
           <PaginationItem>
-            <PaginationFirst class="pagination-button" aria-label="First chapter">
+            <PaginationFirst aria-label="First chapter">
               «
             </PaginationFirst>
           </PaginationItem>
           {Array.from({ length: pageCount }, (_, index) => (
             <PaginationItem key={index}>
-              <PaginationLink class="pagination-button" page={index + 1} />
+              <PaginationLink page={index + 1} />
             </PaginationItem>
           ))}
           <PaginationItem>
-            <PaginationLast class="pagination-button" aria-label="Last chapter">
+            <PaginationLast aria-label="Last chapter">
               »
             </PaginationLast>
           </PaginationItem>
         </PaginationList>
       </Pagination>
-      <p class="pagination-summary">Reading chapter {page}</p>
+      <p>Reading chapter {page}</p>
     </div>
   )
 })

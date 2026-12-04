@@ -1,4 +1,5 @@
-import { clientEntry, on, type Handle } from "remix/component"
+import { clientEntry, type Handle } from "remix/component"
+import { Button } from "ui-sdk-remix/button"
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "ui-sdk-remix/progress"
 
 export const ProgressDemo = clientEntry(import.meta.url, function ProgressDemo(handle: Handle) {
@@ -19,19 +20,15 @@ export const ProgressDemo = clientEntry(import.meta.url, function ProgressDemo(h
   }
 
   return () => (
-    <div class="progress-card">
-      <Progress class="progress" value={value}>
-        <div class="progress-header">
-          <ProgressLabel class="progress-label">{value === 100 ? "Uploaded report.pdf" : "Uploading report.pdf"}</ProgressLabel>
-          <ProgressValue class="progress-value" />
-        </div>
-        <ProgressTrack class="progress-track">
-          <ProgressIndicator class="progress-indicator" />
+    <div style={{ display: "grid", justifyItems: "start", gap: "1rem", width: "min(100%, 20rem)" }}>
+      <Progress value={value}>
+        <ProgressLabel>{value === 100 ? "Uploaded report.pdf" : "Uploading report.pdf"}</ProgressLabel>
+        <ProgressValue />
+        <ProgressTrack>
+          <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-      <button type="button" class="progress-button" mix={on("click", upload)}>
-        {value === 0 ? "Start upload" : "Upload again"}
-      </button>
+      <Button action={upload}>{value === 0 ? "Start upload" : "Upload again"}</Button>
     </div>
   )
 })

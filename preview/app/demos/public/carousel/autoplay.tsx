@@ -20,24 +20,22 @@ const quotes = [
 
 export const CarouselAutoplay = clientEntry(import.meta.url, function CarouselAutoplay() {
   return () => (
-    <Carousel class="carousel carousel-cards" aria-label="Quotes" slidesPerPage="auto" loop defaultPlaying interval={4000}>
-      <CarouselViewport class="carousel-viewport">
-        <CarouselContent class="carousel-content">
+    <Carousel aria-label="Quotes" slidesPerPage="auto" loop defaultPlaying interval={4000}>
+      <CarouselPrevious aria-label="Previous slides" />
+      <CarouselViewport>
+        <CarouselContent>
           {quotes.map((quote, index) => (
-            <CarouselItem key={quote} class="carousel-card" aria-label={`${index + 1} of ${quotes.length}`}>
-              <blockquote>{quote}</blockquote>
+            <CarouselItem key={quote} aria-label={`${index + 1} of ${quotes.length}`} style={{ flexBasis: "10rem" }}>
+              <blockquote style={{ height: "100%", margin: 0, padding: "1rem", border: "1px solid var(--ui-border)" }}>
+                “{quote}”
+              </blockquote>
             </CarouselItem>
           ))}
         </CarouselContent>
       </CarouselViewport>
-      <div class="carousel-controls">
-        <CarouselPrevious class="carousel-button" aria-label="Previous slides">
-          ‹
-        </CarouselPrevious>
-        <CarouselPlayToggle class="carousel-play">{(state) => (state.playing ? "Pause" : "Play")}</CarouselPlayToggle>
-        <CarouselNext class="carousel-button" aria-label="Next slides">
-          ›
-        </CarouselNext>
+      <CarouselNext aria-label="Next slides" />
+      <div style={{ gridColumn: 2, justifySelf: "center" }}>
+        <CarouselPlayToggle>{(state) => (state.playing ? "Pause" : "Play")}</CarouselPlayToggle>
       </div>
     </Carousel>
   )

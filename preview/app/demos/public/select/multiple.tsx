@@ -25,16 +25,13 @@ const languages = [
 
 export const SelectMultiple = clientEntry(import.meta.url, function SelectMultiple() {
   return () => (
-    <div class="select-field">
+    <div>
       <Select name="languages" multiple defaultValue={["ts", "rust"]} items={languages}>
-        <SelectLabel class="select-label">Languages</SelectLabel>
-        <SelectTrigger class="select-trigger">
+        <SelectLabel>Languages</SelectLabel>
+        <SelectTrigger>
           <SelectValue placeholder="Pick languages" maxLabels={2} />
-          <svg class="select-icon" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="m5 6 3-3 3 3M5 10l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" />
-          </svg>
         </SelectTrigger>
-        <SelectContent class="select-content" sideOffset={6} />
+        <SelectContent sideOffset={6} />
       </Select>
     </div>
   )

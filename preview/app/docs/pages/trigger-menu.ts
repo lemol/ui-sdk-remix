@@ -2,7 +2,6 @@ import { TriggerMenuDemo } from "../../demos/public/trigger-menu/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "trigger-menu/trigger-menu.css",
   examples: [
     {
       title: "Mentions and commands",

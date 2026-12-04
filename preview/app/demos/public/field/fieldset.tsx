@@ -1,4 +1,4 @@
-import { clientEntry, on, type Handle } from "remix/component"
+import { clientEntry, type Handle } from "remix/component"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "ui-sdk-remix/field"
 import { Input } from "ui-sdk-remix/input"
 import { Switch, SwitchThumb } from "ui-sdk-remix/switch"
@@ -6,37 +6,38 @@ import { Switch, SwitchThumb } from "ui-sdk-remix/switch"
 export const FieldSetDemo = clientEntry(import.meta.url, function FieldSetDemo(handle: Handle) {
   let sameAsBilling = true
   return () => (
-    <div class="field-form">
-      <Field class="field field-inline">
-        <Switch
-          class="field-switch"
-          checked={sameAsBilling}
-          onCheckedChange={(checked) => {
-            sameAsBilling = checked
-            handle.update()
-          }}
-        >
-          <SwitchThumb class="field-switch-thumb" />
-        </Switch>
-        <FieldLabel class="field-label">Ship to my billing address</FieldLabel>
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "min(100%, 20rem)" }}>
+      <Field>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <Switch
+            checked={sameAsBilling}
+            onCheckedChange={(checked) => {
+              sameAsBilling = checked
+              handle.update()
+            }}
+          >
+            <SwitchThumb />
+          </Switch>
+          <FieldLabel>Ship to my billing address</FieldLabel>
+        </div>
       </Field>
-      <FieldSet class="field-set" disabled={sameAsBilling}>
-        <FieldLegend class="field-legend">Shipping address</FieldLegend>
-        <FieldGroup class="field-row">
-          <Field name="first-name" class="field">
-            <FieldLabel class="field-label">First name</FieldLabel>
-            <Input class="field-input" autocomplete="given-name" />
+      <FieldSet disabled={sameAsBilling}>
+        <FieldLegend>Shipping address</FieldLegend>
+        <FieldGroup>
+          <Field name="first-name">
+            <FieldLabel>First name</FieldLabel>
+            <Input autocomplete="given-name" />
           </Field>
-          <Field name="last-name" class="field">
-            <FieldLabel class="field-label">Last name</FieldLabel>
-            <Input class="field-input" autocomplete="family-name" />
+          <Field name="last-name">
+            <FieldLabel>Last name</FieldLabel>
+            <Input autocomplete="family-name" />
+          </Field>
+          <Field name="street">
+            <FieldLabel>Street</FieldLabel>
+            <Input autocomplete="street-address" />
+            <FieldDescription>Include an apartment or unit number.</FieldDescription>
           </Field>
         </FieldGroup>
-        <Field name="street" class="field">
-          <FieldLabel class="field-label">Street</FieldLabel>
-          <Input class="field-input" autocomplete="street-address" />
-          <FieldDescription class="field-description">Include an apartment or unit number.</FieldDescription>
-        </Field>
       </FieldSet>
     </div>
   )

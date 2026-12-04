@@ -13,10 +13,9 @@ export const PasswordInputRequirements = clientEntry(
   function PasswordInputRequirements(handle: Handle) {
     let password = ""
     return () => (
-      <Field name="new-password" class="password-field">
-        <FieldLabel class="password-label">New password</FieldLabel>
+      <Field name="new-password" style={{ width: "min(100%, 20rem)" }}>
+        <FieldLabel>New password</FieldLabel>
         <PasswordInput
-          class="password"
           autoComplete="new-password"
           value={password}
           onValueChange={(next) => {
@@ -24,18 +23,16 @@ export const PasswordInputRequirements = clientEntry(
             handle.update()
           }}
         >
-          <PasswordInputControl class="password-control" />
-          <PasswordInputToggle class="password-toggle password-toggle-text" aria-label="Show password">
-            {(state) => (state.visible ? "Hide" : "Show")}
-          </PasswordInputToggle>
+          <PasswordInputControl />
+          <PasswordInputToggle aria-label="Show password" />
         </PasswordInput>
-        <FieldDescription class="password-rules">
+        <FieldDescription>
           {rules.map((rule) => {
             const met = rule.test(password)
             return (
-              <span key={rule.label} class="password-rule" data-met={met ? "" : undefined}>
+              <span key={rule.label} data-met={met ? "" : undefined} style={{ display: "block" }}>
                 <span aria-hidden="true">{met ? "✓" : "○"}</span> {rule.label}
-                <span class="visually-hidden">{met ? ", done" : ", not yet"}</span>
+                <span data-slot="visually-hidden">{met ? ", done" : ", not yet"}</span>
               </span>
             )
           })}

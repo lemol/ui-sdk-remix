@@ -3,7 +3,6 @@ import { TabsVertical } from "../../demos/public/tabs/vertical.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "tabs/tabs.css",
   examples: [
     { title: "Basic", component: TabsDemo, file: "tabs/basic.tsx" },
     {

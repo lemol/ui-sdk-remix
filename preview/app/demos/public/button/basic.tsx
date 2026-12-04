@@ -7,9 +7,8 @@ export const ButtonDemo = clientEntry(import.meta.url, function ButtonDemo(handl
   let saves = 0
 
   return () => (
-    <div class="button-demo">
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" }}>
       <Button
-        class="button"
         data-variant="solid"
         action={async () => {
           // While the Promise is pending the button is busy and ignores presses.
@@ -18,14 +17,9 @@ export const ButtonDemo = clientEntry(import.meta.url, function ButtonDemo(handl
           handle.update()
         }}
       >
-        {(state) => (
-          <>
-            {state.pending && <span class="button-spinner" aria-hidden="true" />}
-            {state.pending ? "Saving…" : "Save changes"}
-          </>
-        )}
+        {(state) => (state.pending ? "Saving…" : "Save changes")}
       </Button>
-      <p class="button-note" aria-live="polite">
+      <p aria-live="polite" style={{ margin: 0 }}>
         {saves === 0 ? "Not saved yet." : `Saved ${saves} ${saves === 1 ? "time" : "times"}.`}
       </p>
     </div>

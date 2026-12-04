@@ -1,4 +1,5 @@
 import { clientEntry } from "remix/component"
+import { Field, FieldLabel } from "ui-sdk-remix/field"
 import { Radio, RadioGroup, RadioIndicator } from "ui-sdk-remix/radio"
 
 const options = [
@@ -9,20 +10,18 @@ const options = [
 
 export const RadioDemo = clientEntry(import.meta.url, function RadioDemo() {
   return () => (
-    <div class="radio-demo">
-      <p id="radio-demo-label" class="radio-heading">
-        Notify me about
-      </p>
-      <RadioGroup class="radio-group" name="notify" defaultValue="mentions" aria-labelledby="radio-demo-label">
+    <Field>
+      <FieldLabel>Notify me about</FieldLabel>
+      <RadioGroup name="notify" defaultValue="mentions">
         {options.map((option) => (
-          <Radio key={option.value} value={option.value} class="radio">
-            <span class="radio-circle">
-              <RadioIndicator class="radio-indicator" />
-            </span>
+          <label key={option.value}>
+            <Radio value={option.value}>
+              <RadioIndicator />
+            </Radio>
             {option.label}
-          </Radio>
+          </label>
         ))}
       </RadioGroup>
-    </div>
+    </Field>
   )
 })

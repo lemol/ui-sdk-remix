@@ -21,12 +21,12 @@ const sections = [
 export const DialogScrollable = clientEntry(import.meta.url, function DialogScrollable() {
   return () => (
     <Dialog>
-      <DialogTrigger class="dialog-trigger">Read the terms</DialogTrigger>
-      <DialogBackdrop class="dialog-backdrop" />
-      <DialogContent class="dialog-content dialog-scrollable">
-        <DialogTitle class="dialog-title">Terms of service</DialogTitle>
-        <DialogDescription class="dialog-description">Last updated March 2026.</DialogDescription>
-        <div class="dialog-body">
+      <DialogTrigger>Read the terms</DialogTrigger>
+      <DialogBackdrop />
+      <DialogContent>
+        <DialogTitle>Terms of service</DialogTitle>
+        <DialogDescription>Last updated March 2026.</DialogDescription>
+        <div style={{ maxHeight: "16rem", overflowY: "auto" }}>
           {sections.map(([title, text]) => (
             <section key={title}>
               <h3>{title}</h3>
@@ -34,8 +34,8 @@ export const DialogScrollable = clientEntry(import.meta.url, function DialogScro
             </section>
           ))}
         </div>
-        <div class="dialog-actions">
-          <DialogClose class="dialog-button dialog-primary">I agree</DialogClose>
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <DialogClose data-variant="solid">I agree</DialogClose>
         </div>
       </DialogContent>
     </Dialog>

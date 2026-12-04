@@ -1,4 +1,5 @@
 import { clientEntry, on, type Handle } from "remix/component"
+import { Button } from "ui-sdk-remix/button"
 import {
   Dialog,
   DialogBackdrop,
@@ -8,6 +9,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "ui-sdk-remix/dialog"
+import { Field, FieldLabel } from "ui-sdk-remix/field"
+import { Input } from "ui-sdk-remix/input"
 
 export const DialogDemo = clientEntry(import.meta.url, function DialogDemo(handle: Handle) {
   let open = false
@@ -21,13 +24,13 @@ export const DialogDemo = clientEntry(import.meta.url, function DialogDemo(handl
         handle.update()
       }}
     >
-      <DialogTrigger class="dialog-trigger">Edit profile</DialogTrigger>
-      <DialogBackdrop class="dialog-backdrop" />
-      <DialogContent class="dialog-content">
-        <DialogTitle class="dialog-title">Edit profile</DialogTitle>
-        <DialogDescription class="dialog-description">Changes show on your public page.</DialogDescription>
+      <DialogTrigger>Edit profile</DialogTrigger>
+      <DialogBackdrop />
+      <DialogContent>
+        <DialogTitle>Edit profile</DialogTitle>
+        <DialogDescription>Changes show on your public page.</DialogDescription>
         <form
-          class="dialog-form"
+          style={{ display: "contents" }}
           mix={on("submit", (event) => {
             event.preventDefault()
             name = String(new FormData(event.currentTarget).get("name"))
@@ -35,19 +38,19 @@ export const DialogDemo = clientEntry(import.meta.url, function DialogDemo(handl
             handle.update()
           })}
         >
-          <label class="dialog-field">
-            Name
-            <input name="name" defaultValue={name} required />
-          </label>
-          <label class="dialog-field">
-            Username
-            <input name="username" defaultValue="@ada" />
-          </label>
-          <div class="dialog-actions">
-            <DialogClose class="dialog-button">Cancel</DialogClose>
-            <button type="submit" class="dialog-button dialog-primary">
+          <Field>
+            <FieldLabel>Name</FieldLabel>
+            <Input name="name" defaultValue={name} required />
+          </Field>
+          <Field>
+            <FieldLabel>Username</FieldLabel>
+            <Input name="username" defaultValue="@ada" />
+          </Field>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+            <DialogClose>Cancel</DialogClose>
+            <Button type="submit" data-variant="solid">
               Save
-            </button>
+            </Button>
           </div>
         </form>
       </DialogContent>

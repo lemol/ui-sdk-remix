@@ -1,13 +1,13 @@
 import type { ScriptEntry } from "remix/assets"
 import { unsafeHTML, type Handle, type RemixNode } from "remix/component"
 import { ImportMap } from "remix/component/server"
-import { getHref, getMainScriptEntry } from "../assets.ts"
+import { assets, getHref, getMainScriptEntry } from "../assets.ts"
 
 export type DocumentProps = {
   title: string
   description?: string
   scriptEntry: ScriptEntry
-  /** Stylesheet URLs, the site's first. */
+  /** Stylesheet URLs: core's default look, the site's, then the page's. */
   styles: string[]
   children?: RemixNode
 }
@@ -46,12 +46,17 @@ export function Document(handle: Handle<DocumentProps>) {
   }
 }
 
-/** What every page's document needs: the browser entry and the site's stylesheet, plus `styles`. */
+/**
+ * What every page's document needs: the browser entry, core's default look
+ * for the components (`@ui-sdk/core/web.css`, in its own `ui-sdk` layer), the
+ * site's stylesheet, then `styles`.
+ */
 export async function documentAssets(styles: string[] = []) {
-  const [scriptEntry, site, ...rest] = await Promise.all([
+  const [scriptEntry, theme, site, ...rest] = await Promise.all([
     getMainScriptEntry(),
+    assets.getHref(Bun.fileURLToPath(import.meta.resolve("@ui-sdk/core/web.css"))),
     getHref("ui/public/site.css"),
     ...styles.map((style) => getHref(style)),
   ])
-  return { scriptEntry, styles: [site, ...rest] }
+  return { scriptEntry, styles: [theme, site, ...rest] }
 }

@@ -3,7 +3,6 @@ import { SwitchForm } from "../../demos/public/switch/form.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "switch/switch.css",
   examples: [
     {
       title: "Settings",

@@ -4,7 +4,6 @@ import { inline } from "../../ui/inline.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "meter/meter.css",
   examples: [
     {
       title: "Basic",
@@ -14,7 +13,7 @@ export default defineDoc({
     },
     {
       title: "Levels",
-      description: inline("Color the indicator by the reading, here with a data attribute the demo computes."),
+      description: inline("Several readings in a stack. Each meter gets a `data-level` the demo computes from its reading, for your styles to color the indicator by."),
       component: MeterLevels,
       file: "meter/levels.tsx",
     },

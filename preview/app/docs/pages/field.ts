@@ -4,7 +4,6 @@ import { jsx } from "remix/component/jsx-runtime"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "field/field.css",
   examples: [
     {
       title: "Validation",

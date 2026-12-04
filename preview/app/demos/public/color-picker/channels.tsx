@@ -15,17 +15,25 @@ const channels = [
 
 export const ColorPickerChannels = clientEntry(import.meta.url, function ColorPickerChannels() {
   return () => (
-    <ColorPicker class="color-picker color-picker-channels" space="oklch" defaultValue="oklch(0.7 0.15 200)">
-      <ColorPickerSwatch class="color-swatch color-swatch-large" />
-      {channels.map(({ channel, label }) => (
-        <div key={channel} class="color-channel">
-          <span class="color-channel-label">{label}</span>
-          <ColorPickerSlider channel={channel} class="color-slider">
-            <ColorPickerSliderThumb class="color-thumb" />
-          </ColorPickerSlider>
-          <ColorPickerChannelInput channel={channel} class="color-channel-input" aria-label={label} />
+    <ColorPicker space="oklch" defaultValue="oklch(0.7 0.15 200)">
+      <div>
+        <ColorPickerSwatch />
+        <div>
+          {channels.map(({ channel }) => (
+            <ColorPickerSlider key={channel} channel={channel}>
+              <ColorPickerSliderThumb />
+            </ColorPickerSlider>
+          ))}
         </div>
-      ))}
+      </div>
+      <div>
+        {channels.map(({ channel, label }) => (
+          <div key={channel}>
+            <span>{label}</span>
+            <ColorPickerChannelInput channel={channel} aria-label={label} />
+          </div>
+        ))}
+      </div>
     </ColorPicker>
   )
 })

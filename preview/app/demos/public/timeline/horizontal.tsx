@@ -10,17 +10,13 @@ const releases = [
 
 export const TimelineHorizontal = clientEntry(import.meta.url, function TimelineHorizontal() {
   return () => (
-    <Timeline class="timeline" orientation="horizontal" aria-label="Release plan">
+    <Timeline orientation="horizontal" aria-label="Release plan">
       {releases.map((release) => (
-        <TimelineItem key={release.value} class="timeline-item" value={release.value} status={release.status}>
-          <TimelineMarker class="timeline-marker" />
-          <TimelineConnector class="timeline-connector" />
-          <div class="timeline-body">
-            <TimelineTitle class="timeline-title">{release.title}</TimelineTitle>
-            <TimelineTime class="timeline-time" dateTime={release.time}>
-              {release.when}
-            </TimelineTime>
-          </div>
+        <TimelineItem key={release.value} value={release.value} status={release.status}>
+          <TimelineMarker />
+          <TimelineConnector />
+          <TimelineTitle>{release.title}</TimelineTitle>
+          <TimelineTime dateTime={release.time}>{release.when}</TimelineTime>
         </TimelineItem>
       ))}
     </Timeline>

@@ -30,7 +30,7 @@ export const AutocompleteDemo = clientEntry(import.meta.url, function Autocomple
   let searched = ""
 
   return () => (
-    <div class="autocomplete-field">
+    <div>
       <Autocomplete
         submitOnSelect
         onSubmit={(value) => {
@@ -38,29 +38,27 @@ export const AutocompleteDemo = clientEntry(import.meta.url, function Autocomple
           handle.update()
         }}
       >
-        <AutocompleteLabel class="autocomplete-label">Search packages</AutocompleteLabel>
-        <div class="autocomplete-control">
-          <svg class="autocomplete-search-icon" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-            <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-          </svg>
-          <AutocompleteInput class="autocomplete-input" placeholder="e.g. remix" />
-          <AutocompleteClear class="autocomplete-clear" aria-label="Clear">
-            ×
+        <AutocompleteLabel>Search packages</AutocompleteLabel>
+        <div style={{ display: "flex", gap: "4px" }}>
+          <AutocompleteInput placeholder="e.g. remix" />
+          <AutocompleteClear aria-label="Clear">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.5" />
+            </svg>
           </AutocompleteClear>
         </div>
-        <AutocompleteContent class="autocomplete-content" sideOffset={6}>
+        <AutocompleteContent sideOffset={6}>
           <AutocompleteList>
             {packages.map((name) => (
-              <AutocompleteItem key={name} value={name} class="autocomplete-item">
+              <AutocompleteItem key={name} value={name}>
                 <AutocompleteItemText>{name}</AutocompleteItemText>
               </AutocompleteItem>
             ))}
           </AutocompleteList>
-          <AutocompleteEmpty class="autocomplete-empty">Press Enter to search anyway.</AutocompleteEmpty>
+          <AutocompleteEmpty>Press Enter to search anyway.</AutocompleteEmpty>
         </AutocompleteContent>
       </Autocomplete>
-      <p class="autocomplete-output" aria-live="polite">
+      <p aria-live="polite">
         {searched ? (
           <>
             Searched for <code>{searched}</code>

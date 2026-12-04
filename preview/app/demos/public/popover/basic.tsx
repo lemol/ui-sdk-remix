@@ -1,4 +1,6 @@
 import { clientEntry } from "remix/component"
+import { Field, FieldLabel } from "ui-sdk-remix/field"
+import { Input } from "ui-sdk-remix/input"
 import {
   Popover,
   PopoverArrow,
@@ -12,14 +14,17 @@ import {
 export const PopoverDemo = clientEntry(import.meta.url, function PopoverDemo() {
   return () => (
     <Popover>
-      <PopoverTrigger class="popover-trigger">Share</PopoverTrigger>
-      <PopoverContent class="popover-content" sideOffset={8}>
-        <PopoverArrow class="popover-arrow" />
-        <PopoverTitle class="popover-title">Share this document</PopoverTitle>
-        <PopoverDescription class="popover-description">Anyone with the link can view it.</PopoverDescription>
-        <div class="popover-row">
-          <input class="popover-input" readOnly defaultValue="https://example.com/d/q3-plan" aria-label="Link" />
-          <PopoverClose class="popover-button">Done</PopoverClose>
+      <PopoverTrigger>Share</PopoverTrigger>
+      <PopoverContent sideOffset={8}>
+        <PopoverArrow />
+        <PopoverTitle>Share this document</PopoverTitle>
+        <PopoverDescription>Anyone with the link can view it.</PopoverDescription>
+        <Field>
+          <FieldLabel>Link</FieldLabel>
+          <Input readOnly defaultValue="https://example.com/d/q3-plan" />
+        </Field>
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <PopoverClose data-variant="solid">Done</PopoverClose>
         </div>
       </PopoverContent>
     </Popover>

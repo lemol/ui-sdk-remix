@@ -5,10 +5,9 @@ export const OTPInputDemo = clientEntry(import.meta.url, function OTPInputDemo(h
   let status: "idle" | "checking" | "done" = "idle"
 
   return () => (
-    <div class="otp-demo">
-      <p class="otp-prompt">Enter the 6-digit code we sent to your phone.</p>
+    <div>
+      <p>Enter the 6-digit code we sent to your phone.</p>
       <OTPInput
-        class="otp"
         name="code"
         aria-label="Verification code"
         maxLength={6}
@@ -25,19 +24,19 @@ export const OTPInputDemo = clientEntry(import.meta.url, function OTPInputDemo(h
           }, 600)
         }}
       >
-        <OTPInputGroup class="otp-group">
+        <OTPInputGroup>
           {[0, 1, 2].map((index) => (
-            <OTPInputSlot key={index} index={index} class="otp-slot" />
+            <OTPInputSlot key={index} index={index} />
           ))}
         </OTPInputGroup>
-        <OTPInputSeparator class="otp-separator" />
-        <OTPInputGroup class="otp-group">
+        <OTPInputSeparator />
+        <OTPInputGroup>
           {[3, 4, 5].map((index) => (
-            <OTPInputSlot key={index} index={index} class="otp-slot" />
+            <OTPInputSlot key={index} index={index} />
           ))}
         </OTPInputGroup>
       </OTPInput>
-      <p class="otp-status" role="status">
+      <p role="status">
         {status === "checking" ? "Checking the code…" : status === "done" ? "Verified." : ""}
       </p>
     </div>

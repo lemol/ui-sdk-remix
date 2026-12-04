@@ -30,7 +30,7 @@ export const ComboboxDemo = clientEntry(import.meta.url, function ComboboxDemo(h
   let zone: string | null = null
 
   return () => (
-    <div class="combobox-field">
+    <div>
       <Combobox
         name="timezone"
         value={zone}
@@ -39,38 +39,30 @@ export const ComboboxDemo = clientEntry(import.meta.url, function ComboboxDemo(h
           handle.update()
         }}
       >
-        <ComboboxLabel class="combobox-label">Time zone</ComboboxLabel>
-        <div class="combobox-control">
-          <ComboboxInput class="combobox-input" placeholder="Search cities…" />
-          <ComboboxClear class="combobox-icon-button" aria-label="Clear">
+        <ComboboxLabel>Time zone</ComboboxLabel>
+        <div>
+          <ComboboxInput placeholder="Search cities…" />
+          <ComboboxTrigger aria-label="Show time zones" />
+          <ComboboxClear aria-label="Clear">
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.5" />
             </svg>
           </ComboboxClear>
-          <ComboboxTrigger class="combobox-icon-button" aria-label="Show time zones">
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
-            </svg>
-          </ComboboxTrigger>
         </div>
-        <ComboboxContent class="combobox-content" sideOffset={6}>
-          <ComboboxList class="combobox-list">
+        <ComboboxContent sideOffset={6}>
+          <ComboboxList>
             {timezones.map((item) => (
-              <ComboboxItem key={item.value} value={item.value} label={item.label} class="combobox-item">
-                <ComboboxItemIndicator class="combobox-indicator">
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" />
-                  </svg>
-                </ComboboxItemIndicator>
-                <ComboboxItemText class="combobox-item-text">{item.label}</ComboboxItemText>
-                <span class="combobox-item-meta">{item.offset}</span>
+              <ComboboxItem key={item.value} value={item.value} label={item.label}>
+                <ComboboxItemText>{item.label}</ComboboxItemText>
+                <small>{item.offset}</small>
+                <ComboboxItemIndicator />
               </ComboboxItem>
             ))}
           </ComboboxList>
-          <ComboboxEmpty class="combobox-empty">No cities match.</ComboboxEmpty>
+          <ComboboxEmpty>No cities match.</ComboboxEmpty>
         </ComboboxContent>
       </Combobox>
-      <p class="combobox-output">
+      <p>
         Value: <code>{zone ?? "none"}</code>
       </p>
     </div>

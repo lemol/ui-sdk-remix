@@ -2,7 +2,6 @@ import { TokenInputDemo } from "../../demos/public/token-input/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "token-input/token-input.css",
   examples: [
     {
       title: "Message composer",

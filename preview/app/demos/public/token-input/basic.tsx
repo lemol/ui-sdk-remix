@@ -26,7 +26,7 @@ export const TokenInputDemo = clientEntry(import.meta.url, function TokenInputDe
   let sent: string[] = []
 
   return () => (
-    <div class="token-demo">
+    <div>
       <TokenInput
         name="message"
         defaultValue={["Hey ", { type: "mention", value: "ada", label: "Ada Lovelace" }, ", can you review the release notes?"]}
@@ -35,18 +35,14 @@ export const TokenInputDemo = clientEntry(import.meta.url, function TokenInputDe
           handle.update()
         }}
         renderToken={(token) => (
-          <TokenInputToken class={`token token-${token.type}`}>
+          <TokenInputToken>
             {token.type === "channel" ? "#" : "@"}
             {token.label}
-            <TokenInputTokenRemove class="token-remove" aria-label={`Remove ${token.label}`}>
-              ×
-            </TokenInputTokenRemove>
+            <TokenInputTokenRemove aria-label={`Remove ${token.label}`} />
           </TokenInputToken>
         )}
       >
-        <div class="token-input">
-          <TokenInputEditor class="token-editor" aria-label="Message" />
-        </div>
+        <TokenInputEditor aria-label="Message" placeholder="Write a message…" />
         <TriggerMenu
           triggers={[
             { char: "@", type: "mention", items: people },
@@ -54,11 +50,11 @@ export const TokenInputDemo = clientEntry(import.meta.url, function TokenInputDe
           ]}
         />
       </TokenInput>
-      <p class="token-hint">
+      <p>
         Type <kbd>@</kbd> to mention someone or <kbd>#</kbd> for a channel. <kbd>Enter</kbd> sends.
       </p>
       {sent.length > 0 && (
-        <ul class="token-sent" aria-label="Sent messages">
+        <ul aria-label="Sent messages">
           {sent.map((message, index) => (
             <li key={index}>{message}</li>
           ))}

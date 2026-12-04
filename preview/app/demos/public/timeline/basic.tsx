@@ -18,18 +18,14 @@ const steps = [
 
 export const TimelineDemo = clientEntry(import.meta.url, function TimelineDemo() {
   return () => (
-    <Timeline class="timeline" aria-label="Order progress">
+    <Timeline aria-label="Order progress">
       {steps.map((step) => (
-        <TimelineItem key={step.value} class="timeline-item" value={step.value} status={step.status}>
-          <TimelineMarker class="timeline-marker" />
-          <TimelineConnector class="timeline-connector" />
-          <div class="timeline-body">
-            <TimelineTitle class="timeline-title">{step.title}</TimelineTitle>
-            <TimelineTime class="timeline-time" dateTime={step.time}>
-              {step.when}
-            </TimelineTime>
-            <TimelineDescription class="timeline-description">{step.text}</TimelineDescription>
-          </div>
+        <TimelineItem key={step.value} value={step.value} status={step.status}>
+          <TimelineMarker />
+          <TimelineConnector />
+          <TimelineTitle>{step.title}</TimelineTitle>
+          <TimelineTime dateTime={step.time}>{step.when}</TimelineTime>
+          <TimelineDescription>{step.text}</TimelineDescription>
         </TimelineItem>
       ))}
     </Timeline>

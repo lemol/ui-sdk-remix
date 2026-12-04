@@ -12,15 +12,13 @@ const level = (value: number) => (value >= 90 ? "critical" : value >= 70 ? "high
 
 export const MeterLevels = clientEntry(import.meta.url, function MeterLevels() {
   return () => (
-    <div class="meter-stack">
+    <div style={{ display: "grid", gap: "1.25rem", width: "min(100%, 20rem)" }}>
       {usage.map((item) => (
-        <Meter key={item.label} class="meter" data-level={level(item.value)} value={item.value}>
-          <div class="meter-header">
-            <MeterLabel class="meter-label">{item.label}</MeterLabel>
-            <MeterValue class="meter-value" />
-          </div>
-          <MeterTrack class="meter-track">
-            <MeterIndicator class="meter-indicator" />
+        <Meter key={item.label} data-level={level(item.value)} value={item.value}>
+          <MeterLabel>{item.label}</MeterLabel>
+          <MeterValue />
+          <MeterTrack>
+            <MeterIndicator />
           </MeterTrack>
         </Meter>
       ))}

@@ -3,7 +3,6 @@ import { CalendarRange } from "../../demos/public/calendar/range.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "calendar/calendar.css",
   examples: [
     { title: "Basic", component: CalendarDemo, file: "calendar/basic.tsx" },
     {

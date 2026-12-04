@@ -13,7 +13,7 @@ export const TabsVertical = clientEntry(import.meta.url, function TabsVertical(h
 
   return () => (
     <Tabs
-      class="tabs tabs-vertical"
+      style={{ width: "min(100%, 32rem)" }}
       orientation="vertical"
       activation="manual"
       value={value}
@@ -22,15 +22,15 @@ export const TabsVertical = clientEntry(import.meta.url, function TabsVertical(h
         handle.update()
       }}
     >
-      <TabsList class="tabs-list" aria-label="Settings">
+      <TabsList aria-label="Settings">
         {sections.map((section) => (
-          <TabsTab key={section.value} class="tabs-tab" value={section.value} disabled={section.disabled}>
+          <TabsTab key={section.value} value={section.value} disabled={section.disabled}>
             {section.label}
           </TabsTab>
         ))}
       </TabsList>
       {sections.map((section) => (
-        <TabsPanel key={section.value} class="tabs-panel" value={section.value}>
+        <TabsPanel key={section.value} value={section.value}>
           <h3>{section.label}</h3>
           <p>{section.text}</p>
         </TabsPanel>

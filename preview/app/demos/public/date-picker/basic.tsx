@@ -12,42 +12,44 @@ import {
 } from "ui-sdk-remix/date-picker"
 import { Field, FieldDescription, FieldLabel } from "ui-sdk-remix/field"
 
+const chevron = (direction: "left" | "right") => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+    <path d={direction === "left" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
+  </svg>
+)
+
 export const DatePickerDemo = clientEntry(import.meta.url, function DatePickerDemo(handle: Handle) {
   let due: string | null = null
 
   return () => (
-    <div class="picker-field">
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
       <Field name="due">
-        <FieldLabel class="picker-label">Due date</FieldLabel>
+        <FieldLabel>Due date</FieldLabel>
         <DatePicker
-          class="picker"
           locale="en-US"
           onValueChange={(value) => {
             due = value as string | null
             handle.update()
           }}
         >
-          <div class="picker-control">
-            <DatePickerInput class="picker-input" />
-            <DatePickerTrigger class="picker-trigger" />
+          <div>
+            <DatePickerInput />
+            <DatePickerTrigger />
           </div>
-          <DatePickerContent class="picker-content" sideOffset={6} align="start">
-            <div class="calendar-header">
-              <CalendarPrevious class="calendar-step" />
-              <CalendarHeading class="calendar-heading" />
-              <CalendarNext class="calendar-step" />
-            </div>
-            <CalendarGrid class="calendar-grid" />
+          <DatePickerContent sideOffset={6} align="start">
+            <CalendarPrevious>{chevron("left")}</CalendarPrevious>
+            <CalendarHeading />
+            <CalendarNext>{chevron("right")}</CalendarNext>
+            <CalendarGrid />
           </DatePickerContent>
-          <FieldDescription class="picker-description">
-            Type it as <DatePickerHint class="picker-hint" />, or pick it from the calendar.
+          <FieldDescription>
+            Type it as <DatePickerHint />, or pick it from the calendar.
           </FieldDescription>
         </DatePicker>
       </Field>
-      <output class="picker-value">
+      <output>
         Submits <code>due={due ?? ""}</code>
       </output>
     </div>
   )
 })
-

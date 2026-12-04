@@ -18,7 +18,6 @@ export const ColorPickerDemo = clientEntry(import.meta.url, function ColorPicker
 
   return () => (
     <ColorPicker
-      class="color-picker"
       name="accent"
       value={color}
       onValueChange={(value) => {
@@ -26,24 +25,24 @@ export const ColorPickerDemo = clientEntry(import.meta.url, function ColorPicker
         handle.update()
       }}
     >
-      <ColorPickerArea class="color-area">
-        <ColorPickerAreaThumb class="color-thumb" />
+      <ColorPickerArea>
+        <ColorPickerAreaThumb />
       </ColorPickerArea>
-      <div class="color-controls">
-        <ColorPickerSwatch class="color-swatch" />
-        <div class="color-sliders">
-          <ColorPickerSlider channel="hue" class="color-slider">
-            <ColorPickerSliderThumb class="color-thumb" />
+      <div>
+        <ColorPickerSwatch />
+        <div>
+          <ColorPickerSlider channel="hue">
+            <ColorPickerSliderThumb />
           </ColorPickerSlider>
-          <ColorPickerSlider channel="alpha" class="color-slider color-slider-alpha">
-            <ColorPickerSliderThumb class="color-thumb" />
+          <ColorPickerSlider channel="alpha">
+            <ColorPickerSliderThumb />
           </ColorPickerSlider>
         </div>
       </div>
-      <ColorPickerInput class="color-input" aria-label="Color" />
-      <ColorPickerSwatches class="color-swatches" aria-label="Presets">
+      <ColorPickerInput aria-label="Color" />
+      <ColorPickerSwatches aria-label="Presets">
         {presets.map((preset) => (
-          <ColorPickerSwatchItem key={preset} value={preset} class="color-swatch-item" aria-label={preset} />
+          <ColorPickerSwatchItem key={preset} value={preset} aria-label={preset} />
         ))}
       </ColorPickerSwatches>
     </ColorPicker>

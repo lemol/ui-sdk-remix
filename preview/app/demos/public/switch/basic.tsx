@@ -10,16 +10,18 @@ const settings = [
 
 export const SwitchDemo = clientEntry(import.meta.url, function SwitchDemo() {
   return () => (
-    <div class="switch-list">
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", width: "min(100%, 20rem)" }}>
       {settings.map((setting) => (
-        <Field key={setting.name} name={setting.name} disabled={setting.disabled} class="switch-field">
-          <div class="switch-text">
-            <FieldLabel class="switch-label">{setting.label}</FieldLabel>
-            <FieldDescription class="switch-description">{setting.description}</FieldDescription>
+        <Field key={setting.name} name={setting.name} disabled={setting.disabled}>
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem", flex: 1 }}>
+              <FieldLabel>{setting.label}</FieldLabel>
+              <FieldDescription>{setting.description}</FieldDescription>
+            </div>
+            <Switch defaultChecked={setting.checked}>
+              <SwitchThumb />
+            </Switch>
           </div>
-          <Switch class="switch" defaultChecked={setting.checked}>
-            <SwitchThumb class="switch-thumb" />
-          </Switch>
         </Field>
       ))}
     </div>

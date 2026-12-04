@@ -3,7 +3,6 @@ import { PaginationLinks } from "../../demos/public/pagination/links.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "pagination/pagination.css",
   examples: [
     {
       title: "Buttons",

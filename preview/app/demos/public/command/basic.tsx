@@ -24,9 +24,8 @@ export const CommandDemo = clientEntry(import.meta.url, function CommandDemo(han
   let last = ""
 
   return () => (
-    <div class="command-demo">
+    <div>
       <Command
-        class="command"
         aria-label="Commands"
         pages={pages}
         onPagesChange={(next) => {
@@ -38,51 +37,55 @@ export const CommandDemo = clientEntry(import.meta.url, function CommandDemo(han
           handle.update()
         }}
       >
-        <div class="command-header">
-          {pages.length > 0 && <span class="command-breadcrumb">Theme ›</span>}
-          <CommandInput class="command-input" placeholder={pages.length ? "Pick a theme…" : "Type a command…"} />
+        <div>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          {pages.length > 0 && <span>{"Theme\u00a0›"}</span>}
+          <CommandInput placeholder={pages.length ? "Pick a theme…" : "Type a command…"} />
         </div>
-        <CommandList class="command-list">
+        <CommandList>
           <CommandPage>
-            <CommandGroup class="command-group">
-              <CommandGroupLabel class="command-group-label">Files</CommandGroupLabel>
-              <CommandItem class="command-item" value="new-file" shortcut="Mod+Shift+N">
-                <CommandItemIcon class="command-icon">{icon("M4 2h5l3 3v9H4zM9 2v3h3")}</CommandItemIcon>
+            <CommandGroup>
+              <CommandGroupLabel>Files</CommandGroupLabel>
+              <CommandItem value="new-file" shortcut="Mod+Shift+N">
+                <CommandItemIcon>{icon("M4 2h5l3 3v9H4zM9 2v3h3")}</CommandItemIcon>
                 New file
-                <CommandShortcut class="command-shortcut" />
+                <CommandShortcut />
               </CommandItem>
-              <CommandItem class="command-item" value="open-recent" keywords={["history"]}>
-                <CommandItemIcon class="command-icon">{icon("M8 4v4l2.5 1.5M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0z")}</CommandItemIcon>
+              <CommandItem value="open-recent" keywords={["history"]}>
+                <CommandItemIcon>{icon("M8 4v4l2.5 1.5M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0z")}</CommandItemIcon>
                 Open recent
               </CommandItem>
-              <CommandItem class="command-item" value="share" disabled>
-                <CommandItemIcon class="command-icon">{icon("M8 10V2M5 5l3-3 3 3M3 9v4h10V9")}</CommandItemIcon>
+              <CommandItem value="share" disabled>
+                <CommandItemIcon>{icon("M8 10V2M5 5l3-3 3 3M3 9v4h10V9")}</CommandItemIcon>
                 Share (needs sign-in)
               </CommandItem>
             </CommandGroup>
-            <CommandSeparator class="command-separator" />
-            <CommandGroup class="command-group">
-              <CommandGroupLabel class="command-group-label">Preferences</CommandGroupLabel>
-              <CommandItem class="command-item" value="theme" page="theme">
-                <CommandItemIcon class="command-icon">{icon("M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2v12")}</CommandItemIcon>
+            <CommandSeparator />
+            <CommandGroup>
+              <CommandGroupLabel>Preferences</CommandGroupLabel>
+              <CommandItem value="theme" page="theme">
+                <CommandItemIcon>{icon("M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2v12")}</CommandItemIcon>
                 Change theme…
               </CommandItem>
-              <CommandItem class="command-item" value="settings" shortcut="Mod+,">
-                <CommandItemIcon class="command-icon">{icon("M2 5h8M12 5h2M2 11h2M6 11h8M10 3.5v3M4 9.5v3")}</CommandItemIcon>
+              <CommandItem value="settings" shortcut="Mod+,">
+                <CommandItemIcon>{icon("M2 5h8M12 5h2M2 11h2M6 11h8M10 3.5v3M4 9.5v3")}</CommandItemIcon>
                 Open settings
-                <CommandShortcut class="command-shortcut" />
+                <CommandShortcut />
               </CommandItem>
             </CommandGroup>
           </CommandPage>
           <CommandPage value="theme">
-            <CommandItem class="command-item" value="theme-light">Light</CommandItem>
-            <CommandItem class="command-item" value="theme-dark">Dark</CommandItem>
-            <CommandItem class="command-item" value="theme-system">Match the system</CommandItem>
+            <CommandItem value="theme-light">Light</CommandItem>
+            <CommandItem value="theme-dark">Dark</CommandItem>
+            <CommandItem value="theme-system">Match the system</CommandItem>
           </CommandPage>
-          <CommandEmpty class="command-empty">No commands found.</CommandEmpty>
+          <CommandEmpty>No commands found.</CommandEmpty>
         </CommandList>
       </Command>
-      <p class="command-output" aria-live="polite">
+      <p aria-live="polite">
         {last ? (
           <>
             Ran <code>{last}</code>

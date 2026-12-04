@@ -4,7 +4,6 @@ import { inline } from "../../ui/inline.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "carousel/carousel.css",
   examples: [
     {
       title: "Basic",

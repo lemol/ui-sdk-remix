@@ -3,7 +3,6 @@ import { CommandDialog } from "../../demos/public/command/dialog.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "command/command.css",
   examples: [
     {
       title: "Palette",

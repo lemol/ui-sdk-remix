@@ -3,12 +3,11 @@ import { PasswordInputRequirements } from "../../demos/public/password-input/req
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "password-input/password-input.css",
   examples: [
     {
       title: "Basic",
       description:
-        "The toggle shows or hides the password without moving focus out of the field. The root marks data-capslock while Caps Lock is on, which shows the warning here.",
+        "The toggle shows or hides the password without moving focus out of the field. While Caps Lock is on, the root marks data-capslock and its capsLock state is true, which shows the warning here.",
       component: PasswordInputDemo,
       file: "password-input/basic.tsx",
     },

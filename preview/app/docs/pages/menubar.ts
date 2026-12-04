@@ -2,7 +2,6 @@ import { MenubarDemo } from "../../demos/public/menubar/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "menubar/menubar.css",
   examples: [{ title: "Basic", component: MenubarDemo, file: "menubar/basic.tsx" }],
   composition: `<Menubar>
   <Menu>

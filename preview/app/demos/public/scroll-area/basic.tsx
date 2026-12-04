@@ -11,22 +11,21 @@ const releases = Array.from({ length: 24 }, (_, index) => {
 
 export const ScrollAreaDemo = clientEntry(import.meta.url, function ScrollAreaDemo() {
   return () => (
-    <ScrollArea class="scroll-area">
-      <ScrollAreaViewport class="scroll-area-viewport" tabIndex={0} aria-label="Releases">
-        <ScrollAreaContent class="scroll-area-content">
-          <p class="scroll-area-heading">Releases</p>
-          <ul class="scroll-area-list">
+    <ScrollArea style={{ width: "16rem", height: "15rem" }}>
+      <ScrollAreaViewport tabIndex={0} aria-label="Releases">
+        <ScrollAreaContent>
+          <strong>Releases</strong>
+          <ul>
             {releases.map((release) => (
               <li key={release.version}>
-                <span>{release.version}</span>
-                <span class="scroll-area-muted">{release.date}</span>
+                {release.version}, {release.date}
               </li>
             ))}
           </ul>
         </ScrollAreaContent>
       </ScrollAreaViewport>
-      <ScrollAreaScrollbar class="scroll-area-scrollbar">
-        <ScrollAreaThumb class="scroll-area-thumb" />
+      <ScrollAreaScrollbar>
+        <ScrollAreaThumb />
       </ScrollAreaScrollbar>
     </ScrollArea>
   )

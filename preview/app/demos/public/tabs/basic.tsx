@@ -1,26 +1,19 @@
 import { clientEntry } from "remix/component"
-import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "ui-sdk-remix/tabs"
+import { Tabs, TabsList, TabsPanel, TabsTab } from "ui-sdk-remix/tabs"
 
 export const TabsDemo = clientEntry(import.meta.url, function TabsDemo() {
   return () => (
-    <Tabs class="tabs" defaultValue="overview">
-      <TabsList class="tabs-list" aria-label="Project">
-        <TabsTab class="tabs-tab" value="overview">
-          Overview
-        </TabsTab>
-        <TabsTab class="tabs-tab" value="activity">
-          Activity
-        </TabsTab>
-        <TabsTab class="tabs-tab" value="settings">
-          Settings
-        </TabsTab>
-        <TabsIndicator class="tabs-indicator" />
+    <Tabs defaultValue="overview" style={{ width: "min(100%, 28rem)" }}>
+      <TabsList aria-label="Project">
+        <TabsTab value="overview">Overview</TabsTab>
+        <TabsTab value="activity">Activity</TabsTab>
+        <TabsTab value="settings">Settings</TabsTab>
       </TabsList>
-      <TabsPanel class="tabs-panel" value="overview">
+      <TabsPanel value="overview">
         <h3>Overview</h3>
         <p>Three deployments today, all healthy. The last one went out 12 minutes ago.</p>
       </TabsPanel>
-      <TabsPanel class="tabs-panel" value="activity">
+      <TabsPanel value="activity">
         <h3>Activity</h3>
         <ul>
           <li>Ada merged “Fix the date picker's month header”</li>
@@ -28,7 +21,7 @@ export const TabsDemo = clientEntry(import.meta.url, function TabsDemo() {
           <li>Linus commented on “Speed up the asset server”</li>
         </ul>
       </TabsPanel>
-      <TabsPanel class="tabs-panel" value="settings">
+      <TabsPanel value="settings">
         <h3>Settings</h3>
         <p>Rename the project, move it to another team, or archive it.</p>
       </TabsPanel>

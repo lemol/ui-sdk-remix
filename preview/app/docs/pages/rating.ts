@@ -3,7 +3,6 @@ import { RatingHalf } from "../../demos/public/rating/half.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "rating/rating.css",
   examples: [
     {
       title: "Basic",

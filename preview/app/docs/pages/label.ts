@@ -2,7 +2,6 @@ import { LabelDemo } from "../../demos/public/label/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "label/label.css",
   examples: [
     {
       title: "Basic",

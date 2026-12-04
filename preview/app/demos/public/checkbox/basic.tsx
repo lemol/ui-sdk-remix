@@ -4,19 +4,15 @@ import { Field, FieldDescription, FieldLabel } from "ui-sdk-remix/field"
 
 export const CheckboxDemo = clientEntry(import.meta.url, function CheckboxDemo() {
   return () => (
-    <Field name="terms" class="checkbox-field">
-      <Checkbox class="checkbox" defaultChecked>
-        <CheckboxIndicator class="checkbox-indicator">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="m3.5 8.5 3 3 6-7" />
-          </svg>
-        </CheckboxIndicator>
-      </Checkbox>
-      <div class="checkbox-text">
-        <FieldLabel class="checkbox-label">Accept terms and conditions</FieldLabel>
-        <FieldDescription class="checkbox-description">
-          You agree to our terms of service and privacy policy.
-        </FieldDescription>
+    <Field name="terms">
+      <div style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
+        <Checkbox defaultChecked>
+          <CheckboxIndicator />
+        </Checkbox>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+          <FieldLabel>Accept terms and conditions</FieldLabel>
+          <FieldDescription>You agree to our terms of service and privacy policy.</FieldDescription>
+        </div>
       </div>
     </Field>
   )

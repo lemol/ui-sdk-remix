@@ -14,17 +14,17 @@ const broken = "data:image/png;base64,AAAA"
 
 export const AvatarDemo = clientEntry(import.meta.url, function AvatarDemo() {
   return () => (
-    <div class="avatar-row">
-      <Avatar class="avatar">
-        <AvatarImage class="avatar-image" src={portrait} alt="Ada Lovelace" />
-        <AvatarFallback class="avatar-fallback">AL</AvatarFallback>
+    <div style={{ display: "flex", gap: "1rem" }}>
+      <Avatar>
+        <AvatarImage src={portrait} alt="Ada Lovelace" />
+        <AvatarFallback>AL</AvatarFallback>
       </Avatar>
-      <Avatar class="avatar">
-        <AvatarImage class="avatar-image" src={broken} alt="Grace Hopper" />
-        <AvatarFallback class="avatar-fallback">GH</AvatarFallback>
+      <Avatar>
+        <AvatarImage src={broken} alt="Grace Hopper" />
+        <AvatarFallback>GH</AvatarFallback>
       </Avatar>
-      <Avatar class="avatar">
-        <AvatarFallback class="avatar-fallback" aria-label="Unknown user">
+      <Avatar>
+        <AvatarFallback aria-label="Unknown user">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <circle cx="8" cy="5.5" r="3" fill="currentColor" />
             <path d="M2.5 15c.5-3.5 2.8-5 5.5-5s5 1.5 5.5 5z" fill="currentColor" />

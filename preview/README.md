@@ -29,10 +29,13 @@ preview/
     │   ├── catalog.ts           # every component: slug, title, summary
     │   ├── api.ts               # the API reference, read from core's schemas and types
     │   └── pages/<slug>.ts      # a component's examples, composition, keyboard, notes
-    ├── demos/public/<slug>/     # the demos, client entries, and their stylesheet
+    ├── demos/public/<slug>/     # the demos: client entries, styled by core's web.css
     └── ui/                      # layout, highlighter; public/: search, theme, code tabs
 ```
 
+- Components get their look from `@ui-sdk/core/web.css`, loaded on every page
+  before `ui/public/site.css`, which styles only the site itself and squares
+  its corners to match.
 - Pages render on the server. Each demo is a `clientEntry`, hydrated by
   `run()`; nothing else on the page needs JavaScript, apart from the
   search, the theme switch and the code tabs, which are client entries too.
@@ -56,9 +59,12 @@ preview/
 
    Import from `ui-sdk-remix/<entry>`, as an app would. The code tab shows
    the file as it is.
-2. Style it in `app/demos/public/<slug>/<slug>.css`, with class names and the
-   parts' `data-*` and ARIA state, using the site's tokens (`--border`,
-   `--surface-raised`, `--muted`, `--accent`, `--radius`, `--shadow`…).
+2. Don't style it. Every page loads `@ui-sdk/core/web.css`, core's default
+   look, which styles the parts by their `data-slot` and state, as on
+   ui-sdk.dev, and draws their chevrons, checks and other icons when a part
+   has no icon of its own. Only if a demo needs layout web.css doesn't give
+   (a fixed height for a scroll area, say), add a small inline `style`, or
+   `app/demos/public/<slug>/<slug>.css` named by the page's `styles`.
 3. Describe the page in `app/docs/pages/<slug>.ts` with `defineDoc()`: its
-   stylesheet, its examples (the first shows under the title), the parts'
-   composition, keys, and notes on what differs from `@ui-sdk/react`.
+   examples (the first shows under the title), the parts' composition, keys,
+   and notes on what differs from `@ui-sdk/react`.

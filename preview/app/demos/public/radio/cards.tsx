@@ -11,9 +11,9 @@ export const RadioCards = clientEntry(import.meta.url, function RadioCards(handl
   let plan = "pro"
   return () => (
     <RadioGroup
-      class="radio-cards"
       name="plan"
       aria-label="Plan"
+      style={{ gap: "1rem", width: "min(100%, 20rem)" }}
       value={plan}
       onValueChange={(value) => {
         plan = value as string
@@ -21,16 +21,16 @@ export const RadioCards = clientEntry(import.meta.url, function RadioCards(handl
       }}
     >
       {plans.map((option) => (
-        <Radio key={option.value} value={option.value} disabled={option.disabled} class="radio-card">
-          <span class="radio-card-text">
-            <span class="radio-card-name">{option.name}</span>
-            <span class="radio-card-detail">{option.detail}</span>
+        <label key={option.value}>
+          <span style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+            <span>{option.name}</span>
+            <span>{option.detail}</span>
           </span>
-          <span class="radio-card-price">{option.price}</span>
-          <span class="radio-circle">
-            <RadioIndicator class="radio-indicator" />
-          </span>
-        </Radio>
+          <span>{option.price}</span>
+          <Radio value={option.value} disabled={option.disabled}>
+            <RadioIndicator />
+          </Radio>
+        </label>
       ))}
     </RadioGroup>
   )

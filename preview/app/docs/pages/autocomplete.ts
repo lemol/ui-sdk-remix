@@ -3,7 +3,6 @@ import { AutocompleteInline } from "../../demos/public/autocomplete/inline.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "autocomplete/autocomplete.css",
   examples: [
     {
       title: "Search box",

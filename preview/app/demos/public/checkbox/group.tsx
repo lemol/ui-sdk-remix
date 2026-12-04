@@ -8,25 +8,14 @@ const toppings = [
   { value: "peppers", label: "Peppers" },
 ]
 
-function Indicator() {
-  return () => (
-    <CheckboxIndicator class="checkbox-indicator">
-      <svg class="checkbox-check" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="m3.5 8.5 3 3 6-7" />
-      </svg>
-      <svg class="checkbox-dash" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M4 8h8" />
-      </svg>
-    </CheckboxIndicator>
-  )
-}
+const stack = { display: "flex", flexDirection: "column", gap: "0.5rem" } as const
 
 export const CheckboxGroupDemo = clientEntry(import.meta.url, function CheckboxGroupDemo(handle: Handle) {
   let selected = ["cheese"]
   return () => (
-    <div class="checkbox-stack">
+    <div style={{ ...stack, gap: "1rem" }}>
       <CheckboxGroup
-        class="checkbox-group"
+        style={stack}
         name="toppings"
         aria-label="Toppings"
         allValues={toppings.map((topping) => topping.value)}
@@ -36,18 +25,24 @@ export const CheckboxGroupDemo = clientEntry(import.meta.url, function CheckboxG
           handle.update()
         }}
       >
-        <Checkbox parent class="checkbox checkbox-option checkbox-parent">
-          <Indicator />
-          All toppings
-        </Checkbox>
-        {toppings.map((topping) => (
-          <Checkbox key={topping.value} value={topping.value} class="checkbox checkbox-option">
-            <Indicator />
-            {topping.label}
+        <label>
+          <Checkbox parent>
+            <CheckboxIndicator />
           </Checkbox>
-        ))}
+          All toppings
+        </label>
+        <div style={{ ...stack, paddingInlineStart: "1.5rem" }}>
+          {toppings.map((topping) => (
+            <label key={topping.value}>
+              <Checkbox value={topping.value}>
+                <CheckboxIndicator />
+              </Checkbox>
+              {topping.label}
+            </label>
+          ))}
+        </div>
       </CheckboxGroup>
-      <output class="checkbox-output">{selected.length
+      <output>{selected.length
           ? toppings
               .filter((topping) => selected.includes(topping.value))
               .map((topping) => topping.label)

@@ -17,7 +17,7 @@ const commands = [
 
 export const TriggerMenuDemo = clientEntry(import.meta.url, function TriggerMenuDemo() {
   return () => (
-    <div class="trigger-demo">
+    <div style={{ width: "min(100%, 28rem)" }}>
       <TriggerMenu
         triggers={[
           { char: "@", items: people },
@@ -25,7 +25,6 @@ export const TriggerMenuDemo = clientEntry(import.meta.url, function TriggerMenu
         ]}
       >
         <TriggerMenuInput
-          class="trigger-input"
           aria-label="Comment"
           placeholder="Write a comment. Type @ to mention someone, or / for a command."
           rows={4}

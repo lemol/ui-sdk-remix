@@ -5,16 +5,13 @@ export const TextareaComposer = clientEntry(import.meta.url, function TextareaCo
   const messages = ["Is the deploy done?"]
   let draft = ""
   return () => (
-    <div class="textarea-chat">
-      <ul class="textarea-messages" aria-label="Messages">
+    <div style={{ display: "flex", flexDirection: "column", gap: "1rem", width: "min(100%, 24rem)" }}>
+      <ul aria-label="Messages" style={{ margin: 0, paddingInlineStart: "1.25rem" }}>
         {messages.map((message, index) => (
-          <li key={index} class="textarea-message">
-            {message}
-          </li>
+          <li key={index}>{message}</li>
         ))}
       </ul>
       <Textarea
-        class="textarea textarea-composer"
         aria-label="Message"
         placeholder="Write a message. Enter sends, Shift+Enter adds a line."
         autoResize

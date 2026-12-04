@@ -3,7 +3,6 @@ import { DatePickerRange } from "../../demos/public/date-picker/range.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "date-picker/date-picker.css",
   examples: [
     { title: "Basic", component: DatePickerDemo, file: "date-picker/basic.tsx" },
     {

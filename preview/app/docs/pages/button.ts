@@ -3,7 +3,6 @@ import { ButtonVariants } from "../../demos/public/button/variants.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "button/button.css",
   examples: [
     {
       title: "Pending action",

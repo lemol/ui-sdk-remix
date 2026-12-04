@@ -4,18 +4,16 @@ import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "ui-sd
 export const MeterDemo = clientEntry(import.meta.url, function MeterDemo() {
   return () => (
     <Meter
-      class="meter"
+      style={{ maxWidth: "20rem" }}
       value={87}
       max={128}
       format={{ style: "unit", unit: "gigabyte", maximumFractionDigits: 0 }}
       getValueLabel={(_value, details) => `${details.formatted} of 128 GB used`}
     >
-      <div class="meter-header">
-        <MeterLabel class="meter-label">Storage</MeterLabel>
-        <MeterValue class="meter-value">{(state) => `${state.text} of 128 GB`}</MeterValue>
-      </div>
-      <MeterTrack class="meter-track">
-        <MeterIndicator class="meter-indicator" />
+      <MeterLabel>Storage</MeterLabel>
+      <MeterValue>{(state) => `${state.text} of 128 GB`}</MeterValue>
+      <MeterTrack>
+        <MeterIndicator />
       </MeterTrack>
     </Meter>
   )

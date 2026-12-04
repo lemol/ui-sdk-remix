@@ -4,7 +4,6 @@ import { inline } from "../../ui/inline.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "avatar/avatar.css",
   examples: [
     {
       title: "Basic",
@@ -14,7 +13,7 @@ export default defineDoc({
     },
     {
       title: "Group",
-      description: inline("Fallbacks alone make initials avatars, stacked here into a group."),
+      description: inline("Fallbacks alone make initials avatars, set side by side here in a group."),
       component: AvatarGroup,
       file: "avatar/group.tsx",
     },

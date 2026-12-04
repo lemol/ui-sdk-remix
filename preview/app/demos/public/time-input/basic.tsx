@@ -6,11 +6,10 @@ export const TimeInputDemo = clientEntry(import.meta.url, function TimeInputDemo
   let value: string | null = "09:30"
 
   return () => (
-    <div class="time-field">
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
       <Field name="alarm">
-        <FieldLabel class="time-label">Wake-up alarm</FieldLabel>
+        <FieldLabel>Wake-up alarm</FieldLabel>
         <TimeInput
-          class="time-input"
           locale="en-US"
           defaultValue="09:30"
           onValueChange={(next) => {
@@ -19,7 +18,7 @@ export const TimeInputDemo = clientEntry(import.meta.url, function TimeInputDemo
           }}
         />
       </Field>
-      <output class="time-value">
+      <output>
         Value: <code>{value ?? "null"}</code>
       </output>
     </div>

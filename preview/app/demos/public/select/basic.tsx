@@ -21,7 +21,7 @@ export const SelectDemo = clientEntry(import.meta.url, function SelectDemo(handl
   let role: string | null = "viewer"
 
   return () => (
-    <div class="select-field">
+    <div>
       <Select
         name="role"
         value={role}
@@ -30,30 +30,24 @@ export const SelectDemo = clientEntry(import.meta.url, function SelectDemo(handl
           handle.update()
         }}
       >
-        <SelectLabel class="select-label">Role</SelectLabel>
-        <SelectTrigger class="select-trigger">
+        <SelectLabel>Role</SelectLabel>
+        <SelectTrigger>
           <SelectValue placeholder="Choose a role" />
-          <svg class="select-icon" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="m5 6 3-3 3 3M5 10l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" />
-          </svg>
         </SelectTrigger>
-        <SelectContent class="select-content" sideOffset={6}>
+        <SelectContent sideOffset={6}>
           {roles.map((item) => (
-            <SelectItem key={item.value} value={item.value} label={item.label} disabled={item.disabled} class="select-item">
-              <span class="select-item-text">
+            <SelectItem key={item.value} value={item.value} label={item.label} disabled={item.disabled}>
+              <span>
                 <SelectItemText>{item.label}</SelectItemText>
-                <span class="select-item-hint">{item.hint}</span>
+                <br />
+                <small>{item.hint}</small>
               </span>
-              <SelectItemIndicator class="select-item-indicator">
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" />
-                </svg>
-              </SelectItemIndicator>
+              <SelectItemIndicator />
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
-      <p class="select-output">
+      <p>
         Selected: <code>{role ?? "nothing"}</code>
       </p>
     </div>

@@ -12,12 +12,9 @@ export const ListboxDemo = clientEntry(import.meta.url, function ListboxDemo(han
   let plan: string | null = "pro"
 
   return () => (
-    <div class="listbox-demo">
-      <p id="plan-label" class="listbox-label">
-        Plan
-      </p>
+    <div>
+      <p id="plan-label">Plan</p>
       <Listbox
-        class="listbox"
         name="plan"
         aria-labelledby="plan-label"
         value={plan}
@@ -27,21 +24,17 @@ export const ListboxDemo = clientEntry(import.meta.url, function ListboxDemo(han
         }}
       >
         {plans.map((item) => (
-          <ListboxItem key={item.value} value={item.value} label={item.name} disabled={item.disabled} class="listbox-item">
-            <span class="listbox-item-body">
-              <span class="listbox-item-name">{item.name}</span>
-              <span class="listbox-item-detail">{item.detail}</span>
+          <ListboxItem key={item.value} value={item.value} label={item.name} disabled={item.disabled}>
+            <span>
+              {item.name} <small>{item.price}</small>
+              <br />
+              <small>{item.detail}</small>
             </span>
-            <span class="listbox-item-price">{item.price}</span>
-            <ListboxItemIndicator class="listbox-indicator">
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" />
-              </svg>
-            </ListboxItemIndicator>
+            <ListboxItemIndicator />
           </ListboxItem>
         ))}
       </Listbox>
-      <p class="listbox-output">
+      <p>
         Plan: <code>{plan ?? "none"}</code>
       </p>
     </div>

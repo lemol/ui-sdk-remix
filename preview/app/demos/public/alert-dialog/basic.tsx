@@ -13,21 +13,17 @@ export const AlertDialogDemo = clientEntry(import.meta.url, function AlertDialog
   let deleted = false
 
   return () => (
-    <div class="alert-demo">
+    <div style={{ display: "grid", justifyItems: "center", gap: "1rem" }}>
       <AlertDialog>
-        <AlertDialogTrigger class="alert-trigger" disabled={deleted}>
-          Delete project
-        </AlertDialogTrigger>
-        <AlertDialogBackdrop class="alert-backdrop" />
-        <AlertDialogContent class="alert-content">
-          <AlertDialogTitle class="alert-title">Delete “Website redesign”?</AlertDialogTitle>
-          <AlertDialogDescription class="alert-description">
-            Its 24 files and their history go with it. This can't be undone.
-          </AlertDialogDescription>
-          <div class="alert-actions">
-            <AlertDialogClose class="alert-button">Cancel</AlertDialogClose>
+        <AlertDialogTrigger disabled={deleted}>Delete project</AlertDialogTrigger>
+        <AlertDialogBackdrop />
+        <AlertDialogContent>
+          <AlertDialogTitle>Delete “Website redesign”?</AlertDialogTitle>
+          <AlertDialogDescription>Its 24 files and their history go with it. This can't be undone.</AlertDialogDescription>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+            <AlertDialogClose>Cancel</AlertDialogClose>
             <AlertDialogClose
-              class="alert-button alert-destructive"
+              data-variant="destructive"
               action={() => {
                 deleted = true
                 handle.update()
@@ -38,7 +34,7 @@ export const AlertDialogDemo = clientEntry(import.meta.url, function AlertDialog
           </div>
         </AlertDialogContent>
       </AlertDialog>
-      <p class="alert-status" aria-live="polite">
+      <p style={{ margin: 0 }} aria-live="polite">
         {deleted ? "The project was deleted." : "The project is still here."}
       </p>
     </div>

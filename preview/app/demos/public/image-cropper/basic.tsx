@@ -19,7 +19,6 @@ export const ImageCropperDemo = clientEntry(import.meta.url, function ImageCropp
   let crop = ""
   return () => (
     <ImageCropper
-      class="cropper"
       src={landscape}
       aspectRatio={16 / 9}
       onCropChange={(next) => {
@@ -27,24 +26,24 @@ export const ImageCropperDemo = clientEntry(import.meta.url, function ImageCropp
         handle.update()
       }}
     >
-      <ImageCropperViewport class="cropper-viewport">
-        <ImageCropperImage class="cropper-image" alt="Mountains over a lake at sunset" />
-        <ImageCropperSelection class="cropper-selection">
-          <ImageCropperGrid class="cropper-grid" />
+      <ImageCropperViewport>
+        <ImageCropperImage alt="Mountains over a lake at sunset" />
+        <ImageCropperSelection>
+          <ImageCropperGrid />
         </ImageCropperSelection>
         {handles.map((position) => (
-          <ImageCropperHandle key={position} class="cropper-handle" position={position} />
+          <ImageCropperHandle key={position} position={position} />
         ))}
       </ImageCropperViewport>
-      <div class="cropper-toolbar">
-        <label class="cropper-zoom">
+      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", flex: 1 }}>
           Zoom
-          <ImageCropperZoom class="cropper-range" />
+          <ImageCropperZoom style={{ flex: 1 }} />
         </label>
-        <ImageCropperRotate class="cropper-button">Rotate</ImageCropperRotate>
-        <ImageCropperFlip class="cropper-button">Flip</ImageCropperFlip>
+        <ImageCropperRotate>Rotate</ImageCropperRotate>
+        <ImageCropperFlip>Flip</ImageCropperFlip>
       </div>
-      <output class="cropper-output">{crop || "Drag the selection or its handles."}</output>
+      <output>{crop || "Drag the selection or its handles."}</output>
     </ImageCropper>
   )
 })

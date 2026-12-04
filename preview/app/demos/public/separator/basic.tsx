@@ -3,17 +3,17 @@ import { Separator } from "ui-sdk-remix/separator"
 
 export const SeparatorDemo = clientEntry(import.meta.url, function SeparatorDemo() {
   return () => (
-    <div class="separator-card">
+    <div style={{ display: "flex", flexDirection: "column", gap: "1rem", width: "min(100%, 20rem)" }}>
       <div>
-        <h4 class="separator-title">UI SDK for Remix</h4>
-        <p class="separator-text">Accessible, unstyled components for Remix 3.</p>
+        <h4 style={{ margin: 0 }}>UI SDK for Remix</h4>
+        <p style={{ margin: 0 }}>Accessible, unstyled components for Remix 3.</p>
       </div>
-      <Separator class="separator" />
-      <nav class="separator-links" aria-label="Project links">
+      <Separator />
+      <nav aria-label="Project links" style={{ display: "flex", gap: "1rem" }}>
         <a href="#docs">Docs</a>
-        <Separator class="separator" orientation="vertical" />
+        <Separator orientation="vertical" />
         <a href="#source">Source</a>
-        <Separator class="separator" orientation="vertical" />
+        <Separator orientation="vertical" />
         <a href="#changelog">Changelog</a>
       </nav>
     </div>

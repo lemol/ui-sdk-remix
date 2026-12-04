@@ -3,7 +3,6 @@ import { ListboxMultiple } from "../../demos/public/listbox/multiple.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "listbox/listbox.css",
   examples: [
     {
       title: "Basic",

@@ -1,4 +1,5 @@
-import { clientEntry, on, type Handle } from "remix/component"
+import { clientEntry, type Handle } from "remix/component"
+import { Button } from "ui-sdk-remix/button"
 import {
   ScrollArea,
   ScrollAreaContent,
@@ -14,32 +15,28 @@ export const ScrollAreaChat = clientEntry(import.meta.url, function ScrollAreaCh
   const messages = ["Morning! The preview app is up.", "Every component has a page now.", "Nice, I'll take a look."]
   let next = 0
   return () => (
-    <div class="scroll-area-chat">
-      <ScrollArea class="scroll-area" stickToEnd>
-        <ScrollAreaViewport class="scroll-area-viewport" tabIndex={0} aria-label="Messages">
-          <ScrollAreaContent class="scroll-area-content scroll-area-messages">
+    <div style={{ display: "grid", justifyItems: "start", gap: "0.75rem" }}>
+      <ScrollArea stickToEnd style={{ width: "20rem", height: "12.5rem" }}>
+        <ScrollAreaViewport tabIndex={0} aria-label="Messages">
+          <ScrollAreaContent style={{ display: "grid", gap: "0.5rem" }}>
             {messages.map((message, index) => (
-              <p key={index} class="scroll-area-message" data-own={index % 2 ? "" : undefined}>
-                {message}
-              </p>
+              <div key={index}>{message}</div>
             ))}
           </ScrollAreaContent>
         </ScrollAreaViewport>
-        <ScrollAreaScrollbar class="scroll-area-scrollbar">
-          <ScrollAreaThumb class="scroll-area-thumb" />
+        <ScrollAreaScrollbar>
+          <ScrollAreaThumb />
         </ScrollAreaScrollbar>
-        <ScrollAreaScrollToEnd class="scroll-area-to-end">↓ New messages</ScrollAreaScrollToEnd>
+        <ScrollAreaScrollToEnd>↓ New messages</ScrollAreaScrollToEnd>
       </ScrollArea>
-      <button
-        type="button"
-        class="scroll-area-send"
-        mix={on("click", () => {
+      <Button
+        action={() => {
           messages.push(replies[next++ % replies.length]!)
           handle.update()
-        })}
+        }}
       >
         Add a message
-      </button>
+      </Button>
     </div>
   )
 })

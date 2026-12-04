@@ -3,7 +3,6 @@ import { FileInputDemo } from "../../demos/public/file-input/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "file-input/file-input.css",
   examples: [
     {
       title: "Basic",

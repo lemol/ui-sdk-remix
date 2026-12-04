@@ -3,7 +3,6 @@ import { TextareaComposer } from "../../demos/public/textarea/composer.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "textarea/textarea.css",
   examples: [
     {
       title: "Growing with its text",

@@ -6,11 +6,10 @@ export const DateInputDemo = clientEntry(import.meta.url, function DateInputDemo
   let value: string | null = "1990-06-15"
 
   return () => (
-    <div class="date-field">
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
       <Field name="birthday">
-        <FieldLabel class="date-label">Date of birth</FieldLabel>
+        <FieldLabel>Date of birth</FieldLabel>
         <DateInput
-          class="date-input"
           locale="en-US"
           max="2025-12-31"
           defaultValue="1990-06-15"
@@ -19,9 +18,9 @@ export const DateInputDemo = clientEntry(import.meta.url, function DateInputDemo
             handle.update()
           }}
         />
-        <FieldDescription class="date-description">Type it, or use the arrow keys on each part.</FieldDescription>
+        <FieldDescription>Type it, or use the arrow keys on each part.</FieldDescription>
       </Field>
-      <output class="date-value">
+      <output>
         Value: <code>{value ?? "null"}</code>
       </output>
     </div>

@@ -1,115 +1,89 @@
-.timeline {
+/* web.css has no timeline rules yet, so the events are laid out here, with its tokens. */
+[data-slot="timeline"] {
   display: grid;
-  width: min(100%, 420px);
+  width: min(100%, 26rem);
+
+  &[data-orientation="horizontal"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: min(100%, 36rem);
+  }
 }
 
-.timeline-item {
+/* The marker has a column of its own, and the connector runs from it to the next event. */
+[data-slot="timeline-item"] {
   position: relative;
   display: grid;
-  grid-template-columns: 20px 1fr;
-  column-gap: 14px;
-  padding-bottom: 22px;
-  border-radius: var(--radius-small);
+  grid-template-columns: 0.75rem 1fr;
+  column-gap: calc(var(--ui-spacing) * 3);
+  padding-bottom: calc(var(--ui-spacing) * 5);
   outline-offset: 4px;
+
+  & > :not([data-slot="timeline-marker"], [data-slot="timeline-connector"]) {
+    grid-column: 2;
+  }
+
+  &[data-orientation="horizontal"] {
+    grid-template-columns: none;
+    row-gap: calc(var(--ui-spacing) * 2);
+    padding: 0 calc(var(--ui-spacing) * 3) 0 0;
+
+    & > * {
+      grid-column: 1;
+    }
+  }
+
+  &:last-child > [data-slot="timeline-connector"] {
+    display: none;
+  }
 }
 
-.timeline-item[data-last] {
-  padding-bottom: 0;
-}
-
-.timeline-marker {
-  grid-column: 1;
+[data-slot="timeline-marker"] {
   grid-row: 1;
-  z-index: 1;
-  width: 14px;
-  height: 14px;
-  margin: 4px 3px 0;
-  border: 2px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--background);
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: calc((1lh - 0.75rem) / 2);
+  border: 1px solid var(--ui-input);
+  border-radius: calc(var(--ui-radius) * 999);
+  background: var(--ui-background);
+
+  &[data-complete] {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary);
+  }
+
+  &[data-current] {
+    border-color: var(--ui-primary);
+    outline: 3px solid var(--ui-ring);
+  }
 }
 
-.timeline-marker[data-complete] {
-  border-color: var(--foreground);
-  background: var(--foreground);
-}
-
-/* The current step gets a ring, and aria-current="step" on its item. */
-.timeline-marker[data-current] {
-  border-color: var(--highlight);
-  box-shadow: 0 0 0 4px var(--highlight-soft);
-}
-
-/* The line runs from each marker down to the next one. */
-.timeline-connector {
+[data-slot="timeline-connector"] {
   position: absolute;
-  top: 22px;
-  bottom: 2px;
-  left: 9px;
-  width: 2px;
-  background: var(--border);
+  top: calc((1lh + 0.75rem) / 2 + 0.25rem);
+  bottom: 0.25rem;
+  left: calc(0.375rem - 0.5px);
+  width: 1px;
+  background: var(--ui-border);
+
+  &[data-complete] {
+    background: var(--ui-primary);
+  }
+
+  &[data-orientation="horizontal"] {
+    top: calc(1lh / 2 - 0.5px);
+    right: 0.25rem;
+    bottom: auto;
+    left: 1rem;
+    width: auto;
+    height: 1px;
+  }
 }
 
-.timeline-connector[data-complete] {
-  background: var(--foreground);
+[data-slot="timeline-title"] {
+  font-weight: 500;
 }
 
-.timeline-connector[data-last] {
-  display: none;
-}
-
-.timeline-body {
-  grid-column: 2;
-  display: grid;
-  gap: 2px;
-}
-
-.timeline-title {
-  font-weight: 550;
-}
-
-.timeline-item[data-upcoming] .timeline-title {
-  color: var(--muted);
-}
-
-.timeline-time {
-  color: var(--faint);
-  font-size: 12.5px;
-}
-
-.timeline-description {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-/* Horizontal: steps side by side, the line running right. */
-.timeline[data-orientation="horizontal"] {
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  width: min(100%, 620px);
-}
-
-.timeline-item[data-orientation="horizontal"] {
-  grid-template-columns: none;
-  grid-template-rows: 20px auto;
-  row-gap: 10px;
-  padding: 0 12px 0 0;
-}
-
-.timeline-item[data-orientation="horizontal"] .timeline-marker {
-  margin: 3px 0 0;
-}
-
-.timeline-connector[data-orientation="horizontal"] {
-  top: 9px;
-  bottom: auto;
-  left: 22px;
-  right: 6px;
-  width: auto;
-  height: 2px;
-}
-
-.timeline-item[data-orientation="horizontal"] .timeline-body {
-  grid-column: 1;
-  grid-row: 2;
+:is([data-slot="timeline-time"], [data-slot="timeline-description"]) {
+  color: var(--ui-muted-foreground);
 }

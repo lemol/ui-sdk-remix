@@ -3,7 +3,6 @@ import { PopoverPlacement } from "../../demos/public/popover/placement.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "popover/popover.css",
   examples: [
     { title: "Basic", component: PopoverDemo, file: "popover/basic.tsx" },
     {

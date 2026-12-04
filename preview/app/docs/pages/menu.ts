@@ -3,7 +3,6 @@ import { MenuContext } from "../../demos/public/menu/context.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "menu/menu.css",
   examples: [
     { title: "Basic", component: MenuDemo, file: "menu/basic.tsx" },
     {

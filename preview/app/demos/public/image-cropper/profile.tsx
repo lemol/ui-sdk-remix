@@ -4,14 +4,14 @@ import { landscape } from "./landscape.ts"
 
 export const ImageCropperProfile = clientEntry(import.meta.url, function ImageCropperProfile() {
   return () => (
-    <ImageCropper class="cropper cropper-profile" src={landscape} mode="frame" shape="circle" aspectRatio={1}>
-      <ImageCropperViewport class="cropper-viewport">
-        <ImageCropperImage class="cropper-image" alt="Mountains over a lake at sunset" />
-        <ImageCropperSelection class="cropper-selection" />
+    <ImageCropper src={landscape} mode="frame" shape="circle" aspectRatio={1}>
+      <ImageCropperViewport>
+        <ImageCropperImage alt="Mountains over a lake at sunset" />
+        <ImageCropperSelection />
       </ImageCropperViewport>
-      <label class="cropper-zoom">
+      <label style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
         Zoom
-        <ImageCropperZoom class="cropper-range" />
+        <ImageCropperZoom style={{ flex: 1 }} />
       </label>
     </ImageCropper>
   )

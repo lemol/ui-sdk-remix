@@ -2,7 +2,6 @@ import { NavigationMenuDemo } from "../../demos/public/navigation-menu/basic.tsx
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "navigation-menu/navigation-menu.css",
   examples: [{ title: "Basic", component: NavigationMenuDemo, file: "navigation-menu/basic.tsx" }],
   composition: `<NavigationMenu>
   <NavigationMenuList>

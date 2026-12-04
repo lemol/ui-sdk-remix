@@ -3,7 +3,6 @@ import { DialogScrollable } from "../../demos/public/dialog/scrollable.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "dialog/dialog.css",
   examples: [
     { title: "Basic", component: DialogDemo, file: "dialog/basic.tsx" },
     {

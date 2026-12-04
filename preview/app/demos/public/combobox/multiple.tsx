@@ -24,7 +24,7 @@ export const ComboboxMultiple = clientEntry(import.meta.url, function ComboboxMu
   let reviewers = ["ada", "grace"]
 
   return () => (
-    <div class="combobox-field">
+    <div>
       <Combobox
         name="reviewers"
         multiple
@@ -35,25 +35,24 @@ export const ComboboxMultiple = clientEntry(import.meta.url, function ComboboxMu
           handle.update()
         }}
       >
-        <ComboboxLabel class="combobox-label">Reviewers</ComboboxLabel>
-        <ComboboxChips class="combobox-chips">
+        <ComboboxLabel>Reviewers</ComboboxLabel>
+        {/* web.css has no look for chips yet, so this lays them out in a row. */}
+        <ComboboxChips>
           {reviewers.map((value) => (
-            <ComboboxChip key={value} value={value} class="combobox-chip">
+            <ComboboxChip key={value} value={value}>
               {(state) => (
                 <>
                   {state.label}
-                  <ComboboxChipRemove class="combobox-chip-remove" aria-label={`Remove ${state.label}`}>
-                    ×
-                  </ComboboxChipRemove>
+                  <ComboboxChipRemove aria-label={`Remove ${state.label}`} />
                 </>
               )}
             </ComboboxChip>
           ))}
-          <ComboboxInput class="combobox-chips-input" placeholder={reviewers.length ? "" : "Add people…"} />
+          <ComboboxInput placeholder={reviewers.length ? "" : "Add people…"} />
         </ComboboxChips>
-        <ComboboxContent class="combobox-content" sideOffset={6}>
-          <ComboboxList class="combobox-list" />
-          <ComboboxEmpty class="combobox-empty">Nobody by that name.</ComboboxEmpty>
+        <ComboboxContent sideOffset={6}>
+          <ComboboxList />
+          <ComboboxEmpty>Nobody by that name.</ComboboxEmpty>
         </ComboboxContent>
       </Combobox>
     </div>

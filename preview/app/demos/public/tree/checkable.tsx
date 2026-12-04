@@ -16,9 +16,8 @@ export const TreeCheckable = clientEntry(import.meta.url, function TreeCheckable
   let checked = ["photos/2024/beach.jpg", "notes.txt"]
 
   return () => (
-    <div class="tree-demo">
+    <div>
       <Tree
-        class="tree tree-data"
         aria-label="Files to back up"
         paths={paths}
         checkable
@@ -29,7 +28,7 @@ export const TreeCheckable = clientEntry(import.meta.url, function TreeCheckable
           handle.update()
         }}
       />
-      <p class="tree-output">
+      <p>
         Backing up {checked.length} {checked.length === 1 ? "file" : "files"}
       </p>
     </div>

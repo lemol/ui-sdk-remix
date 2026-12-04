@@ -10,7 +10,7 @@ export default defineDoc({
     {
       title: "Basic",
       description: inline(
-        "The viewport scrolls natively, so wheel, touch, keys and find in page all work; the scrollbar is drawn on top. The shadows follow `data-at-y-start` and `data-at-y-end` on the root.",
+        "The viewport scrolls natively, so wheel, touch, keys and find in page all work; the scrollbar is drawn on top. `data-at-y-start` and `data-at-y-end` on the root say when it's at either end, for edge shadows in your styles.",
       ),
       component: ScrollAreaDemo,
       file: "scroll-area/basic.tsx",

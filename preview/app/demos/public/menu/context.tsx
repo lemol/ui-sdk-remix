@@ -11,16 +11,27 @@ export const MenuContext = clientEntry(import.meta.url, function MenuContext(han
         handle.update()
       }}
     >
-      <MenuContextTrigger class="menu-context-area">{last}</MenuContextTrigger>
-      <MenuContent class="menu-content">
-        <MenuItem class="menu-item" value="Back" shortcut="Mod+[">
+      <MenuContextTrigger
+        style={{
+          display: "grid",
+          placeItems: "center",
+          width: "min(100%, 22rem)",
+          height: "10rem",
+          border: "1px dashed var(--ui-input)",
+          textAlign: "center",
+        }}
+      >
+        {last}
+      </MenuContextTrigger>
+      <MenuContent>
+        <MenuItem value="Back" shortcut="Mod+[">
           Back
         </MenuItem>
-        <MenuItem class="menu-item" value="Reload" shortcut="Mod+R">
+        <MenuItem value="Reload" shortcut="Mod+R">
           Reload
         </MenuItem>
-        <MenuSeparator class="menu-separator" />
-        <MenuItem class="menu-item" value="Inspect">
+        <MenuSeparator />
+        <MenuItem value="Inspect">
           Inspect
         </MenuItem>
       </MenuContent>

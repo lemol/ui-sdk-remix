@@ -4,11 +4,10 @@ import { inline } from "../../ui/inline.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "progress/progress.css",
   examples: [
     {
       title: "Basic",
-      description: inline("Start the upload. At 100 the parts get `data-complete`, which turns the bar green."),
+      description: inline("Start the upload. At 100 the parts get `data-complete`, for your styles to mark it done."),
       component: ProgressDemo,
       file: "progress/basic.tsx",
     },

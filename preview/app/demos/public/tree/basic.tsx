@@ -24,23 +24,15 @@ function renderItems(nodes: Node[], parent = ""): RemixNode {
   return nodes.map((node) => {
     const path = `${parent}${node.name}`
     return (
-      <TreeItem key={path} value={path} class="tree-item">
-        <TreeItemLabel class="tree-row">
-          {node.children ? (
-            <TreeItemIndicator class="tree-indicator">
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="m6 4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" />
-              </svg>
-            </TreeItemIndicator>
-          ) : (
-            <span class="tree-indicator-space" />
-          )}
-          <svg class="tree-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <TreeItem key={path} value={path}>
+        <TreeItemLabel>
+          {node.children && <TreeItemIndicator />}
+          <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d={node.children ? folder : file} fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
           </svg>
           {node.name}
         </TreeItemLabel>
-        {node.children && <TreeGroup class="tree-group">{renderItems(node.children, `${path}/`)}</TreeGroup>}
+        {node.children && <TreeGroup>{renderItems(node.children, `${path}/`)}</TreeGroup>}
       </TreeItem>
     )
   })
@@ -50,9 +42,8 @@ export const TreeDemo = clientEntry(import.meta.url, function TreeDemo(handle: H
   let opened = ""
 
   return () => (
-    <div class="tree-demo">
+    <div>
       <Tree
-        class="tree"
         aria-label="Project files"
         defaultExpanded={["app"]}
         defaultValue="app/routes.ts"
@@ -63,7 +54,7 @@ export const TreeDemo = clientEntry(import.meta.url, function TreeDemo(handle: H
       >
         {renderItems(files)}
       </Tree>
-      <p class="tree-output" aria-live="polite">
+      <p aria-live="polite">
         {opened ? (
           <>
             Opened <code>{opened}</code>

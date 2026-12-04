@@ -25,16 +25,16 @@ const resources = [
 
 export const NavigationMenuDemo = clientEntry(import.meta.url, function NavigationMenuDemo() {
   return () => (
-    <NavigationMenu class="nav" aria-label="Main">
-      <NavigationMenuList class="nav-list">
+    <NavigationMenu aria-label="Main">
+      <NavigationMenuList>
         <NavigationMenuItem value="products">
-          <NavigationMenuTrigger class="nav-trigger">Products</NavigationMenuTrigger>
-          <NavigationMenuContent class="nav-content">
-            <ul class="nav-grid">
+          <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <ul>
               {products.map((product) => (
                 <li key={product.href}>
-                  <NavigationMenuLink class="nav-card" href={product.href}>
-                    <strong>{product.title}</strong>
+                  <NavigationMenuLink href={product.href}>
+                    <span>{product.title}</span>
                     <span>{product.text}</span>
                   </NavigationMenuLink>
                 </li>
@@ -43,27 +43,23 @@ export const NavigationMenuDemo = clientEntry(import.meta.url, function Navigati
           </NavigationMenuContent>
         </NavigationMenuItem>
         <NavigationMenuItem value="resources">
-          <NavigationMenuTrigger class="nav-trigger">Resources</NavigationMenuTrigger>
-          <NavigationMenuContent class="nav-content">
-            <ul class="nav-links">
+          <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <ul>
               {resources.map((resource) => (
                 <li key={resource.href}>
-                  <NavigationMenuLink class="nav-link" href={resource.href}>
-                    {resource.title}
-                  </NavigationMenuLink>
+                  <NavigationMenuLink href={resource.href}>{resource.title}</NavigationMenuLink>
                 </li>
               ))}
             </ul>
           </NavigationMenuContent>
         </NavigationMenuItem>
         <NavigationMenuItem value="pricing">
-          <NavigationMenuLink class="nav-trigger" href="#pricing">
-            Pricing
-          </NavigationMenuLink>
+          <NavigationMenuLink href="#pricing">Pricing</NavigationMenuLink>
         </NavigationMenuItem>
-        <NavigationMenuIndicator class="nav-indicator" />
+        <NavigationMenuIndicator />
       </NavigationMenuList>
-      <NavigationMenuViewport class="nav-viewport" />
+      <NavigationMenuViewport />
     </NavigationMenu>
   )
 })

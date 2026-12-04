@@ -1,4 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
+import { Avatar, AvatarFallback, AvatarImage } from "ui-sdk-remix/avatar"
 import { FileInput, FileInputTrigger } from "ui-sdk-remix/file-input"
 
 export const FileInputAvatar = clientEntry(import.meta.url, function FileInputAvatar(handle: Handle) {
@@ -7,22 +8,21 @@ export const FileInputAvatar = clientEntry(import.meta.url, function FileInputAv
 
   return () => (
     <FileInput
-      class="file-avatar"
       name="avatar"
       accept="image/*"
+      style={{ flexDirection: "row", alignItems: "center" }}
       onValueChange={(files) => {
         if (preview) URL.revokeObjectURL(preview)
         preview = files[0] ? URL.createObjectURL(files[0]) : undefined
         handle.update()
       }}
     >
-      <span class="file-avatar-image">
-        {preview ? <img src={preview} alt="" /> : <span aria-hidden="true">AL</span>}
-      </span>
-      <div class="file-avatar-text">
-        <FileInputTrigger class="file-button">{preview ? "Change photo" : "Upload photo"}</FileInputTrigger>
-        <span class="file-hint">A square image works best.</span>
-      </div>
+      <Avatar>
+        {preview && <AvatarImage src={preview} alt="" />}
+        <AvatarFallback aria-hidden="true">AL</AvatarFallback>
+      </Avatar>
+      <FileInputTrigger>{preview ? "Change photo" : "Upload photo"}</FileInputTrigger>
+      <span>A square image works best.</span>
     </FileInput>
   )
 })

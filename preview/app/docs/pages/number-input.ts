@@ -3,7 +3,6 @@ import { NumberInputCurrency } from "../../demos/public/number-input/currency.ts
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "number-input/number-input.css",
   examples: [
     {
       title: "Basic",

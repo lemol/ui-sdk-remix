@@ -9,16 +9,16 @@ const actions = [
 
 export const TooltipDemo = clientEntry(import.meta.url, function TooltipDemo() {
   return () => (
-    <div class="tooltip-toolbar">
+    <div style={{ display: "flex", gap: "0.25rem" }}>
       {actions.map((action) => (
         <Tooltip key={action.label}>
-          <TooltipTrigger class="tooltip-trigger">
+          <TooltipTrigger>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d={action.path} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
             </svg>
           </TooltipTrigger>
-          <TooltipContent class="tooltip-content" sideOffset={6}>
-            <TooltipArrow class="tooltip-arrow" />
+          <TooltipContent sideOffset={6}>
+            <TooltipArrow />
             {action.label}
           </TooltipContent>
         </Tooltip>

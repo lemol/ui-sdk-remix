@@ -3,11 +3,10 @@ import { SegmentedControlBilling } from "../../demos/public/segmented-control/bi
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "segmented-control/segmented-control.css",
   examples: [
     { title: "Basic", component: SegmentedControlDemo, file: "segmented-control/basic.tsx" },
     {
-      title: "Pills and a disabled item",
+      title: "A disabled item",
       description: "Uncontrolled with defaultValue. A disabled item is skipped by the arrow keys.",
       component: SegmentedControlBilling,
       file: "segmented-control/billing.tsx",

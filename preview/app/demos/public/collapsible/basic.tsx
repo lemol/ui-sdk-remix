@@ -5,19 +5,17 @@ const repositories = ["remix-run/remix", "vercel-labs/ui", "oven-sh/bun", "micro
 
 export const CollapsibleDemo = clientEntry(import.meta.url, function CollapsibleDemo() {
   return () => (
-    <Collapsible class="collapsible">
-      <div class="collapsible-header">
+    <Collapsible style={{ width: "min(100%, 20rem)" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
         <span>
           <strong>@ada</strong> starred 4 repositories
         </span>
-        <CollapsibleTrigger class="collapsible-trigger">{(state) => (state.open ? "Hide" : "Show all")}</CollapsibleTrigger>
+        <CollapsibleTrigger>{(state) => (state.open ? "Hide" : "Show all")}</CollapsibleTrigger>
       </div>
-      <div class="collapsible-item">{repositories[0]}</div>
-      <CollapsiblePanel class="collapsible-panel">
+      <div>{repositories[0]}</div>
+      <CollapsiblePanel>
         {repositories.slice(1).map((repository) => (
-          <div key={repository} class="collapsible-item">
-            {repository}
-          </div>
+          <div key={repository}>{repository}</div>
         ))}
       </CollapsiblePanel>
     </Collapsible>

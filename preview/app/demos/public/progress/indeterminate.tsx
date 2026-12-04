@@ -3,12 +3,10 @@ import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack } from "ui-sd
 
 export const ProgressIndeterminate = clientEntry(import.meta.url, function ProgressIndeterminate() {
   return () => (
-    <Progress class="progress" value={null}>
-      <div class="progress-header">
-        <ProgressLabel class="progress-label">Connecting to the server…</ProgressLabel>
-      </div>
-      <ProgressTrack class="progress-track">
-        <ProgressIndicator class="progress-indicator" />
+    <Progress value={null} style={{ maxWidth: "20rem" }}>
+      <ProgressLabel>Connecting to the server…</ProgressLabel>
+      <ProgressTrack>
+        <ProgressIndicator />
       </ProgressTrack>
     </Progress>
   )

@@ -3,7 +3,6 @@ import { OTPInputLetters } from "../../demos/public/otp-input/letters.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "otp-input/otp-input.css",
   examples: [
     {
       title: "Basic",

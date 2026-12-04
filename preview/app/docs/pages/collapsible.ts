@@ -2,7 +2,6 @@ import { CollapsibleDemo } from "../../demos/public/collapsible/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "collapsible/collapsible.css",
   examples: [{ title: "Basic", component: CollapsibleDemo, file: "collapsible/basic.tsx" }],
   composition: `<Collapsible>
   <CollapsibleTrigger />

@@ -44,7 +44,6 @@ export const WaterfallDemo = clientEntry(import.meta.url, function WaterfallDemo
   let expanded = ["document"]
   return () => (
     <Waterfall
-      class="waterfall"
       aria-label="Page load"
       items={requests}
       expanded={expanded}
@@ -53,25 +52,23 @@ export const WaterfallDemo = clientEntry(import.meta.url, function WaterfallDemo
         handle.update()
       }}
     >
-      <WaterfallHeaderRow class="waterfall-header">
-        <WaterfallColumnHeader class="waterfall-column">Request</WaterfallColumnHeader>
-        <WaterfallColumnHeader class="waterfall-column waterfall-time">
-          <WaterfallAxis class="waterfall-axis" maxTicks={4} />
-          <WaterfallMark class="waterfall-mark" time={345}>
-            Interactive
-          </WaterfallMark>
+      <WaterfallHeaderRow>
+        <WaterfallColumnHeader>Request</WaterfallColumnHeader>
+        <WaterfallColumnHeader>
+          <WaterfallAxis maxTicks={4} />
+          <WaterfallMark time={345}>Interactive</WaterfallMark>
         </WaterfallColumnHeader>
-        <WaterfallColumnHeader class="waterfall-column waterfall-end">Time</WaterfallColumnHeader>
+        <WaterfallColumnHeader>Time</WaterfallColumnHeader>
       </WaterfallHeaderRow>
       {/* Only the rows of expanded spans show, so the parent renders them from its expanded state. */}
       {visibleWaterfallRows(requests, expanded).map(({ item }) => (
-        <WaterfallRow key={item.value} class="waterfall-row" value={item.value}>
-          <WaterfallRowHeader class="waterfall-label">
-            {item.children && <WaterfallIndicator class="waterfall-indicator" />}
-            <span class="waterfall-name">{item.label}</span>
+        <WaterfallRow key={item.value} value={item.value}>
+          <WaterfallRowHeader>
+            {item.children && <WaterfallIndicator />}
+            <span>{item.label}</span>
           </WaterfallRowHeader>
-          <WaterfallBar class="waterfall-bar" />
-          <WaterfallCell class="waterfall-cell waterfall-end">{item.duration} ms</WaterfallCell>
+          <WaterfallBar />
+          <WaterfallCell>{item.duration} ms</WaterfallCell>
         </WaterfallRow>
       ))}
     </Waterfall>

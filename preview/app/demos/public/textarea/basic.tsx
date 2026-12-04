@@ -7,10 +7,9 @@ const limit = 280
 export const TextareaDemo = clientEntry(import.meta.url, function TextareaDemo(handle: Handle) {
   let bio = "Mathematician and writer, chiefly known for work on the Analytical Engine."
   return () => (
-    <Field name="bio" class="textarea-field">
-      <FieldLabel class="textarea-label">Bio</FieldLabel>
+    <Field name="bio" style={{ width: "min(100%, 22rem)" }}>
+      <FieldLabel>Bio</FieldLabel>
       <Textarea
-        class="textarea"
         autoResize
         maxLength={limit}
         value={bio}
@@ -19,9 +18,9 @@ export const TextareaDemo = clientEntry(import.meta.url, function TextareaDemo(h
           handle.update()
         }}
       />
-      <FieldDescription class="textarea-description">
+      <FieldDescription style={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}>
         <span>Grows as you type.</span>
-        <span class="textarea-count">
+        <span>
           {bio.length}/{limit}
         </span>
       </FieldDescription>

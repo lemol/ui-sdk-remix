@@ -3,7 +3,6 @@ import { CheckboxGroupDemo } from "../../demos/public/checkbox/group.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "checkbox/checkbox.css",
   examples: [
     {
       title: "Basic",

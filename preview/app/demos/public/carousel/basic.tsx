@@ -20,35 +20,36 @@ const places = [
 
 export const CarouselDemo = clientEntry(import.meta.url, function CarouselDemo() {
   return () => (
-    <Carousel class="carousel" aria-label="Places" loop>
-      <CarouselViewport class="carousel-viewport">
-        <CarouselContent class="carousel-content">
+    <Carousel aria-label="Places" loop>
+      <CarouselPrevious aria-label="Previous slide" />
+      <CarouselViewport>
+        <CarouselContent>
           {places.map((place, index) => (
-            <CarouselItem
-              key={place.name}
-              class="carousel-item"
-              aria-label={`${index + 1} of ${places.length}`}
-              style={`--from: ${place.colors[0]}; --to: ${place.colors[1]}`}
-            >
-              <span class="carousel-title">{place.name}</span>
-              <span class="carousel-note">{place.note}</span>
+            <CarouselItem key={place.name} aria-label={`${index + 1} of ${places.length}`}>
+              {/* The slide's picture: a gradient, so the demo loads without a network. */}
+              <div
+                style={{
+                  display: "grid",
+                  alignContent: "end",
+                  height: "13.75rem",
+                  padding: "1.25rem",
+                  background: `linear-gradient(135deg, ${place.colors[0]}, ${place.colors[1]})`,
+                  color: "#fff",
+                }}
+              >
+                <strong style={{ fontSize: "1.5rem" }}>{place.name}</strong>
+                <span>{place.note}</span>
+              </div>
             </CarouselItem>
           ))}
         </CarouselContent>
       </CarouselViewport>
-      <div class="carousel-controls">
-        <CarouselPrevious class="carousel-button" aria-label="Previous slide">
-          ‹
-        </CarouselPrevious>
-        <CarouselIndicatorGroup class="carousel-indicators">
-          {places.map((place, index) => (
-            <CarouselIndicator key={place.name} class="carousel-indicator" page={index + 1} aria-label={place.name} />
-          ))}
-        </CarouselIndicatorGroup>
-        <CarouselNext class="carousel-button" aria-label="Next slide">
-          ›
-        </CarouselNext>
-      </div>
+      <CarouselNext aria-label="Next slide" />
+      <CarouselIndicatorGroup>
+        {places.map((place, index) => (
+          <CarouselIndicator key={place.name} page={index + 1} aria-label={place.name} />
+        ))}
+      </CarouselIndicatorGroup>
     </Carousel>
   )
 })

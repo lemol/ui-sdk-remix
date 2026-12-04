@@ -1,6 +1,6 @@
 import { clientEntry, type Handle } from "remix/component"
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "ui-sdk-remix/command"
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "ui-sdk-remix/dialog"
+import { Dialog, DialogBackdrop, DialogContent, DialogTitle, DialogTrigger } from "ui-sdk-remix/dialog"
 import { useShortcutHint } from "ui-sdk-remix/shortcuts"
 
 const actions = ["Go to inbox", "Go to drafts", "Compose message", "Archive selected", "Mark all as read"]
@@ -12,7 +12,7 @@ export const CommandDialog = clientEntry(import.meta.url, function CommandDialog
   let last = ""
 
   return () => (
-    <div class="command-demo command-demo-center">
+    <div>
       <Dialog
         open={open}
         onOpenChange={(next) => {
@@ -20,13 +20,13 @@ export const CommandDialog = clientEntry(import.meta.url, function CommandDialog
           handle.update()
         }}
       >
-        <DialogTrigger class="command-open" shortcut="Mod+J">
+        <DialogTrigger shortcut="Mod+J">
           Open palette <kbd>{hint.text}</kbd>
         </DialogTrigger>
-        <DialogContent class="command-dialog">
-          <DialogTitle class="command-dialog-title">Mail commands</DialogTitle>
+        <DialogBackdrop />
+        <DialogContent>
+          <DialogTitle>Mail commands</DialogTitle>
           <Command
-            class="command command-in-dialog"
             aria-label="Mail commands"
             onAction={(value) => {
               last = value
@@ -34,21 +34,25 @@ export const CommandDialog = clientEntry(import.meta.url, function CommandDialog
               handle.update()
             }}
           >
-            <div class="command-header">
-              <CommandInput class="command-input" placeholder="What do you need?" />
+            <div>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <CommandInput placeholder="What do you need?" />
             </div>
-            <CommandList class="command-list">
+            <CommandList>
               {actions.map((action) => (
-                <CommandItem key={action} class="command-item" value={action}>
+                <CommandItem key={action} value={action}>
                   {action}
                 </CommandItem>
               ))}
-              <CommandEmpty class="command-empty">Nothing matches.</CommandEmpty>
+              <CommandEmpty>Nothing matches.</CommandEmpty>
             </CommandList>
           </Command>
         </DialogContent>
       </Dialog>
-      <p class="command-output" aria-live="polite">
+      <p aria-live="polite">
         {last ? `Ran “${last}”` : "No command run yet."}
       </p>
     </div>

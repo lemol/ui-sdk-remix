@@ -22,11 +22,10 @@ export const ToolbarDemo = clientEntry(import.meta.url, function ToolbarDemo(han
   let saved = false
 
   return () => (
-    <div class="toolbar-demo">
-      <Toolbar class="toolbar" aria-label="Formatting">
-        <ToolbarGroup class="toolbar-group" aria-label="Style">
+    <div>
+      <Toolbar aria-label="Formatting">
+        <ToolbarGroup aria-label="Style">
           <Toggle
-            class="toolbar-button"
             aria-label="Bold"
             pressed={bold}
             onPressedChange={(pressed) => {
@@ -37,7 +36,6 @@ export const ToolbarDemo = clientEntry(import.meta.url, function ToolbarDemo(han
             {icon("M4.5 3h4.5a2.5 2.5 0 0 1 0 5H4.5zM4.5 8h5a2.5 2.5 0 0 1 0 5h-5z")}
           </Toggle>
           <Toggle
-            class="toolbar-button"
             aria-label="Italic"
             pressed={italic}
             onPressedChange={(pressed) => {
@@ -48,9 +46,8 @@ export const ToolbarDemo = clientEntry(import.meta.url, function ToolbarDemo(han
             {icon("M7 3h5M4 13h5M10 3 6.5 13")}
           </Toggle>
         </ToolbarGroup>
-        <ToolbarSeparator class="toolbar-separator" />
+        <ToolbarSeparator />
         <ToggleGroup
-          class="toolbar-group"
           aria-label="Alignment"
           value={[align]}
           onValueChange={(value) => {
@@ -59,14 +56,13 @@ export const ToolbarDemo = clientEntry(import.meta.url, function ToolbarDemo(han
           }}
         >
           {alignments.map((item) => (
-            <Toggle key={item.value} value={item.value} class="toolbar-button" aria-label={item.label}>
+            <Toggle key={item.value} value={item.value} aria-label={item.label}>
               {icon(item.path)}
             </Toggle>
           ))}
         </ToggleGroup>
-        <ToolbarSeparator class="toolbar-separator" />
+        <ToolbarSeparator />
         <ToolbarInput
-          class="toolbar-input"
           aria-label="Font size"
           type="number"
           min={10}
@@ -77,12 +73,10 @@ export const ToolbarDemo = clientEntry(import.meta.url, function ToolbarDemo(han
             handle.update()
           })}
         />
-        <ToolbarSeparator class="toolbar-separator" />
-        <ToolbarLink class="toolbar-link" href="#toolbar-help">
-          Help
-        </ToolbarLink>
+        <ToolbarSeparator />
+        <ToolbarLink href="#toolbar-help">Help</ToolbarLink>
         <ToolbarButton
-          class="toolbar-button toolbar-primary"
+          data-variant="solid"
           mix={on("click", () => {
             saved = true
             handle.update()
@@ -92,7 +86,6 @@ export const ToolbarDemo = clientEntry(import.meta.url, function ToolbarDemo(han
         </ToolbarButton>
       </Toolbar>
       <p
-        class="toolbar-preview"
         style={{
           fontWeight: bold ? 650 : 400,
           fontStyle: italic ? "italic" : "normal",

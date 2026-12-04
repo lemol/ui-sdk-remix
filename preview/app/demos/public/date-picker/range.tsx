@@ -13,6 +13,12 @@ import {
   DatePickerTrigger,
 } from "ui-sdk-remix/date-picker"
 
+const chevron = (direction: "left" | "right") => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+    <path d={direction === "left" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
+  </svg>
+)
+
 export const DatePickerRange = clientEntry(import.meta.url, function DatePickerRange(handle: Handle) {
   const today = todayDate()
   const presets: { label: string; value: [string, string] }[] = [
@@ -24,9 +30,9 @@ export const DatePickerRange = clientEntry(import.meta.url, function DatePickerR
   let range: [string, string] | null = null
 
   return () => (
-    <div class="picker-field">
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
       <DatePicker
-        class="picker"
+        style={{ width: "20rem" }}
         mode="range"
         months={2}
         locale="en-US"
@@ -38,39 +44,33 @@ export const DatePickerRange = clientEntry(import.meta.url, function DatePickerR
           handle.update()
         }}
       >
-        <div class="picker-control">
-          <DatePickerInput class="picker-input" aria-label="Start date" />
-          <span class="picker-dash" aria-hidden="true">
+        <div>
+          <DatePickerInput aria-label="Start date" />
+          <span aria-hidden="true" style={{ paddingInline: "0.375rem" }}>
             –
           </span>
-          <DatePickerInput class="picker-input" end aria-label="End date" />
-          <DatePickerClear class="picker-clear" aria-label="Clear dates">
-            ×
-          </DatePickerClear>
-          <DatePickerTrigger class="picker-trigger" />
+          <DatePickerInput end aria-label="End date" />
+          <DatePickerClear aria-label="Clear dates" />
+          <DatePickerTrigger />
         </div>
-        <DatePickerContent class="picker-content picker-content-range" sideOffset={6} align="start">
-          <div class="picker-presets" role="group" aria-label="Presets">
+        <DatePickerContent sideOffset={6} align="start">
+          <CalendarPrevious>{chevron("left")}</CalendarPrevious>
+          <CalendarHeading />
+          <CalendarNext>{chevron("right")}</CalendarNext>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: "1.25rem" }}>
+            <CalendarGrid offset={0} />
+            <CalendarGrid offset={1} />
+          </div>
+          <div role="group" aria-label="Presets" style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
             {presets.map((preset) => (
-              <DatePickerPreset key={preset.label} class="picker-preset" value={preset.value}>
+              <DatePickerPreset key={preset.label} value={preset.value}>
                 {preset.label}
               </DatePickerPreset>
             ))}
           </div>
-          <div>
-            <div class="calendar-header">
-              <CalendarPrevious class="calendar-step" />
-              <CalendarHeading class="calendar-heading" />
-              <CalendarNext class="calendar-step" />
-            </div>
-            <div class="calendar-months">
-              <CalendarGrid class="calendar-grid" offset={0} />
-              <CalendarGrid class="calendar-grid" offset={1} />
-            </div>
-          </div>
         </DatePickerContent>
       </DatePicker>
-      <output class="picker-value">{range ? formatDateRange(range[0], range[1], "en-US") : "No period chosen"}</output>
+      <output>{range ? formatDateRange(range[0], range[1], "en-US") : "No period chosen"}</output>
     </div>
   )
 })

@@ -3,7 +3,6 @@ import { TimeInputFormats } from "../../demos/public/time-input/formats.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "time-input/time-input.css",
   examples: [
     { title: "Basic", component: TimeInputDemo, file: "time-input/basic.tsx" },
     {

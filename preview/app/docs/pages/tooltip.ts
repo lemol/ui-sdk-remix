@@ -3,7 +3,6 @@ import { TooltipDescription } from "../../demos/public/tooltip/description.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "tooltip/tooltip.css",
   examples: [
     {
       title: "Icon buttons",

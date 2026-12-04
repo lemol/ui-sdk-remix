@@ -2,7 +2,6 @@ import { ToolbarDemo } from "../../demos/public/toolbar/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "toolbar/toolbar.css",
   examples: [
     {
       title: "Formatting",

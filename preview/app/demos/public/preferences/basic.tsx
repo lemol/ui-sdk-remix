@@ -32,10 +32,9 @@ function Choice(handle: Handle<{ label: string; preference: Choosable }>) {
   return () => {
     const { label, preference } = handle.props
     return (
-      <div class="preferences-choice">
-        <span class="preferences-label">{label}</span>
+      <div style={{ display: "grid", gap: "0.375rem" }}>
+        <span>{label}</span>
         <ToggleGroup
-          class="preferences-options"
           aria-label={label}
           value={[state().value]}
           onValueChange={(value) => {
@@ -43,7 +42,7 @@ function Choice(handle: Handle<{ label: string; preference: Choosable }>) {
           }}
         >
           {preference.values.map((option) => (
-            <Toggle key={option} class="preferences-option" value={option}>
+            <Toggle key={option} value={option}>
               {option[0]!.toUpperCase() + option.slice(1)}
             </Toggle>
           ))}
@@ -56,8 +55,8 @@ function Choice(handle: Handle<{ label: string; preference: Choosable }>) {
 export const PreferencesDemo = clientEntry(import.meta.url, function PreferencesDemo() {
   return () => (
     <Preferences preferences={[density, textSize]}>
-      <div class="preferences-card">
-        <div class="preferences-controls">
+      <div style={{ display: "grid", gap: "1.5rem", width: "min(100%, 26rem)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
           <Choice label="Density" preference={density} />
           <Choice label="Text size" preference={textSize} />
         </div>

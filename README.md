@@ -62,6 +62,26 @@ bun add ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
 Set `"jsxImportSource": "remix/component"` in `tsconfig.json`. Exports point
 at TypeScript source, so consume them through Bun or a bundler.
 
+## Styling
+
+Parts render without styles. Every part has a `data-slot` attribute, and
+state adds attributes such as `data-open`, `data-pressed` or
+`data-disabled`, so style them with your own CSS, as with `@ui-sdk/react`.
+
+For a default look to start from, load `@ui-sdk/core/web.css` once. Our
+parts write the same attributes as React's, so it styles them unchanged. It
+sits in a `ui-sdk` cascade layer, so your own rules win. With Remix's asset
+server, link it from your document:
+
+```tsx
+const theme = await assets.getHref(Bun.fileURLToPath(import.meta.resolve("@ui-sdk/core/web.css")))
+// <link rel="stylesheet" href={theme} />
+```
+
+Its `--ui-*` custom properties (`--ui-radius`, `--ui-foreground`,
+`--ui-font-size`…) set the theme; `--ui-radius` is `0`, which is why its
+corners are square.
+
 ## Components
 
 Every entry `@ui-sdk/react` and `@ui-sdk/vue` have exists here too, under
@@ -208,7 +228,8 @@ a live demo and its code, installation, usage, examples, keyboard support,
 and an API reference generated from `@ui-sdk/core`'s schemas and types. It
 is itself a Remix 3 app: routes, controllers, server-rendered pages, and
 demos hydrated as client entries, with the library served from `src/` by
-Remix's asset server.
+Remix's asset server. Like ui-sdk.dev, the demos have no styles of their
+own: `@ui-sdk/core/web.css` gives them their look.
 
 ```sh
 bun run preview   # http://localhost:44100/components

@@ -3,7 +3,6 @@ import { SelectMultiple } from "../../demos/public/select/multiple.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "select/select.css",
   examples: [
     {
       title: "Basic",

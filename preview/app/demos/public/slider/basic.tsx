@@ -4,17 +4,17 @@ import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, Slide
 
 export const SliderDemo = clientEntry(import.meta.url, function SliderDemo() {
   return () => (
-    <Field class="slider-field" name="volume">
-      <Slider class="slider" defaultValue={40}>
-        <div class="slider-header">
-          <FieldLabel class="slider-label">Volume</FieldLabel>
-          <SliderValue class="slider-value" />
+    <Field name="volume">
+      <Slider defaultValue={40}>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <FieldLabel>Volume</FieldLabel>
+          <SliderValue />
         </div>
-        <SliderControl class="slider-control">
-          <SliderTrack class="slider-track">
-            <SliderIndicator class="slider-indicator" />
+        <SliderControl>
+          <SliderTrack>
+            <SliderIndicator />
+            <SliderThumb />
           </SliderTrack>
-          <SliderThumb class="slider-thumb" />
         </SliderControl>
       </Slider>
     </Field>

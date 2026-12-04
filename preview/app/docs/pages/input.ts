@@ -4,7 +4,6 @@ import { InputControlled } from "../../demos/public/input/controlled.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  styles: "input/input.css",
   examples: [
     {
       title: "With a clear button",
