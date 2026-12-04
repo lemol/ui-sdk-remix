@@ -14,7 +14,7 @@
     "components"
   ],
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "sideEffects": false,
   "exports": {
     "./accordion": "./src/accordion.ts",
