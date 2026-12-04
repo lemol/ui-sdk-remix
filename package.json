@@ -15,6 +15,12 @@
   ],
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lemol/ui-sdk-remix.git"
+  },
+  "homepage": "https://ui-sdk-remix.vercel.app",
+  "bugs": "https://github.com/lemol/ui-sdk-remix/issues",
   "sideEffects": false,
   "exports": {
     "./accordion": "./src/accordion.ts",

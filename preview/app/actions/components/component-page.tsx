@@ -1,6 +1,7 @@
 import type { Handle, RemixNode } from "remix/component"
 import type { ApiReference, Field, PartDoc, PrimitiveDoc } from "../../docs/api.ts"
 import type { CatalogEntry } from "../../docs/catalog.ts"
+import { installCommands, repository } from "../../docs/install.ts"
 import type { ComponentDoc, Example } from "../../docs/types.ts"
 import { routes } from "../../routes.ts"
 import { highlight, languageOf } from "../../ui/highlight.tsx"
@@ -52,7 +53,7 @@ export function tocFor(doc: ComponentDoc | undefined, examples: LoadedExample[])
   return toc
 }
 
-function CodeBlock(handle: Handle<{ code: string; file?: string; language?: "tsx" | "css" | "sh" }>) {
+export function CodeBlock(handle: Handle<{ code: string; file?: string; language?: "tsx" | "css" | "sh" }>) {
   return () => {
     const { code, file, language } = handle.props
     return (
@@ -206,7 +207,10 @@ export function ComponentPage(handle: Handle<ComponentPageProps>) {
 
         <section aria-labelledby="installation">
           <h2 id="installation">Installation</h2>
-          <CodeBlock code="bun add ui-sdk-remix @ui-sdk/core remix" language="sh" />
+          <p>
+            It isn't on npm yet: install it from <a href={repository}>GitHub</a>.
+          </p>
+          <CodeBlock code={installCommands} language="sh" />
         </section>
 
         <section aria-labelledby="usage">

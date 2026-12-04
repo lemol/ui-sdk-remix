@@ -55,11 +55,16 @@ HTML already has all of it.
 
 ## Install
 
+It isn't on npm yet, so install it from GitHub, at the latest commit on
+`main`:
+
 ```sh
-bun add ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
-npm install ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
-pnpm add ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
+bun add github:lemol/ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
+npm install --allow-git=root github:lemol/ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
+pnpm add github:lemol/ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
 ```
+
+npm 12 installs from Git only with `--allow-git`.
 
 Set `"jsxImportSource": "remix/component"` in `tsconfig.json`. Exports point
 at TypeScript source, so consume them through Bun or a bundler.

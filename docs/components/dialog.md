@@ -74,7 +74,11 @@ export const DialogDemo = clientEntry(import.meta.url, function DialogDemo(handl
 ## Installation
 
 ```sh
-bun add ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
+bun add github:lemol/ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
+# or
+npm install --allow-git=root github:lemol/ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
+# or
+pnpm add github:lemol/ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
 ```
 
 ## Usage

@@ -1,6 +1,8 @@
 import type { Handle } from "remix/component"
 import type { CatalogEntry } from "../../docs/catalog.ts"
+import { installCommands, repository } from "../../docs/install.ts"
 import { routes } from "../../routes.ts"
+import { CodeBlock } from "./component-page.tsx"
 
 export function IndexPage(handle: Handle<{ entries: CatalogEntry[] }>) {
   return () => (
@@ -13,6 +15,20 @@ export function IndexPage(handle: Handle<{ entries: CatalogEntry[] }>) {
           package renders it with Remix components and mixins, on the server and in the browser.
         </p>
       </header>
+      <section aria-labelledby="installation">
+        <h2 id="installation">Installation</h2>
+        <p>
+          It isn't on npm yet, so install it from <a href={repository}>GitHub</a>, at the latest commit on{" "}
+          <code>main</code>. <code>@ui-sdk/core</code> is pinned to the version this package builds on. npm 12
+          installs from Git only with <code>--allow-git</code>.
+        </p>
+        <CodeBlock code={installCommands} language="sh" />
+        <p>
+          Then set <code>"jsxImportSource": "remix/component"</code> in <code>tsconfig.json</code>. The package
+          ships TypeScript source, so use it through Bun or a bundler.
+        </p>
+      </section>
+      <h2>All components</h2>
       <ul class="card-grid">
         {handle.props.entries.map((entry) => (
           <li key={entry.slug}>

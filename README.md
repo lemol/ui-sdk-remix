@@ -45,13 +45,18 @@ HTML already has all of it.
 
 ## Install
 
+It isn't on npm yet, so install it from GitHub, at the latest commit on
+`main`:
+
 ```sh
-bun add ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
+bun add github:lemol/ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
 # or
-npm install ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
+npm install --allow-git=root github:lemol/ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
 # or
-pnpm add ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
+pnpm add github:lemol/ui-sdk-remix @ui-sdk/core@0.1.0-beta.23 remix
 ```
+
+npm 12 installs from Git only with `--allow-git`.
 
 Set `"jsxImportSource": "remix/component"` in `tsconfig.json`. Exports point
 at TypeScript source, so consume them through Bun or a bundler.
@@ -497,9 +502,10 @@ their limits.
 
 ## Preview app
 
-`preview/` is a documentation site for every component: a live demo and its
-code, installation, usage, examples, keyboard support, and an API reference
-generated from `@ui-sdk/core`'s schemas and types. It is itself a Remix 3
+`preview/` is a documentation site for every component, live at
+https://ui-sdk-remix.vercel.app: a live demo and its code, installation,
+usage, examples, keyboard support, and an API reference generated from
+`@ui-sdk/core`'s schemas and types. It is itself a Remix 3
 app, with routes, controllers, server-rendered pages, and demos hydrated as
 client entries, and it serves the library from `src/` through Remix's
 asset server. Every demo puts the namespaces' mixins on its own elements,

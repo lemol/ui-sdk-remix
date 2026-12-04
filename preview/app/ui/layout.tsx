@@ -1,5 +1,6 @@
 import type { Handle, RemixNode } from "remix/component"
 import { catalog } from "../docs/catalog.ts"
+import { repository } from "../docs/install.ts"
 import { routes } from "../routes.ts"
 import { SiteSearch } from "./public/site-search.tsx"
 import { ThemeSwitch } from "./public/theme-switch.tsx"
@@ -39,6 +40,9 @@ export function Layout(handle: Handle<LayoutProps>) {
             </a>
             <a href="https://ui-sdk.dev/docs" rel="external">
               UI SDK docs
+            </a>
+            <a href={repository} rel="external">
+              GitHub
             </a>
           </nav>
           <div class="site-actions">

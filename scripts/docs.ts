@@ -13,13 +13,13 @@
  */
 import { apiReference, mixinComposition, type Field, type PartDoc, type PrimitiveDoc } from "../preview/app/docs/api.ts"
 import { catalog, type CatalogEntry } from "../preview/app/docs/catalog.ts"
+import { installCommands } from "../preview/app/docs/install.ts"
 import type { ComponentDoc } from "../preview/app/docs/types.ts"
 
 const root = new URL("..", import.meta.url).pathname
 const pages = `${root}preview/app/docs/pages/`
 const demos = `${root}preview/app/demos/public/`
 const pkg = await Bun.file(`${root}package.json`).json()
-const coreVersion: string = pkg.peerDependencies["@ui-sdk/core"]
 
 /**
  * README.md's sections that llms.txt leaves out: how to point an agent at
@@ -90,7 +90,7 @@ async function componentPage(entry: CatalogEntry): Promise<string> {
     out.push(await exampleBlock(doc, first.file))
   }
 
-  out.push("## Installation", fence(`bun add ui-sdk-remix @ui-sdk/core@${coreVersion} remix`, "sh"))
+  out.push("## Installation", fence(installCommands, "sh"))
 
   out.push("## Usage")
   const own = entry.slug.replace(/-(\w)/g, (_, char: string) => char.toUpperCase())
