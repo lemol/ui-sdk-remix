@@ -39,7 +39,7 @@ type MenuHandle = PrimitiveHandle<typeof menuPrimitive>
 type Extension = Parameters<MenuHandle["instance"]["use"]>[0]
 
 /**
- * The menu, the Remix way: `menu.Context` owns the behavior, each part is a
+ * The menu: `menu.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. Its checkbox and
  * radio items, item icons and context trigger come from core's extensions,
  * installed when their mixins are used. The components below are made from
@@ -144,8 +144,8 @@ export function MenuContextTrigger(
 /**
  * Reads whether the platform is Apple's, as the menu's state says, and
  * renders the item again when that changes: the server can't tell, so it
- * changes once the browser binds the menu. Like React's `useApple`, it
- * watches only this field, not every change of the menu's state.
+ * changes once the browser binds the menu. It watches only this field, not
+ * every change of the menu's state.
  */
 function appleWatcher(handle: Handle<any, any>) {
   let watched: PrimitiveHandle<any> | undefined

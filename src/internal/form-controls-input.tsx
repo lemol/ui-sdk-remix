@@ -5,7 +5,7 @@ import { createPartMixin, hostPatch, nearest, PartView, type PrimitiveHandle } f
 /**
  * A part mixin for an `input` whose value the user edits and core writes
  * itself, like a slider thumb's range input or an OTP's text input. Core's
- * `value` attribute becomes the default value, as in React: Remix would read
+ * `value` attribute becomes the default value: Remix would read
  * a `value` as a controlled one and put it back after each keystroke.
  */
 const editable = createPartMixin((props, own) => {

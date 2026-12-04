@@ -18,7 +18,7 @@ export default defineDoc({
   …
 </Preferences>`,
   notes: [
-    "`usePreference(handle, preference)` takes the component's handle, as hooks do in this package: call it in setup, and the function it returns in render. React's `usePreference(preference)` returns the state directly.",
+    "`usePreference(handle, preference)` takes the component's handle, as hooks do in this package: call it in setup, and the function it returns in render.",
     "A preference with `global: true` goes on `<html>`, like a color scheme from `createColorScheme`. This demo keeps its preferences local, so it doesn't change the site's theme.",
   ],
 })

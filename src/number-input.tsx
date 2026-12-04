@@ -19,7 +19,7 @@ import {
 } from "./primitive.tsx"
 
 /**
- * The number input, the Remix way: `numberInput.Context` owns the behavior, each part is a
+ * The number input: `numberInput.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
@@ -178,7 +178,7 @@ export function NumberInputScrubAreaCursor(handle: Handle<PartProps<"span", Stat
     if (!context) {
       return null
     }
-    // Shown while scrubbing, at the pointer, over everything: on `document.body`, as in React.
+    // Shown while scrubbing, at the pointer, over everything: on `document.body`.
     const body = typeof document === "undefined" ? undefined : document.body
     return <Portal container={body}>{cursor.render(context.owner, {}, handle.props, "span")}</Portal>
   }

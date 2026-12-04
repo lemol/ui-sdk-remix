@@ -3,7 +3,7 @@ import type { Handle } from "remix/component"
 import { createMixins, createParts } from "./primitive.tsx"
 
 /**
- * The progress, the Remix way: `progress.Context` owns the behavior, each part is a
+ * The progress: `progress.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

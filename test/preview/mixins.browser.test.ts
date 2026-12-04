@@ -8,7 +8,7 @@ afterAll(closePreview)
 const example = (page: Page, title: string) =>
   page.locator(".example-section", { has: page.locator("h3", { hasText: title }) })
 
-/** Every demo is written the Remix way: parts as mixins on the demo's own elements. */
+/** Every demo puts parts as mixins on its own elements. */
 describe("mixin demos", () => {
   test("Tabs reports each change, with its reason, from its event", async () => {
     await withPreviewPage("/components/tabs", async (page, errors) => {

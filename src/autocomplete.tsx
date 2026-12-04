@@ -20,7 +20,7 @@ import {
 import { createMixins, createParts, type PartProps } from "./primitive.tsx"
 
 /**
- * The autocomplete, the Remix way: `autocomplete.Context` owns the behavior, each part is a
+ * The autocomplete: `autocomplete.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

@@ -4,7 +4,7 @@ import type { Handle, RemixNode } from "remix/component"
 import { createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
 /**
- * The waterfall, the Remix way: `waterfall.Context` owns the behavior, each part is a
+ * The waterfall: `waterfall.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

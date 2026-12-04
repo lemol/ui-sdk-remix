@@ -31,7 +31,8 @@ import {
 
 /*
  * Factories for the parts Select, Combobox, Autocomplete, Listbox and Command
- * share, written by hand where React's adapter writes them by hand.
+ * share, written by hand because they add hidden inputs, sheets and data
+ * lists to what a generated part does.
  */
 
 type AnyProps = Record<string, any>
@@ -83,8 +84,8 @@ const named = <T extends Function>(component: T, name: string): T => {
  * while none is placed, and renders the hidden form inputs.
  */
 /**
- * Where a sheet's header is, for the input to move into, as React's adapter
- * portals it there: a sheet shows the input above its list.
+ * Where a sheet's header is, for the input to move into through a portal:
+ * a sheet shows the input above its list.
  */
 class SheetHeader {
   el: HTMLElement | null = null

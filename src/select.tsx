@@ -38,7 +38,7 @@ import {
 } from "./primitive.tsx"
 
 /**
- * The select, the Remix way: `select.Context` owns the behavior, each part is a
+ * The select: `select.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

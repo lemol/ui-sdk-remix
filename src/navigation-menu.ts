@@ -5,7 +5,7 @@ import { jsx } from "remix/component/jsx-runtime"
 import { around, createMixins, createParts, nearest, usePart, usePrimitive, withContainer, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
 
 /**
- * The navigation menu, the Remix way: `navigationMenu.Context` owns the behavior, each part is a
+ * The navigation menu: `navigationMenu.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
@@ -80,7 +80,7 @@ export const NavigationMenuItem = parts.Item
 export const NavigationMenuTrigger = parts.Trigger
 /**
  * The panel its item's trigger opens. With a `NavigationMenuViewport`, it
- * renders into the viewport while it's open, as React's portal does; without
+ * renders into the viewport while it's open, through a `Portal`; without
  * one, it goes into the browser's top layer, or into `container`.
  * @stable
  */

@@ -5,7 +5,7 @@ import { MenubarContext } from "./internal/menus-context.ts"
 import { createMixins, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
 /**
- * The menubar, the Remix way: `menubar.Context` owns the behavior, each part is a
+ * The menubar: `menubar.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */

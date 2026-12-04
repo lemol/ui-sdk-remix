@@ -9,7 +9,7 @@ import {
 } from "./internal/inputs-segmented.tsx"
 
 /**
- * The time input, the Remix way: `timeInput.Context` owns the behavior, each part is a
+ * The time input: `timeInput.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */

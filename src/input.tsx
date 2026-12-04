@@ -5,7 +5,7 @@ import { controlProps, elementProps } from "./internal/text-control.ts"
 import { createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
 /**
- * The input, the Remix way: `input.Context` owns the behavior, each part is a
+ * The input: `input.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */
@@ -34,7 +34,7 @@ export function Input(handle: Handle<InputProps>) {
 }
 
 /**
- * The input group, the Remix way: `inputGroup.Context` owns the behavior, each part is a
+ * The input group: `inputGroup.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

@@ -9,7 +9,7 @@ import {
 } from "./internal/inputs-segmented.tsx"
 
 /**
- * The date input, the Remix way: `dateInput.Context` owns the behavior, each part is a
+ * The date input: `dateInput.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */

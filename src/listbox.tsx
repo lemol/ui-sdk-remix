@@ -6,7 +6,7 @@ import { listItemsComponent, optionsOf } from "./internal/lists-parts.tsx"
 import { createMixins, createParts, provideController, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
 /**
- * The listbox, the Remix way: `listbox.Context` owns the behavior, each part is a
+ * The listbox: `listbox.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

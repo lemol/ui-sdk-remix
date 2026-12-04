@@ -199,7 +199,7 @@ describe("editable inputs", () => {
 })
 
 describe("the package's root entry", () => {
-  test("re-exports the components of every entry, like @ui-sdk/vue", async () => {
+  test("re-exports the components of every entry", async () => {
     const root = await import("../../src/index.ts")
     for (const entry of ["select", "dialog", "field", "menu", "date-picker", "primitive"]) {
       const file = (await Bun.file(new URL(`../../package.json`, import.meta.url)).json()).exports[`./${entry}`]

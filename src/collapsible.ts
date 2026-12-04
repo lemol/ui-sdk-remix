@@ -2,7 +2,7 @@ import { collapsible as collapsiblePrimitive } from "@ui-sdk/core/collapsible"
 import { createMixins, createParts } from "./primitive.tsx"
 
 /**
- * The collapsible, the Remix way: `collapsible.Context` owns the behavior, each part is a
+ * The collapsible: `collapsible.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

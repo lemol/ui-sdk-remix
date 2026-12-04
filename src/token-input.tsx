@@ -21,7 +21,7 @@ import { createMixins,
 } from "./primitive.tsx"
 
 /**
- * The token input, the Remix way: `tokenInput.Context` owns the behavior, each part is a
+ * The token input: `tokenInput.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */
@@ -50,7 +50,7 @@ type Host = { id: string; token: Token; host: HTMLElement }
 
 /**
  * Keeps a Remix root in each element the editor made for a token, rendering
- * `renderToken` there: what a portal does in React. The roots read the
+ * `renderToken` there, as a portal would. The roots read the
  * token input through the context the component around them gives.
  */
 function syncTokenRoots(

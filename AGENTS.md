@@ -1,8 +1,7 @@
 # AGENTS.md — ui-sdk-remix
 
-A Remix 3 implementation of UI SDK, built on `@ui-sdk/core`, the same way
-`@ui-sdk/react` and `@ui-sdk/vue` are. Core owns the behavior; this package
-only renders it with Remix components and mixins.
+UI SDK for Remix 3, built on `@ui-sdk/core`. Core owns the behavior; this
+package only renders it with Remix components and mixins.
 
 Read `node_modules/remix/INDEX.md` to learn Remix 3 before changing anything.
 
@@ -15,10 +14,10 @@ Use Bun for everything: `bun install`, `bun test`, `bun run <script>`.
   `ui-sdk-remix/<component>`. Its core counterpart is
   `@ui-sdk/core/<component>`.
 - `src/primitive.tsx`: the bridge from a core primitive to Remix.
-  `createMixins` is the declaration, the Remix way: a `Context`, a mixin per
-  part, and change callbacks as DOM events. Each entry declares its namespace
-  first (`export const tabs = createMixins(tabsPrimitive)`) and makes its
-  components from it with `createParts(tabs, tags)`. `docs/remix-way.md`
+  `createMixins` is the declaration: a `Context`, a mixin per part, and
+  change callbacks as DOM events. Each entry declares its namespace first
+  (`export const tabs = createMixins(tabsPrimitive)`) and makes its
+  components from it with `createParts(tabs, tags)`. `docs/mixins.md`
   explains the design and its limits.
 - `src/internal/`: shared code, not exported.
 - `package.json` `exports` is generated from `src/`: run `bun run exports`
@@ -33,3 +32,9 @@ Use Bun for everything: `bun install`, `bun test`, `bun run <script>`.
     listing its demos.
 - `scripts/preview-shot.ts`: screenshot a preview page and print its console
   errors.
+
+## Writing docs and comments
+
+Write about this package in Remix's terms. Don't compare it with UI SDK's
+packages for other frameworks, and don't present the mixin interface as an
+alternative ("the Remix way"): it is simply how this package works.

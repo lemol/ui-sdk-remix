@@ -1,4 +1,4 @@
-// The alert dialog on its own entry, like `@ui-sdk/react/alert-dialog`.
+// The alert dialog on an entry of its own, `ui-sdk-remix/alert-dialog`.
 export {
   AlertDialog,
   AlertDialogBackdrop,

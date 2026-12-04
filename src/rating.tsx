@@ -5,7 +5,7 @@ import { FieldContext, joinField, withMix } from "./internal/field-context.ts"
 import { createMixins, createContext, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
 /**
- * The rating, the Remix way: `rating.Context` owns the behavior, each part is a
+ * The rating: `rating.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */

@@ -1,4 +1,4 @@
-// Re-exports @ui-sdk/core, like @ui-sdk/react does.
+// The helpers of @ui-sdk/core/agent, re-exported as they are.
 import { agentTools, createAgent, registerTools } from "@ui-sdk/core/agent";
 export {
   agentTools,

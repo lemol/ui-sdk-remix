@@ -23,7 +23,7 @@ import {
 
 const optionKeys = [...Object.keys(schemaOf(fileInputPrimitive).options), "capture"]
 /**
- * The file input, the Remix way: `fileInput.Context` owns the behavior, each part is a
+ * The file input: `fileInput.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

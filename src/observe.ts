@@ -1,4 +1,4 @@
-// Re-exports @ui-sdk/core, like @ui-sdk/react does.
+// The helpers of @ui-sdk/core/observe, re-exported as they are.
 import { elementOf, observe, withSource } from "@ui-sdk/core/observe";
 export {
   elementOf,

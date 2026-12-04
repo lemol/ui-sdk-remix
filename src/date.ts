@@ -1,4 +1,4 @@
-// Re-exports @ui-sdk/core, like @ui-sdk/react does.
+// The helpers of @ui-sdk/core/date, re-exported as they are.
 import {
   addDays,
   addMonths,

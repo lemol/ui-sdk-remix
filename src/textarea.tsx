@@ -5,7 +5,7 @@ import { controlProps, elementProps } from "./internal/text-control.ts"
 import { createMixins, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
 /**
- * The textarea, the Remix way: `textarea.Context` owns the behavior, each part is a
+ * The textarea: `textarea.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */

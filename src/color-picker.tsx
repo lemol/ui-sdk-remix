@@ -13,7 +13,7 @@ import { createMixins, createParts, nearest, PartView, usePart, usePrimitive, ty
 const optionKeys = [...Object.keys(schemaOf(colorPickerPrimitive).options), "gamut"]
 
 /**
- * The color picker, the Remix way: `colorPicker.Context` owns the behavior, each part is a
+ * The color picker: `colorPicker.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

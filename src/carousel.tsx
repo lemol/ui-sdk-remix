@@ -3,7 +3,7 @@ import type { Handle, RemixNode } from "remix/component"
 import { controllerTarget, createMixins, createParts, nearest, renderElement } from "./primitive.tsx"
 
 /**
- * The carousel, the Remix way: `carousel.Context` owns the behavior, each part is a
+ * The carousel: `carousel.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

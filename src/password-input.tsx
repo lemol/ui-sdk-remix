@@ -5,7 +5,7 @@ import { fieldControlIdOf, useFieldControl, withMix, type FieldJoin } from "./in
 import { createContext, createMixins, createParts, usePart, type PartProps } from "./primitive.tsx"
 
 /**
- * The password input, the Remix way: `passwordInput.Context` owns the behavior, each part is a
+ * The password input: `passwordInput.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

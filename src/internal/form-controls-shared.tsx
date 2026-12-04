@@ -7,8 +7,7 @@ type Render = ((props: ElementProps, state: any) => RemixNode) | undefined
 /**
  * A part's `render` that renders the element, by the author's `render` or
  * as `tag`, and `after` beside it, like the hidden native input a form
- * control submits with. React's `controlRender`, with the field's part in
- * `mix` instead of in the props.
+ * control submits with. The field's part goes in `mix`, not in the props.
  */
 export function renderWith(tag: string, render: Render, after: RemixNode): (props: ElementProps, state: any) => RemixNode {
   return (props, state) => {

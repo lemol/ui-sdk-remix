@@ -23,8 +23,8 @@ export type ComponentDoc = {
   /** Keys and what they do, for "Keyboard". */
   keyboard?: [keys: string, action: string][]
   /**
-   * Notes for the "Remix notes" section, such as how this port differs from
-   * React's: paragraphs, where `code` in backticks renders as code, or nodes.
+   * Notes for the "Notes" section, on what is particular to this package:
+   * paragraphs, where `code` in backticks renders as code, or nodes.
    */
   notes?: string | string[] | RemixNode
 }

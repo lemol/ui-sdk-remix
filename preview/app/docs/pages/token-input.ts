@@ -34,6 +34,6 @@ export default defineDoc({
     ["Mod+Z Mod+Shift+Z", "Undoes and redoes."],
   ],
   notes: [
-    "React's TokenInput renders each token through a portal into the editor. Remix has no portals, so renderToken here renders each token in a Remix root of its own inside the editor's token host, passing the surrounding context through; its parts still find their TokenInput.",
+    "Remix has no portals, so renderToken renders each token in a Remix root of its own inside the editor's token host, passing the surrounding context through; its parts still find their TokenInput.",
   ],
 })

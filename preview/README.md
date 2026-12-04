@@ -1,9 +1,8 @@
 # Preview app
 
-A documentation site for `ui-sdk-remix`, like [ui-sdk.dev's component
-pages](https://ui-sdk.dev/docs/react/components/): one page per component
-with a live demo, its code, installation, usage, examples, keyboard
-support and an API reference. It is a Remix 3 app, run by Bun.
+A documentation site for `ui-sdk-remix`: one page per component with a
+live demo, its code, installation, usage, examples, keyboard support and an
+API reference. It is a Remix 3 app, run by Bun.
 
 ```sh
 bun run preview          # http://localhost:44100/components
@@ -61,7 +60,7 @@ preview/
    })
    ```
 
-   Write it the Remix way: the entry's namespace (`select`) on your own
+   Write it with mixins: the entry's namespace (`select`) on your own
    elements, its changes heard with `select.onValueChange()`, and state
    read in a small reader component with `select.read(handle)`. Import from
    `ui-sdk-remix/<entry>`, as an app would. The code tab shows the file as
@@ -75,4 +74,4 @@ preview/
    is styled with `css()` from the part's attributes, like `[data-state]`.
 3. Describe the page in `app/docs/pages/<slug>.ts` with `defineDoc()`: its
    examples (the first shows under the title), the parts' composition, keys,
-   and notes on what differs from `@ui-sdk/react`.
+   and notes on what is particular to this package.

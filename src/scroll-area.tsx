@@ -3,7 +3,7 @@ import type { Handle } from "remix/component"
 import { createContext, createMixins, createParts, usePart, type PartProps } from "./primitive.tsx"
 
 /**
- * The scroll area, the Remix way: `scrollArea.Context` owns the behavior, each part is a
+ * The scroll area: `scrollArea.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

@@ -2,7 +2,7 @@ import { button as buttonPrimitive } from "@ui-sdk/core/button"
 import { createMixins, createParts } from "./primitive.tsx"
 
 /**
- * The button, the Remix way: `button.Context` owns the behavior, each part is a
+ * The button: `button.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

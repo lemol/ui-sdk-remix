@@ -17,7 +17,7 @@ import type { Handle, RemixNode } from "remix/component"
 import { createMixins, createContext, usePart, usePrimitive, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
 
 /**
- * The toast region, the Remix way: `toastRegion.Context` owns the behavior, each part is a
+ * The toast region: `toastRegion.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */

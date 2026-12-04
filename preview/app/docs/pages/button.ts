@@ -29,7 +29,7 @@ export default defineDoc({
   composition: `<Button action={…}>Save</Button>`,
   keyboard: [["Enter Space", "Runs the action."]],
   notes: [
-    "`button.Context` takes `action(event, details)`, the core option, in place of React's `onClick`.",
+    "`button.Context` takes `action(event, details)`, the core option. Return a Promise and the button stays pending until it settles.",
     "To listen to clicks yourself, put `on(\"click\", …)` before `button.root()` in `mix`: it runs before the button's own handler, and `preventDefault()` skips the action.",
   ],
 })

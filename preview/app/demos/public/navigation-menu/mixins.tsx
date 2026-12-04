@@ -61,8 +61,8 @@ export const NavigationMenuMixins = clientEntry(import.meta.url, function Naviga
             ))}
             <navigationMenu.ItemContext value="mixins-demo">
               <li mix={navigationMenu.item()}>
-                <a href="#the-remix-way" mix={navigationMenu.link({ current: true })}>
-                  The Remix way
+                <a href="#mixins" mix={navigationMenu.link({ current: true })}>
+                  Mixins
                 </a>
               </li>
             </navigationMenu.ItemContext>

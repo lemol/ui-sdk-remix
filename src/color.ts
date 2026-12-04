@@ -1,4 +1,4 @@
-// Re-exports @ui-sdk/core, like @ui-sdk/react does.
+// The helpers of @ui-sdk/core/color, re-exported as they are.
 import {
   colorDistance,
   contrastRatio,

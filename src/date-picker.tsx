@@ -33,7 +33,7 @@ import {
 
 const optionKeys = Object.keys(schemaOf(datePickerPrimitive).options)
 /**
- * The date picker, the Remix way: `datePicker.Context` owns the behavior, each part is a
+ * The date picker: `datePicker.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

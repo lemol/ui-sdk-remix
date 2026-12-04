@@ -3,7 +3,7 @@ import type { Handle, RemixNode } from "remix/component"
 import { createMixins, createParts, nearest, PartView, type PartProps } from "./primitive.tsx"
 
 /**
- * The pagination, the Remix way: `pagination.Context` owns the behavior, each part is a
+ * The pagination: `pagination.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

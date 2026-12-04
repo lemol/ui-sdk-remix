@@ -47,7 +47,7 @@ export function tocFor(doc: ComponentDoc | undefined, examples: LoadedExample[])
     for (const example of examples.slice(1)) toc.push({ id: example.id, title: example.title, depth: 3 })
   }
   if (doc?.keyboard?.length) toc.push({ id: "keyboard", title: "Keyboard" })
-  if (doc?.notes) toc.push({ id: "remix-notes", title: "Remix notes" })
+  if (doc?.notes) toc.push({ id: "notes", title: "Notes" })
   toc.push({ id: "api-reference", title: "API Reference" })
   return toc
 }
@@ -214,7 +214,7 @@ export function ComponentPage(handle: Handle<ComponentPageProps>) {
           {namespaces.length > 0 && (
             <>
               <p>
-                The Remix way: <code>{namespaces[0]!.name}.Context</code> owns the behavior, and each part is a mixin on
+                <code>{namespaces[0]!.name}.Context</code> owns the behavior, and each part is a mixin on
                 an element you write. Style it with <code>css()</code> from its attributes, like{" "}
                 <code>[data-state]</code> or <code>[aria-selected]</code>.
               </p>
@@ -331,8 +331,8 @@ export function ComponentPage(handle: Handle<ComponentPageProps>) {
         )}
 
         {doc?.notes && (
-          <section aria-labelledby="remix-notes">
-            <h2 id="remix-notes">Remix notes</h2>
+          <section aria-labelledby="notes">
+            <h2 id="notes">Notes</h2>
             {typeof doc.notes === "string" || (Array.isArray(doc.notes) && doc.notes.every((note) => typeof note === "string"))
               ? [doc.notes].flat().map((note) => <p>{inline(note as string)}</p>)
               : doc.notes}

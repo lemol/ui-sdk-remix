@@ -4,14 +4,14 @@ import { useToolbarScope } from "./internal/menus-context.ts"
 import { createMixins, createParts, nearest, type PrimitiveHandle } from "./primitive.tsx"
 
 /**
- * The toggle, the Remix way: `toggle.Context` owns the behavior, each part is a
+ * The toggle: `toggle.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
 export const toggle = createMixins(togglePrimitive)
 
 /**
- * The toggle group, the Remix way: `toggleGroup.Context` owns the behavior, each part is a
+ * The toggle group: `toggleGroup.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

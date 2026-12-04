@@ -2,7 +2,7 @@ import { label as labelPrimitive } from "@ui-sdk/core/label"
 import { createMixins, createParts } from "./primitive.tsx"
 
 /**
- * The label, the Remix way: `label.Context` owns the behavior, each part is a
+ * The label: `label.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

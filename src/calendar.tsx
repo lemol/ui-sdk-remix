@@ -19,7 +19,7 @@ import { defaultValueMixin, splitOptions } from "./internal/inputs-shared.tsx"
 import { createMixins, PartView, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
 /**
- * The calendar, the Remix way: `calendar.Context` owns the behavior, each part is a
+ * The calendar: `calendar.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */

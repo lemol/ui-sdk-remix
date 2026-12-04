@@ -2,7 +2,7 @@ import { imageCropper as imageCropperPrimitive } from "@ui-sdk/core/image-croppe
 import { createMixins, createParts } from "./primitive.tsx"
 
 /**
- * The image cropper, the Remix way: `imageCropper.Context` owns the behavior, each part is a
+ * The image cropper: `imageCropper.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

@@ -1,7 +1,6 @@
 /**
  * Writes package.json's `exports` from the entries in src/: one subpath per
- * file, like `ui-sdk-remix/tabs`, the way @ui-sdk/react exports its
- * components, and `src/index.ts` as the package itself. Files in
+ * file, like `ui-sdk-remix/tabs`, and `src/index.ts` as the package itself. Files in
  * src/internal/ are not entries.
  *
  *   bun run exports          writes them
@@ -15,7 +14,7 @@ const files = [...new Bun.Glob("*.{ts,tsx}").scanSync(`${root}src`)].sort()
 const exports: Record<string, string> = {}
 for (const file of files) {
   const name = file.replace(/\.tsx?$/, "")
-  // src/index.ts is the package itself: every component, as in @ui-sdk/vue.
+  // src/index.ts is the package itself: every component.
   exports[name === "index" ? "." : `./${name}`] = `./src/${file}`
 }
 exports["./package.json"] = "./package.json"

@@ -1,14 +1,14 @@
-# The Remix way: mixins, context and DOM events
+# Mixins, context and DOM events
 
-This note analyses how to express UI SDK's headless behaviors the way Remix 3
-expresses its own (`@remix-run/ui`), what that costs, and what was chosen.
-It's the design record for `createMixins` in `src/primitive.tsx`, and for
-building `createParts` on it.
+This note is the design record for `createMixins` in `src/primitive.tsx`,
+and for building `createParts` on it: how UI SDK's headless behaviors map
+onto the idioms Remix 3 uses for its own (`@remix-run/ui`), what that costs,
+and what was chosen.
 
 ## Where we started
 
-The first port learned from `@ui-sdk/react`. Its main interface was a set of
-components per primitive, made by `createParts(primitive, tags)`:
+The first version's main interface was a set of components per primitive,
+made by `createParts(primitive, tags)`:
 
 ```tsx
 <Tabs defaultValue="a" onValueChange={(value) => …}>
@@ -88,7 +88,7 @@ from the platform side: absent parts stay in the markup with `hidden`, and
 | `handlers()`                        | Nested `on()` mixins, after the author's              | Direct                               |
 | `onXChange(value, details)`         | A bubbling, cancelable `ui-sdk:<name>-x-change` event | Direct, plus the callback prop       |
 | `details.cancel()`                  | `event.preventDefault()`                              | Direct                               |
-| `present(part)`                     | `hidden` on the element                               | Different from React: see below      |
+| `present(part)`                     | `hidden` on the element                               | Differs from components: see below   |
 | Slot state for render functions     | `data-*` attributes, or `ns.read(handle)` in render   | Prefer attributes                    |
 | `controller` option                 | `ns.Context controller={…}` and `ns.slot({ controller })` | Direct                           |
 | `container`, portals                | Render in place. The top layer handles popups         | Partial: see limitations             |
@@ -284,7 +284,7 @@ when core's change can be canceled, and `preventDefault()` cancels it.
 Core describes a primitive whose types depend on a type parameter, like a
 select's value or a tree's mode, with a generic description: its options,
 part props and slot states written in terms of `T`. The namespaces are typed
-from it, the way `@ui-sdk/react` types `<Select<T>>`.
+from it.
 
 - **A Context infers `T` from its props**, so its callbacks are exact:
   `<tree.Context mode="multiple" onValueChange={(value) => …}>` gives

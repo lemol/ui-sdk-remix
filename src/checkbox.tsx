@@ -6,14 +6,14 @@ import { groupReader, renderWith } from "./internal/form-controls-shared.tsx"
 import { createContext, createMixins, createParts, usePart, usePrimitive, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
 
 /**
- * The checkbox, the Remix way: `checkbox.Context` owns the behavior, each part is a
+ * The checkbox: `checkbox.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
 export const checkbox = createMixins(checkboxPrimitive)
 
 /**
- * The checkbox group, the Remix way: `checkboxGroup.Context` owns the
+ * The checkbox group: `checkboxGroup.Context` owns the
  * selected values, and each checkbox joins it through its Context's `group`:
  * `<checkbox.Context value="a" group={() => checkboxGroup.read(handle).api}>`,
  * as the `Checkbox` component does inside a `CheckboxGroup`. @stable

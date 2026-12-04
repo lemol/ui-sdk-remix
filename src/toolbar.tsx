@@ -6,7 +6,7 @@ import { ToolbarContext, ToolbarGroupContext } from "./internal/menus-context.ts
 import { createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
 /**
- * The toolbar, the Remix way: `toolbar.Context` owns the behavior, each part is a
+ * The toolbar: `toolbar.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

@@ -7,7 +7,7 @@ import { withAfter } from "./internal/form-controls-shared.tsx"
 import { createContext, createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
 /**
- * The slider, the Remix way: `slider.Context` owns the behavior, each part is a
+ * The slider: `slider.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

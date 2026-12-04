@@ -1,4 +1,4 @@
-// Re-exports @ui-sdk/core, like @ui-sdk/react does.
+// The helpers of @ui-sdk/core/image, re-exported as they are.
 import { cropImage } from "@ui-sdk/core/image";
 export {
   cropImage

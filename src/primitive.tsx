@@ -1,18 +1,16 @@
 /**
- * The Remix 3 renderer for UI SDK: what `@ui-sdk/react/primitive` and
- * `@ui-sdk/vue/primitive` are for their frameworks.
+ * Renders UI SDK primitives with Remix 3 components and mixins.
  *
- * The Remix way comes first, the shape `@remix-run/ui` gives its own
- * primitives, and everything else is built on it:
+ * Namespaces of mixins come first, in the shape `@remix-run/ui` gives its
+ * own primitives, and everything else is built on them:
  *
  * - `createMixins(primitive)` is the declaration: a `Context` that owns the
  *   instance, a mixin per part to put on the app's own elements, a provider
  *   per slot whose props the parts inside read, and each change callback as a
  *   bubbling, cancelable DOM event with a typed `on()` mixin for it.
  * - `createParts(namespace, tags)` makes components from a namespace, for
- *   parts that come with an element, the way every UI SDK adapter does. Its
- *   root is the namespace's `Context`, around the root's element when it has
- *   one.
+ *   parts that come with an element of their own. Its root is the
+ *   namespace's `Context`, around the root's element when it has one.
  * - `usePrimitive(handle, primitive, () => options)` makes an instance for a
  *   component written by hand, and `usePart(handle, owner, slot)` renders one
  *   of its parts from a component of its own. Both dispatch the same events.
@@ -689,7 +687,7 @@ export function usePrimitive<P extends Primitive>(
   const id = `ui-sdk-${handle.id}`
   const read = optionsReader(primitive, options, (callback, args) => dispatchChange(primitive, id, callback, args))
   // Remix has no reactive memo, so a data list is handed over once per array
-  // given: pass a new array to change it, as with React. Recomputing on every
+  // given: pass a new array to change it. Recomputing on every
   // read would hand core a copy each render, and so new options each render.
   const snapshot = createListSnapshots(primitive, (compute) => {
     let done = false
@@ -937,8 +935,8 @@ export function sharesProps(primitive: Primitive, slot: string): void {
 }
 
 /**
- * A value shared with the components inside, the Remix way: context keyed
- * by its provider component. Read it in render with `context.get(handle)`.
+ * A value shared with the components inside: context keyed by its
+ * provider component. Read it in render with `context.get(handle)`.
  * @stable
  */
 export function createContext<T>(name: string): {
@@ -1079,16 +1077,15 @@ export function nearest<P extends Primitive>(handle: Handle<any, any>, primitive
 
 /**
  * Where popups inside render: a root's `container`, or the container a portal
- * renders into, so nested popups follow it, as React's adapter does.
+ * renders into, so nested popups follow it.
  */
 export const ContainerContext = createContext<Element | null | undefined>("UiSdkContainer")
 
 /**
- * Renders its children into `container`, like React's `createPortal`, keeping
- * the context around it. Without a container they render in place, which
- * suits popups: core puts them in the top layer. In a browser without a top
- * layer they go to `document.body`, as in React. Remix has no portals, so the
- * children render in a root of their own, between two markers at the end of
+ * Renders its children into `container`, keeping the context around it.
+ * Without a container they render in place, which suits popups: core puts
+ * them in the top layer. In a browser without a top layer they go to
+ * `document.body`. Remix has no portals, so the children render in a root of their own, between two markers at the end of
  * the container, and the portal renders them again whenever it renders. On a
  * server, where there's no container, they render in place.
  * @stable
@@ -1316,7 +1313,7 @@ export class PartView {
     // portal: into its own container, its root's, or one around it.
     this.#portals ??= "container" in (schemaOf(owner.primitive).slots[this.#slot] ?? {})
     if (this.#portals) {
-      // Like React's adapter, the container decides where the content renders and isn't core's.
+      // The container decides where the content renders, so it isn't passed to core.
       const { container: own, ...rest } = slotProps as { container?: Element | null }
       const container = own !== undefined ? own : ContainerContext.get(this.#handle)
       return <Portal container={container}>{this.#renderPart(owner, rest, user, tag)}</Portal>
@@ -1401,8 +1398,8 @@ export function usePart<P extends Primitive, S extends SlotName<P>>(
         throw new Error(`The ${primitive.name} ${slot} part must be used inside its root.`)
       }
       const element = view.render(found as PrimitiveHandle<Primitive>, slotProps as object, props, tag)
-      // Like React's usePart: the parts inside find this instance, and the props
-      // of a slot nested parts read with `from`.
+      // The parts inside find this instance, and the props of a slot that
+      // nested parts read with `from`.
       const { Provider, provides, keyed } = analysedScope(primitive)
       const inside: Scope =
         scope?.handle === found ? scope : { handle: found as PrimitiveHandle<Primitive>, around: {} }
@@ -1641,7 +1638,7 @@ const isMixins = (value: unknown): value is AnyMixins =>
 
 /**
  * Components over a primitive's mixins, for parts that come with an element:
- * sugar on the Remix way. `Root` is the namespace's `Context`, around the
+ * sugar over `createMixins`. `Root` is the namespace's `Context`, around the
  * root's element when `tags` names one. Each other slot named in `tags`
  * becomes a component that renders that tag, named in Pascal case, like
  * `TabIcon` for `tab-icon`, and made a part by the same part mixin as
@@ -1749,7 +1746,7 @@ export function createParts<P extends Primitive, const Tags extends { [S in Slot
 }
 
 // ---------------------------------------------------------------------------
-// createMixins: the Remix way, as `@remix-run/ui` does it
+// createMixins: a Context, a mixin per part, and changes as DOM events
 // ---------------------------------------------------------------------------
 
 type Camel<Name extends string> = Name extends `${infer Head}-${infer Tail}` ? `${Head}${Capitalize<Camel<Tail>>}` : Name
@@ -1931,9 +1928,9 @@ export type Mixins<P extends Primitive, T = DefaultTypeOf<P>, E extends readonly
 const camel = (name: string) => name.replace(/-(\w)/g, (_, char: string) => char.toUpperCase())
 
 /**
- * A primitive the Remix way, like `@remix-run/ui`'s primitives: a `Context`
- * component owns the instance, and every part is a mixin on an element you
- * write. Each part renders its attributes into server HTML, binds core's
+ * A primitive as a namespace of mixins, like `@remix-run/ui`'s primitives:
+ * a `Context` component owns the instance, and every part is a mixin on an
+ * element you write. Each part renders its attributes into server HTML, binds core's
  * behavior once it's in the page, and stays in the page with `hidden` while
  * the part isn't present. Changes are DOM events: `onValueChange` becomes a
  * bubbling, cancelable `ui-sdk:<name>-value-change`, which the namespace's

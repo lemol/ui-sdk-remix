@@ -1,4 +1,4 @@
-// Every component from one entry, like `@ui-sdk/vue`. Subpaths like
+// Every component from one entry. Subpaths like
 // `ui-sdk-remix/select` load less, so prefer them in apps.
 export * from "./primitive.tsx"
 export * from "./accordion.ts"

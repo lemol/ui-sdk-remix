@@ -15,21 +15,21 @@ import { createMixins,
 } from "./primitive.tsx"
 
 /**
- * The field, the Remix way: `field.Context` owns the behavior, each part is a
+ * The field: `field.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */
 export const field = createMixins(fieldPrimitive)
 
 /**
- * The field group, the Remix way: `fieldGroup.Context` owns the behavior, each part is a
+ * The field group: `fieldGroup.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */
 export const fieldGroup = createMixins(fieldGroupPrimitive)
 
 /**
- * The field set, the Remix way: `fieldSet.Context` owns the behavior, each part is a
+ * The field set: `fieldSet.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */

@@ -3,7 +3,7 @@ import { shortcutParts } from "./internal/menus-popup.tsx"
 import { createMixins, createParts } from "./primitive.tsx"
 
 /**
- * The tooltip, the Remix way: `tooltip.Context` owns the behavior, each part is a
+ * The tooltip: `tooltip.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

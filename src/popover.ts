@@ -3,7 +3,7 @@ import { sheetContent, shortcutParts } from "./internal/menus-popup.tsx"
 import { createMixins, createParts } from "./primitive.tsx"
 
 /**
- * The popover, the Remix way: `popover.Context` owns the behavior, each part is a
+ * The popover: `popover.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

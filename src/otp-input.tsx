@@ -7,7 +7,7 @@ import { withAfter } from "./internal/form-controls-shared.tsx"
 import { createMixins, createParts, usePart, type PartProps } from "./primitive.tsx"
 
 /**
- * The OTP input, the Remix way: `otpInput.Context` owns the behavior, each part is a
+ * The OTP input: `otpInput.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

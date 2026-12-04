@@ -2,7 +2,7 @@ import { hoverCard as hoverCardPrimitive } from "@ui-sdk/core/hover-card"
 import { createMixins, createParts } from "./primitive.tsx"
 
 /**
- * The hover card, the Remix way: `hoverCard.Context` owns the behavior, each part is a
+ * The hover card: `hoverCard.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */

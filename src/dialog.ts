@@ -13,14 +13,14 @@ const tags = {
 } as const
 
 /**
- * The dialog, the Remix way: `dialog.Context` owns the behavior, each part is a
+ * The dialog: `dialog.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
 export const dialog = createMixins(dialogPrimitive)
 
 /**
- * The alert dialog, the Remix way: `alertDialog.Context` owns the behavior, each part is a
+ * The alert dialog: `alertDialog.Context` owns the behavior, each part is a
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
