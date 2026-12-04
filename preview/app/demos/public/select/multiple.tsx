@@ -25,10 +25,11 @@ const languages = [
 
 /** A multiple select submits one hidden input per chosen value, written from the value it reads. */
 function ValueInputs(handle: Handle) {
-  return () =>
-    (select.read(handle).state.value as string[]).map((value) => (
-      <input key={value} mix={select.valueInput({ value })} />
-    ))
+  return () => {
+    // A list's value is an array when it's multiple.
+    const { value } = select.read(handle).state
+    return Array.isArray(value) && value.map((item) => <input key={item} mix={select.valueInput({ value: item })} />)
+  }
 }
 
 /** The chosen labels, two at most, or the placeholder, read from the select around: the server renders it too. */

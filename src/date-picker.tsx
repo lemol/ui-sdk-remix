@@ -12,7 +12,9 @@ import {
   type DatePickerValue,
 } from "@ui-sdk/core/date-picker"
 import { schemaOf } from "@ui-sdk/core/renderer"
+import type { OptionsOf } from "@ui-sdk/core"
 import type { ElementProps, Handle, RemixNode } from "remix/component"
+import type { ModeOptions } from "./internal/modes.ts"
 import { jsx } from "remix/component/jsx-runtime"
 import { CalendarGrid, CalendarHeading, CalendarNext, CalendarPrevious } from "./calendar.tsx"
 import { FieldContext, joinField, withMix, type FieldJoin } from "./internal/field-context.ts"
@@ -35,7 +37,23 @@ const optionKeys = Object.keys(schemaOf(datePickerPrimitive).options)
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
-export const datePicker = createMixins(datePickerPrimitive)
+export const datePicker = createMixins(datePickerPrimitive as typeof datePickerPrimitive & { generic?: DatePickerGeneric })
+
+type DatePickerMode = NonNullable<OptionsOf<typeof datePickerPrimitive>["mode"]>
+
+type DatePickerModeOptions<M> = M extends DatePickerMode
+  ? ModeOptions<typeof datePickerPrimitive, M, "single", M extends "range" ? [string, string] : string>
+  : never
+
+/**
+ * The date picker's types, by its `mode`: `datePicker.Context` takes it from
+ * its `mode` prop, and `datePicker.of<"range">()` names it for listeners and
+ * reads. Until then a value is either mode's.
+ */
+interface DatePickerGeneric {
+  T: DatePickerMode
+  options: DatePickerModeOptions<this["T"] & DatePickerMode>
+}
 
 const parts = createParts(datePicker, { clear: "button" })
 

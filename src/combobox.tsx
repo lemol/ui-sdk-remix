@@ -233,3 +233,5 @@ export function ComboboxChipRemove(handle: Handle<PartProps<"button">>) {
 
 export { createComboboxController } from "@ui-sdk/core/combobox"
 export type * from "@ui-sdk/core/combobox"
+
+export { dataItems, type DataItem } from "./internal/data-items.ts"

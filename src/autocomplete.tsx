@@ -122,3 +122,5 @@ export const AutocompleteEmpty = emptyPart(autocompletePrimitive, "AutocompleteE
 
 export { createAutocompleteController } from "@ui-sdk/core/autocomplete"
 export type * from "@ui-sdk/core/autocomplete"
+
+export { dataItems, type DataItem } from "./internal/data-items.ts"

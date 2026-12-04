@@ -211,3 +211,5 @@ export const SelectSelectAll = selectAll(selectPrimitive, "SelectSelectAll", sel
 
 export { createSelectController } from "@ui-sdk/core/select"
 export type * from "@ui-sdk/core/select"
+
+export { dataItems, type DataItem } from "./internal/data-items.ts"

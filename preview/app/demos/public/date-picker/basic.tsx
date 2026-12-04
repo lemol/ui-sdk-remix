@@ -66,8 +66,8 @@ export const DatePickerDemo = clientEntry(import.meta.url, function DatePickerDe
             <div
               mix={[
                 datePicker.root(),
-                datePicker.onValueChange((event) => {
-                  due = event.value as string | null
+                datePicker.of<"single">().onValueChange((event) => {
+                  due = event.value
                   handle.update()
                 }),
               ]}

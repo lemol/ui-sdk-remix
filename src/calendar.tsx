@@ -11,7 +11,9 @@ import {
   type CalendarWeekdayState,
 } from "@ui-sdk/core/calendar"
 import { schemaOf } from "@ui-sdk/core/renderer"
+import type { OptionsOf } from "@ui-sdk/core"
 import type { Handle, RemixNode } from "remix/component"
+import type { ModeOptions } from "./internal/modes.ts"
 import { CalendarContext, GridContext, useCalendar, useGrid } from "./internal/inputs-calendar.ts"
 import { defaultValueMixin, splitOptions } from "./internal/inputs-shared.tsx"
 import { createMixins, PartView, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
@@ -21,7 +23,26 @@ import { createMixins, PartView, usePart, usePrimitive, type PartProps } from ".
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */
-export const calendar = createMixins(calendarPrimitive)
+export const calendar = createMixins(calendarPrimitive as typeof calendarPrimitive & { generic?: CalendarGeneric })
+
+type CalendarMode = NonNullable<OptionsOf<typeof calendarPrimitive>["mode"]>
+
+/** A calendar's value in each mode: an ISO date, a list of them, or `[start, end]`. */
+type CalendarValueOf<M> = M extends "multiple" ? string[] : M extends "range" ? [string, string] : string
+
+type CalendarModeOptions<M> = M extends CalendarMode
+  ? ModeOptions<typeof calendarPrimitive, M, "single", CalendarValueOf<M>>
+  : never
+
+/**
+ * The calendar's types, by its `mode`: `calendar.Context` takes it from its
+ * `mode` prop, and `calendar.of<"multiple">()` names it for listeners and
+ * reads. Until then a value is any mode's.
+ */
+interface CalendarGeneric {
+  T: CalendarMode
+  options: CalendarModeOptions<this["T"] & CalendarMode>
+}
 
 const optionKeys = Object.keys(schemaOf(calendarPrimitive).options)
 

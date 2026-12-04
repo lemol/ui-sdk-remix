@@ -17,11 +17,11 @@ function Toasts(handle: Handle) {
           <toastRegion.RootContext key={toast.id} id={toast.id}>
             <li mix={toastRegion.root()}>
               <div mix={body}>
-                <div mix={toastRegion.title()}>{toast.title as string}</div>
-                <div mix={toastRegion.description()}>{toast.description as string}</div>
+                <div mix={toastRegion.title()}>{toast.title}</div>
+                <div mix={toastRegion.description()}>{toast.description}</div>
               </div>
               <button type="button" mix={toastRegion.action()}>
-                {toast.action?.label as string}
+                {toast.action?.label}
               </button>
               <button type="button" mix={toastRegion.close()} aria-label="Dismiss" />
             </li>

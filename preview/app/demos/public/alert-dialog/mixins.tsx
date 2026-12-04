@@ -15,7 +15,7 @@ export const AlertDialogMixins = clientEntry(import.meta.url, function AlertDial
             return
           }
           // The Close part's `value` comes back as `returnValue`.
-          const answer = (event.details as { returnValue?: string } | undefined)?.returnValue
+          const answer = event.details.returnValue
           outcome = answer === "confirm" ? "Signed out everywhere but here." : `Kept every session (${event.reason}).`
           handle.update()
         })}

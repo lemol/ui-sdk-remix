@@ -39,7 +39,7 @@ export const ImageCropperMixins = clientEntry(import.meta.url, function ImageCro
         mix={[
           imageCropper.root(),
           imageCropper.onCropCommit((event) => {
-            committed = describe(event.value as Required<ImageCrop>)
+            committed = describe(event.value)
             handle.update()
           }),
         ]}

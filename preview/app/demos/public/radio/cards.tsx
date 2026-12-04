@@ -17,7 +17,7 @@ export const RadioCards = clientEntry(import.meta.url, function RadioCards(handl
         mix={[
           radioGroup.group(),
           radioGroup.onValueChange((event) => {
-            plan = event.value as string
+            plan = event.value ?? plan
             handle.update()
           }),
         ]}

@@ -66,8 +66,8 @@ export const CalendarMixins = clientEntry(import.meta.url, function CalendarMixi
           aria-label="Days off"
           mix={[
             calendar.root(),
-            calendar.onValueChange((event) => {
-              days = (event.value as string[] | null) ?? []
+            calendar.of<"multiple">().onValueChange((event) => {
+              days = event.value ?? []
               handle.update()
             }),
           ]}

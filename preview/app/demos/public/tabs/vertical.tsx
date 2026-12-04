@@ -18,7 +18,7 @@ export const TabsVertical = clientEntry(import.meta.url, function TabsVertical(h
       value={value}
       onValueChange={(next) => {
         // Controlled: the value follows this component's state.
-        value = next as string
+        value = next ?? value
         handle.update()
       }}
     >

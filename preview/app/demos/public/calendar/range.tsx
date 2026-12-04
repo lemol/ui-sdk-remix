@@ -62,8 +62,8 @@ export const CalendarRange = clientEntry(import.meta.url, function CalendarRange
           aria-label="Trip dates"
           mix={[
             calendar.root(),
-            calendar.onValueChange((event) => {
-              range = (event.value as string[] | null) ?? []
+            calendar.of<"range">().onValueChange((event) => {
+              range = event.value ?? []
               handle.update()
             }),
           ]}

@@ -17,10 +17,11 @@ function EmptyText(handle: Handle) {
 
 /** A multiple combobox submits one hidden input per chosen value, written from the value it reads. */
 function ValueInputs(handle: Handle) {
-  return () =>
-    (combobox.read(handle).state.value as string[]).map((value) => (
-      <input key={value} mix={combobox.valueInput({ value })} />
-    ))
+  return () => {
+    // A list's value is an array when it's multiple.
+    const { value } = combobox.read(handle).state
+    return Array.isArray(value) && value.map((item) => <input key={item} mix={combobox.valueInput({ value: item })} />)
+  }
 }
 
 export const ComboboxMultiple = clientEntry(import.meta.url, function ComboboxMultiple(handle: Handle) {
@@ -33,7 +34,7 @@ export const ComboboxMultiple = clientEntry(import.meta.url, function ComboboxMu
         multiple
         value={reviewers}
         onValueChange={(next) => {
-          reviewers = next as string[]
+          reviewers = next
           handle.update()
         }}
       >

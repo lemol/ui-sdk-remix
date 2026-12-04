@@ -14,7 +14,7 @@ export const FileInputAvatar = clientEntry(import.meta.url, function FileInputAv
           fileInput.root(),
           fileInput.onValueChange((event) => {
             if (preview) URL.revokeObjectURL(preview)
-            preview = event.value[0] ? URL.createObjectURL(event.value[0] as File) : undefined
+            preview = event.value[0] ? URL.createObjectURL(event.value[0]) : undefined
             handle.update()
           }),
         ]}

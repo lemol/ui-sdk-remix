@@ -18,7 +18,7 @@ export const ListboxDemo = clientEntry(import.meta.url, function ListboxDemo(han
         name="plan"
         value={plan}
         onValueChange={(next) => {
-          plan = next as string | null
+          plan = next
           handle.update()
         }}
       >

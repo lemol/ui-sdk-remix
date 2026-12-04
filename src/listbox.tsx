@@ -90,3 +90,5 @@ export function Listbox(handle: Handle<ListboxProps>) {
 
 export { createListboxController } from "@ui-sdk/core/listbox"
 export type * from "@ui-sdk/core/listbox"
+
+export { dataItems, type DataItem } from "./internal/data-items.ts"

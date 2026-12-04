@@ -73,8 +73,8 @@ export const DatePickerMixins = clientEntry(import.meta.url, function DatePicker
         <div
           mix={[
             datePicker.root(),
-            datePicker.onValueChange((event) => {
-              reminder = event.value as string | null
+            datePicker.of<"single">().onValueChange((event) => {
+              reminder = event.value
               handle.update()
             }),
             datePicker.onOpenChange((event) => {

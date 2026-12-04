@@ -23,12 +23,12 @@ function Toasts(handle: Handle) {
           <toastRegion.RootContext key={toast.id} id={toast.id}>
             <li mix={toastRegion.root()}>
               <div>
-                {toast.title != null && <div mix={toastRegion.title()}>{toast.title as string}</div>}
-                {toast.description != null && <div mix={toastRegion.description()}>{toast.description as string}</div>}
+                {toast.title != null && <div mix={toastRegion.title()}>{toast.title}</div>}
+                {toast.description != null && <div mix={toastRegion.description()}>{toast.description}</div>}
               </div>
               {toast.action && (
                 <button type="button" mix={toastRegion.action()}>
-                  {toast.action.label as string}
+                  {toast.action.label}
                 </button>
               )}
             </li>

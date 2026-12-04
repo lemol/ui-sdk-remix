@@ -72,7 +72,7 @@ export const WaterfallMixins = clientEntry(import.meta.url, function WaterfallMi
           mix={[
             waterfall.root(),
             waterfall.onValueChange((event) => {
-              selected = find(trace, event.value as string | null)
+              selected = find(trace, event.value)
               handle.update()
             }),
           ]}

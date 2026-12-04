@@ -61,8 +61,8 @@ export const CalendarDemo = clientEntry(import.meta.url, function CalendarDemo(h
           aria-label="Appointment date"
           mix={[
             calendar.root(),
-            calendar.onValueChange((event) => {
-              picked = event.value as string | null
+            calendar.of<"single">().onValueChange((event) => {
+              picked = event.value
               handle.update()
             }),
           ]}

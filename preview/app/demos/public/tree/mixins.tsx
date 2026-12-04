@@ -62,8 +62,8 @@ export const TreeMixins = clientEntry(import.meta.url, function TreeMixins(handl
           aria-label="Documentation"
           mix={[
             tree.root(),
-            tree.onValueChange((event) => {
-              page = event.value as string | null
+            tree.of<"single">().onValueChange((event) => {
+              page = event.value
               handle.update()
             }),
             tree.onExpandedChange((event) => {

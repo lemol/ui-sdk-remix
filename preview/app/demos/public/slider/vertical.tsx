@@ -14,8 +14,8 @@ export const SliderVertical = clientEntry(import.meta.url, function SliderVertic
             style={{ width: "auto", minWidth: 0, alignItems: "center" }}
             mix={[
               slider.root(),
-              slider.onValueChange((event) => {
-                gains[index] = event.value as number
+              slider.of<number>().onValueChange((event) => {
+                gains[index] = event.value
                 handle.update()
               }),
             ]}

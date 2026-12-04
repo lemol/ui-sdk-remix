@@ -42,7 +42,7 @@ export const ResizableMixins = clientEntry(import.meta.url, function ResizableMi
           mix={[
             resizable.root(),
             resizable.onLayoutCommit((event) => {
-              committed = (event.value as number[]).map((size) => `${Math.round(size)}%`).join(" / ")
+              committed = event.value.map((size) => `${Math.round(size)}%`).join(" / ")
               handle.update()
             }),
           ]}

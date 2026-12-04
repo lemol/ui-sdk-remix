@@ -6,6 +6,7 @@ import {
   type TriggerMenuEmptyState,
   type TriggerMenuHintState,
   type TriggerMenuOptions,
+  type TriggerMenuPrimitive,
   type TriggerMenuStatusState,
 } from "@ui-sdk/core/trigger-menu"
 import type { Handle, RemixNode } from "remix/component"
@@ -28,7 +29,23 @@ import {
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
-export const triggerMenu = createMixins(triggerMenuPrimitive)
+export const triggerMenu = createMixins(triggerMenuPrimitive as TriggerMenuTyped)
+
+type CoreGeneric = NonNullable<TriggerMenuPrimitive["generic"]>
+
+/**
+ * Core's generic description of the trigger menu, with the content's
+ * state: the items it shows are data of `T`, like its options' items.
+ */
+interface TriggerMenuGeneric extends CoreGeneric {
+  state: TriggerMenuStates<this["T"]>
+}
+
+type TriggerMenuStates<T> = {
+  content: Omit<TriggerMenuContentState, "items"> & { items: TriggerMenuData<T> }
+}
+
+type TriggerMenuTyped = TriggerMenuPrimitive & { generic?: TriggerMenuGeneric }
 
 const parts = createParts(triggerMenu, {
   input: "textarea",
@@ -186,3 +203,5 @@ export function TriggerMenuItems(handle: Handle<{ items: TriggerMenuData<any> }>
 
 export { createTriggerMenuController, textFieldAdapter } from "@ui-sdk/core/trigger-menu"
 export type * from "@ui-sdk/core/trigger-menu"
+
+export { dataItems, type DataItem } from "./internal/data-items.ts"

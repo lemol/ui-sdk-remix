@@ -12,6 +12,7 @@ import {
   type ToastState,
   type Toaster,
 } from "@ui-sdk/core/toast"
+import type { OptionsOf } from "@ui-sdk/core"
 import type { Handle, RemixNode } from "remix/component"
 import { createMixins, createContext, usePart, usePrimitive, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
 
@@ -20,7 +21,26 @@ import { createMixins, createContext, usePart, usePrimitive, type PartProps, typ
  * mixin on an element you write, and changes are DOM events. The components
  * below render the same behavior. @stable
  */
-export const toastRegion = createMixins(toastRegionPrimitive)
+export const toastRegion = createMixins(toastRegionPrimitive as ToastRegionTyped)
+
+/**
+ * The toast region's types, by its toasts' content: a title, description or
+ * action label is a `T`, the `Content` of the toaster it shows. `T` is
+ * inferred from `toastRegion.Context`'s `toaster`, and
+ * `toastRegion.of<T>()` names it for reads: `RemixNode` by default, what
+ * the shared `toast` takes.
+ */
+interface ToastRegionGeneric {
+  T: unknown
+  defaults: { T: RemixNode }
+  options: RegionOptions<this["T"]>
+  state: RegionStates<this["T"]>
+}
+
+type RegionOptions<T> = Omit<OptionsOf<typeof toastRegionPrimitive>, "toaster"> & { toaster?: Toaster<T> }
+type RegionStates<T> = { region: Omit<ToastRegionState, "toasts"> & { toasts: readonly ToastItem<T>[] } }
+
+type ToastRegionTyped = typeof toastRegionPrimitive & { generic?: ToastRegionGeneric }
 
 type ToastScope = { region: PrimitiveHandle<typeof toastRegionPrimitive>; toast: ToastData<any> }
 

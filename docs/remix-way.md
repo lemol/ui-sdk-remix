@@ -264,6 +264,8 @@ function Settings(handle: Handle) {
   typed with the primitive's value and reasons.
 - `read(handle)`: the nearest instance's state, for render.
 - `primitive`, and `eventType(callback)` for the raw event name.
+- `of<T>()`, on a primitive whose types depend on a type parameter: the same
+  namespace, typed with `T`.
 
 `createParts(namespace, tags)` then makes components from it:
 
@@ -276,3 +278,38 @@ export const Tabs = parts.Root // tabs.Context around a div made tabs.root()
 Every change event is a `UiSdkChangeEvent` with `value`, `reason`, `source`,
 `cause` (the DOM event behind it) and `details`. It bubbles. It's cancelable
 when core's change can be canceled, and `preventDefault()` cancels it.
+
+### Types
+
+Core describes a primitive whose types depend on a type parameter, like a
+select's value or a tree's mode, with a generic description: its options,
+part props and slot states written in terms of `T`. The namespaces are typed
+from it, the way `@ui-sdk/react` types `<Select<T>>`.
+
+- **A Context infers `T` from its props**, so its callbacks are exact:
+  `<tree.Context mode="multiple" onValueChange={(value) => …}>` gives
+  `string[]`, and `<combobox.Context items={[{ value: 1, label: "One" }]}>`
+  gives `number | null`. A range calendar rejects a single date as its
+  `defaultValue`.
+- **A listener or a read can't see the Context**, which may be anywhere
+  around it, so it takes the widest `T` core allows, or core's default where
+  it allows any type: `string` for a select's values, either of a tree's
+  modes. Its value is then the honest union, `string | string[] | null` for
+  a list that may be multiple, as Remix's own `AccordionValue` is, and a
+  handler narrows it with `Array.isArray`.
+- **`of<T>()` names `T` once** for listeners, reads and parts:
+  `const sizes = select.of<Size>()` gives `Size | Size[] | null` values, and
+  `sizes.item({ value: "xl" })` doesn't compile. `tree.of<"multiple">()`,
+  `slider.of<number>()` and `calendar.of<"range">()` name a mode. It only
+  names a type: it returns the same namespace.
+- Where core has no description, or one without states, this package adds
+  it: the calendar and date picker by `mode`, the toast region by its
+  toaster's content (`RemixNode`, the shared `toast`'s, by default), and the
+  trigger menu's filtered items.
+- **List data is items, groups and separators.** `dataItems(data)`, from
+  every list entry, gives the items in order as `{ value, label }`, as core
+  reads them, for a reader writing the items a list state holds.
+- A popup's `onPayloadChange` stays `unknown`: a payload is whatever a
+  trigger or controller passes.
+
+`test/types/namespaces.types.tsx` checks these types with `tsc`.

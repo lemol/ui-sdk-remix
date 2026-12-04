@@ -1,5 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import { triggerMenu } from "ui-sdk-remix/trigger-menu"
+import { dataItems, triggerMenu } from "ui-sdk-remix/trigger-menu"
 
 const people = [
   { value: "ada", label: "Ada Lovelace" },
@@ -18,7 +18,7 @@ const commands = [
 /** The open trigger's data items that match the query, read from the content's state: core filters them. */
 function Suggestions(handle: Handle) {
   return () =>
-    (triggerMenu.read(handle).slotState("content").items as { value: string; label: string }[]).map((item) => (
+    dataItems(triggerMenu.read(handle).slotState("content").items).map((item) => (
       <triggerMenu.ItemContext key={item.value} value={item.value} label={item.label}>
         <div mix={triggerMenu.item()}>{item.label}</div>
       </triggerMenu.ItemContext>

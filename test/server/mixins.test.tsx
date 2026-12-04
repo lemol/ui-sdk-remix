@@ -1,3 +1,4 @@
+import { select } from "../../src/select.tsx"
 import { describe, expect, spyOn, test } from "bun:test"
 import { css, type RemixNode } from "remix/component"
 import { renderToString } from "remix/component/server"
@@ -33,6 +34,10 @@ async function logged(node: RemixNode): Promise<string> {
 const has = (opening: string, name: string) => new RegExp(` ${name}(=|>| )`).test(opening)
 
 describe("createMixins", () => {
+  test("of<T>() only names a type: it's the same namespace", () => {
+    expect(Object.is(select.of<"s" | "m">(), select)).toBe(true)
+  })
+
   test("tabs: each element written by the app becomes its part, in server HTML", async () => {
     const markup = await html(
       <tabs.Context defaultValue="b">

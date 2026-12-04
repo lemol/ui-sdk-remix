@@ -28,7 +28,7 @@ export const ComboboxDemo = clientEntry(import.meta.url, function ComboboxDemo(h
         name="timezone"
         value={zone}
         onValueChange={(next) => {
-          zone = next as string | null
+          zone = next
           handle.update()
         }}
       >

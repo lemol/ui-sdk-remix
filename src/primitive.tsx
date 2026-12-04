@@ -1569,7 +1569,9 @@ function resolveSlotProps(
     if (!around && entry.required) {
       missing(entry)
     }
-    slotProps[entry.prop] = around?.[entry.fromProp]
+    // Inside a part that leaves the prop out, it's `null`, not `undefined`:
+    // a command inside the first page, which has no value, is only there.
+    slotProps[entry.prop] = around ? (around[entry.fromProp] ?? null) : undefined
   }
   return slotProps
 }
@@ -1631,7 +1633,10 @@ export function samePart<C>(component: C, of: unknown): C {
   return component
 }
 
-const isMixins = (value: unknown): value is Mixins<any> =>
+/** Any namespace, as the code that makes and reads namespaces sees it. */
+type AnyMixins = { readonly primitive: Primitive } & Record<string, any>
+
+const isMixins = (value: unknown): value is AnyMixins =>
   typeof value === "object" && value !== null && "primitive" in value && "Context" in value
 
 /**
@@ -1655,10 +1660,10 @@ const isMixins = (value: unknown): value is Mixins<any> =>
  * @stable
  */
 export function createParts<P extends Primitive, const Tags extends { [S in SlotName<P>]?: Tag }>(
-  source: P | Mixins<P>,
+  source: P | ({ readonly primitive: P } & Pick<AnyMixins, "read">),
   tags: Tags,
 ): Parts<P, Tags> {
-  const mixins = isMixins(source) ? source : createMixins(source)
+  const mixins: AnyMixins = isMixins(source) ? source : createMixins(source)
   const primitive = mixins.primitive as P
   const schema = schemaOf(primitive)
   const { Provider, provides } = analysedScope(primitive)
@@ -1749,19 +1754,100 @@ export function createParts<P extends Primitive, const Tags extends { [S in Slot
 
 type Camel<Name extends string> = Name extends `${infer Head}-${infer Tail}` ? `${Head}${Capitalize<Camel<Tail>>}` : Name
 
+// Typing a namespace from core's generic description. Core describes a
+// primitive whose types depend on a type parameter, like a select's value or
+// a tree's selection mode, as a `generic` whose options, part props and slot
+// states are written with `this["T"]`; a renderer applies it to a `T`.
+
+/** The generic description core gives a primitive; `never` when its types don't depend on one. */
+type GenericOf<P> = P extends { generic?: infer G } ? (unknown extends G ? never : NonNullable<G>) : never
+
+/** What a primitive's type parameter can be, as core constrains it: `string` for tabs' values, `unknown` for a select's. */
+export type TypeParameterOf<P> = GenericOf<P> extends { T: infer T } ? T : never
+
+/**
+ * The type parameter a namespace types its parts, listeners and reads with
+ * until `of<T>()` names another: the widest one core allows, like either of
+ * a tree's modes, or core's default where it allows any type, like `string`
+ * for a select's values.
+ * @stable
+ */
+export type DefaultTypeOf<P> = [GenericOf<P>] extends [never]
+  ? never
+  : unknown extends TypeParameterOf<P>
+    ? GenericOf<P> extends { defaults: { T: infer D } }
+      ? D
+      : unknown
+    : TypeParameterOf<P>
+
+type Applied<P, T> = GenericOf<P> & { T: T }
+
+/** A primitive's options, with its type parameter `T`. @stable */
+export type TypedOptions<P extends Primitive, T = DefaultTypeOf<P>> = [GenericOf<P>] extends [never]
+  ? OptionsOf<P>
+  : Applied<P, T> extends { options: infer Options }
+    ? Options
+    : OptionsOf<P>
+
+/** The slots a generic description names: not core's `Record<string, object>` it may be merged with. */
+type NamedSlots<T> = { [K in keyof T as string extends K ? never : K]: T[K] }
+
+type GenericParts<P, T, Key extends "props" | "state"> = [GenericOf<P>] extends [never]
+  ? {}
+  : Applied<P, T> extends { [K in Key]: infer Slots }
+    ? NamedSlots<Slots>
+    : {}
+
+/** A slot's props, with the primitive's type parameter `T`. @stable */
+export type TypedProps<P extends Primitive, S extends SlotName<P>, T = DefaultTypeOf<P>> =
+  S extends keyof GenericParts<P, T, "props">
+    ? Omit<Named<P, S>, keyof GenericParts<P, T, "props">[S]> & GenericParts<P, T, "props">[S]
+    : Named<P, S>
+
+/** The state a slot hands its render functions, with the primitive's type parameter `T`. @stable */
+export type TypedSlotState<P extends Primitive, S extends SlotName<P>, T = DefaultTypeOf<P>> =
+  S extends keyof GenericParts<P, T, "state"> ? GenericParts<P, T, "state">[S] : StateOf<P, S>
+
+/**
+ * The instance's state. Core keeps a value of any type as `unknown`: it's
+ * typed here as its options type it, with `T`.
+ */
+type TypedState<P extends Primitive, T> =
+  TypesOf<P>["state"] extends infer State
+    ? "value" extends keyof State
+      ? unknown extends State["value"]
+        ? "value" extends keyof TypedOptions<P, T>
+          ? Omit<State, "value"> & { readonly value: Exclude<TypedOptions<P, T>["value"], undefined> }
+          : State
+        : State
+      : State
+    : never
+
 /** The callbacks of a primitive's options that report a change, and dispatch an event for it. */
-export type ChangeCallback<P extends Primitive> = {
-  [K in keyof OptionsOf<P>]-?: K extends `on${string}Change` | `on${string}ChangeComplete` | `on${string}Commit` ? K : never
-}[keyof OptionsOf<P>] &
+export type ChangeCallback<P extends Primitive, T = DefaultTypeOf<P>> = {
+  [K in keyof TypedOptions<P, T>]-?: K extends `on${string}Change` | `on${string}ChangeComplete` | `on${string}Commit`
+    ? K
+    : never
+}[keyof TypedOptions<P, T>] &
   string
 
-/** The event a change callback's call dispatches, typed by the callback's value and details. */
-export type ChangeEventOf<Callback> =
-  NonNullable<Callback> extends (value: infer Value, details: infer Details, ...rest: any[]) => any
-    ? UiSdkChangeEvent<Value, Details>
-    : NonNullable<Callback> extends (value: infer Value) => any
-      ? UiSdkChangeEvent<Value, undefined>
-      : UiSdkChangeEvent
+type CallbackValue<Callback> = Callback extends (value: infer Value, ...rest: any[]) => any ? Value : never
+type CallbackDetails<Callback> = Callback extends (...args: infer Args) => any
+  ? Args extends [any, infer Details, ...any[]]
+    ? Details
+    : Args extends [any, (infer Details)?, ...any[]]
+      ? Details | undefined
+      : undefined
+  : never
+
+/**
+ * The event a change callback's call dispatches, typed by the callback's
+ * value and details. A callback with an overload per mode, like a
+ * combobox's single and multiple, gives the union of their values.
+ */
+export type ChangeEventOf<Callback> = [NonNullable<Callback>] extends [never]
+  ? UiSdkChangeEvent
+  : UiSdkChangeEvent<CallbackValue<NonNullable<Callback>>, CallbackDetails<NonNullable<Callback>>>
 
 /** An `on()` mixin for one of a primitive's change events. */
 export type ChangeListener<Event extends UiSdkChangeEvent<any, any>> = <Target extends HTMLElement = HTMLElement>(
@@ -1774,36 +1860,73 @@ export type ChangeListener<Event extends UiSdkChangeEvent<any, any>> = <Target e
  * parts around, can supply. `id` tells apart the parts of a slot used more
  * than once that nothing else tells apart, like two scrollbars.
  */
-export type SlotMixin<P extends Primitive, S extends SlotName<P>> = (
-  props?: Partial<Named<P, S>> & Connectable<P> & { id?: string },
+export type SlotMixin<P extends Primitive, S extends SlotName<P>, T = DefaultTypeOf<P>> = (
+  props?: Partial<TypedProps<P, S, T>> & Connectable<P> & { id?: string },
 ) => MixinDescriptor<HTMLElement, any, ElementProps>
 
 /** A slot's Context: the slot's props, shared with its own mixin and the parts inside. */
-export type SlotContext<P extends Primitive, S extends SlotName<P>> = (
-  handle: Handle<Partial<Named<P, S>> & { children?: RemixNode }>,
+export type SlotContext<P extends Primitive, S extends SlotName<P>, T = DefaultTypeOf<P>> = (
+  handle: Handle<Partial<TypedProps<P, S, T>> & { children?: RemixNode }>,
 ) => () => RemixNode
+
+/**
+ * A namespace's `Context`. A primitive whose types depend on a type
+ * parameter gets a generic one, which infers it from its props, like a
+ * select's from its `items` or `defaultValue`, so its callbacks are typed by
+ * them.
+ */
+export type ContextComponent<P extends Primitive, T = DefaultTypeOf<P>> = [GenericOf<P>] extends [never]
+  ? (handle: Handle<OptionsOf<P> & { children?: RemixNode }>) => () => RemixNode
+  : <U = T>(handle: Handle<TypedOptions<P, U> & { children?: RemixNode }>) => () => RemixNode
+
+/** The nearest instance as `read(handle)` gives it, typed with the namespace's `T`. */
+export type NamespaceView<P extends Primitive, T = DefaultTypeOf<P>> = Omit<PrimitiveView<P>, "state" | "slotState"> & {
+  /** The instance's state. Reading it in render renders the component again when it changes. */
+  readonly state: TypedState<P, T>
+  /** The state a slot hands its render functions. Reading it in render renders the component again when it changes. */
+  slotState<S extends SlotName<P>>(slot: S, props?: Partial<TypedProps<P, S, T>>): TypedSlotState<P, S, T>
+}
 
 /**
  * What `createMixins` makes from a primitive: a `Context` that owns the
  * instance, a mixin per slot, a Context per slot, and an `on()` mixin per
- * change it reports.
+ * change it reports. `T` is the primitive's type parameter, if its types
+ * depend on one; `of<T>()` names it.
  * @stable
  */
-export type Mixins<P extends Primitive> = {
+export type Mixins<P extends Primitive, T = DefaultTypeOf<P>, E extends readonly Extension[] = []> = {
   /** The primitive. */
   readonly primitive: P
   /**
    * Makes the instance from its props, the primitive's options, and shares it
    * with the parts inside. Renders only its children.
    */
-  Context: RootComponent<P, undefined>
+  Context: ContextComponent<P, T>
   /** The nearest instance, as this component reads it in render: it renders again when what it read changes. */
-  read(handle: Handle<any, any>): PrimitiveView<P>
+  read(handle: Handle<any, any>): NamespaceView<P, T>
   /** The DOM event type a change callback dispatches, for `on()` and `addEventListener`. */
-  eventType(callback: ChangeCallback<P>): `ui-sdk:${string}`
-} & { [S in SlotName<P> as Camel<S>]: SlotMixin<P, S> } & {
-  [S in SlotName<P> as `${Pascal<S>}Context`]: SlotContext<P, S>
-} & { [K in ChangeCallback<P>]: ChangeListener<ChangeEventOf<OptionsOf<P>[K]>> }
+  eventType(callback: ChangeCallback<P, T>): `ui-sdk:${string}`
+} & ([GenericOf<P>] extends [never]
+  ? {}
+  : {
+      /**
+       * The same namespace, typed with `T` as the primitive's type
+       * parameter: a select's or listbox's value type, a tree's mode.
+       * Its part mixins then take only values of `T`, and its listeners
+       * and reads give them.
+       *
+       * @example
+       * type Size = "s" | "m" | "l"
+       * const sizes = select.of<Size>()
+       * sizes.onValueChange((event) => event.value) // Size | Size[] | null
+       */
+      of<U extends TypeParameterOf<P>>(): Mixins<P, U, E>
+    }) & { [S in SlotName<P> as Camel<S>]: SlotMixin<P, S, T> } & {
+    [S in SlotName<P> as `${Pascal<S>}Context`]: SlotContext<P, S, T>
+  } & { [K in ChangeCallback<P, T>]: ChangeListener<ChangeEventOf<TypedOptions<P, T>[K]>> } & ExtensionMixins<
+    E,
+    SlotName<P>
+  >
 
 const camel = (name: string) => name.replace(/-(\w)/g, (_, char: string) => char.toUpperCase())
 
@@ -1837,7 +1960,7 @@ const camel = (name: string) => name.replace(/-(\w)/g, (_, char: string) => char
 export function createMixins<P extends Primitive, const E extends readonly Extension[] = []>(
   primitive: P,
   extensions?: E,
-): Mixins<P> & ExtensionMixins<E> {
+): Mixins<P, DefaultTypeOf<P>, E> {
   let made = namespaces.get(primitive)
   if (!made) {
     namespaces.set(primitive, (made = makeMixins(primitive)))
@@ -1845,7 +1968,7 @@ export function createMixins<P extends Primitive, const E extends readonly Exten
   for (const extension of extensions ?? []) {
     addExtension(made, extension)
   }
-  return made as Mixins<P> & ExtensionMixins<E>
+  return made as Mixins<P, DefaultTypeOf<P>, E>
 }
 
 /**
@@ -1857,18 +1980,22 @@ export function createMixins<P extends Primitive, const E extends readonly Exten
 export type Extension = { readonly slots: Readonly<Record<string, object>> }
 
 /** The mixins and Contexts of extensions' slots. Their props aren't typed: pass what core's slot takes. */
-export type ExtensionMixins<E extends readonly Extension[]> = {
-  [S in Extract<keyof E[number]["slots"], string> as Camel<S>]: (
+export type ExtensionMixins<E extends readonly Extension[], Known extends string = never> = [E[number]] extends [never]
+  ? {}
+  : ExtensionSlotMixins<E, Known>
+
+type ExtensionSlotMixins<E extends readonly Extension[], Known extends string> = {
+  [S in Exclude<Extract<keyof E[number]["slots"], string>, Known> as Camel<S>]: (
     props?: Record<string, unknown> & { controller?: object },
   ) => MixinDescriptor<HTMLElement, any, ElementProps>
 } & {
-  [S in Extract<keyof E[number]["slots"], string> as `${Pascal<S>}Context`]: (
+  [S in Exclude<Extract<keyof E[number]["slots"], string>, Known> as `${Pascal<S>}Context`]: (
     handle: Handle<Record<string, unknown> & { children?: RemixNode }>,
   ) => () => RemixNode
 }
 
 /** One namespace per primitive, so `createParts(primitive)` and `createMixins(primitive)` share theirs. */
-const namespaces = new WeakMap<Primitive, Mixins<any>>()
+const namespaces = new WeakMap<Primitive, AnyMixins>()
 
 /** What a namespace's slot mixins are made from. */
 type NamespaceKit = {
@@ -1881,7 +2008,7 @@ type NamespaceKit = {
 const kits = new WeakMap<object, NamespaceKit>()
 const installed = new WeakMap<object, Set<Extension>>()
 
-function addExtension(mixins: Mixins<any>, extension: Extension) {
+function addExtension(mixins: AnyMixins, extension: Extension) {
   let done = installed.get(mixins)
   if (!done) {
     installed.set(mixins, (done = new Set()))
@@ -1897,7 +2024,7 @@ function addExtension(mixins: Mixins<any>, extension: Extension) {
   }
 }
 
-function makeMixins<P extends Primitive>(primitive: P): Mixins<P> {
+function makeMixins<P extends Primitive>(primitive: P): AnyMixins {
   const schema = schemaOf(primitive)
   const { Provider } = analysedScope(primitive)
   const name = pascal(primitive.name ?? "")
@@ -1917,6 +2044,8 @@ function makeMixins<P extends Primitive>(primitive: P): Mixins<P> {
     return viewOf(handle, owner)
   }
   mixins.eventType = (callback: string) => changeEventType(primitive, callback)
+  // `of<T>()` only names a type: it's the same namespace.
+  mixins.of = () => mixins
 
   for (const slot of Object.keys(schema.slots)) {
     addSlot(mixins, kit, slot, (schema.slots[slot] ?? {}) as Record<string, PropSpec>)
@@ -1929,7 +2058,7 @@ function makeMixins<P extends Primitive>(primitive: P): Mixins<P> {
         on(type as never, handler as never, capture)
     }
   }
-  return mixins as Mixins<P>
+  return mixins as AnyMixins
 }
 
 /** A slot's mixin and Context. An extension's slot installs its extension on the instance first. */

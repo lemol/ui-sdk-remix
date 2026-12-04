@@ -237,3 +237,5 @@ export const CommandEmpty = emptyPart(commandPrimitive, "CommandEmpty") as Compo
 
 export { createCommandController } from "@ui-sdk/core/command"
 export type * from "@ui-sdk/core/command"
+
+export { dataItems, type DataItem } from "./internal/data-items.ts"

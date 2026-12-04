@@ -90,8 +90,8 @@ export const CommandDemo = clientEntry(import.meta.url, function CommandDemo(han
             <input mix={command.input()} placeholder={pages.length ? "Pick a theme…" : "Type a command…"} />
           </div>
           <div mix={command.list()}>
-            {/* The first page's value is null: its commands show only there. */}
-            <command.PageContext value={null as unknown as string}>
+            {/* The first page has no value: its commands show only there. */}
+            <command.PageContext>
               <div mix={command.page()}>
                 {groups.flatMap((group, index) => [
                   index > 0 && <div key={`separator-${group.label}`} mix={command.separator()} />,

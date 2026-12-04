@@ -1,5 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import { autocomplete } from "ui-sdk-remix/autocomplete"
+import { autocomplete, dataItems } from "ui-sdk-remix/autocomplete"
 
 const countries = [
   "Angola",
@@ -20,9 +20,9 @@ const countries = [
 /** The data items that match the text, read from the list's state: core filters them. */
 function Suggestions(handle: Handle) {
   return () =>
-    (autocomplete.read(handle).slotState("list").items as string[]).map((country) => (
-      <autocomplete.ItemContext key={country} value={country}>
-        <div mix={autocomplete.item()}>{country}</div>
+    dataItems(autocomplete.read(handle).slotState("list").items).map((country) => (
+      <autocomplete.ItemContext key={country.value} value={country.value}>
+        <div mix={autocomplete.item()}>{country.label}</div>
       </autocomplete.ItemContext>
     ))
 }
