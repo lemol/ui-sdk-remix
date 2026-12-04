@@ -1,40 +1,41 @@
-import { clientEntry } from "remix/component"
-import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem, ListboxItemIndicator } from "ui-sdk-remix/listbox"
+import { clientEntry, type Handle } from "remix/component"
+import { listbox } from "ui-sdk-remix/listbox"
+
+const groups = [
+  { label: "Cheese", items: ["Mozzarella", "Parmesan", "Gorgonzola"] },
+  { label: "Greens", items: ["Basil", "Rocket", "Spinach"] },
+]
+
+/** A multiple list submits one hidden input per chosen value, written from the value it reads. */
+function ValueInputs(handle: Handle) {
+  return () =>
+    (listbox.read(handle).state.value as string[]).map((value) => (
+      <input key={value} mix={listbox.valueInput({ value })} />
+    ))
+}
 
 // Several values at once. Shift with the arrow keys extends the selection.
 export const ListboxMultiple = clientEntry(import.meta.url, function ListboxMultiple() {
   return () => (
-    <Listbox name="toppings" aria-label="Toppings" multiple defaultValue={["basil", "mozzarella"]}>
-      <ListboxGroup>
-        <ListboxGroupLabel>Cheese</ListboxGroupLabel>
-        <ListboxItem value="mozzarella">
-          Mozzarella
-          <ListboxItemIndicator />
-        </ListboxItem>
-        <ListboxItem value="parmesan">
-          Parmesan
-          <ListboxItemIndicator />
-        </ListboxItem>
-        <ListboxItem value="gorgonzola">
-          Gorgonzola
-          <ListboxItemIndicator />
-        </ListboxItem>
-      </ListboxGroup>
-      <ListboxGroup>
-        <ListboxGroupLabel>Greens</ListboxGroupLabel>
-        <ListboxItem value="basil">
-          Basil
-          <ListboxItemIndicator />
-        </ListboxItem>
-        <ListboxItem value="rocket">
-          Rocket
-          <ListboxItemIndicator />
-        </ListboxItem>
-        <ListboxItem value="spinach">
-          Spinach
-          <ListboxItemIndicator />
-        </ListboxItem>
-      </ListboxGroup>
-    </Listbox>
+    <listbox.Context name="toppings" multiple defaultValue={["basil", "mozzarella"]}>
+      <div aria-label="Toppings" mix={listbox.root()}>
+        {groups.map((group) => (
+          <listbox.GroupContext key={group.label}>
+            <div mix={listbox.group()}>
+              <div mix={listbox.groupLabel()}>{group.label}</div>
+              {group.items.map((label) => (
+                <listbox.ItemContext key={label} value={label.toLowerCase()}>
+                  <div mix={listbox.item()}>
+                    {label}
+                    <span mix={listbox.itemIndicator()} />
+                  </div>
+                </listbox.ItemContext>
+              ))}
+            </div>
+          </listbox.GroupContext>
+        ))}
+      </div>
+      <ValueInputs />
+    </listbox.Context>
   )
 })

@@ -1,5 +1,5 @@
 import { clientEntry } from "remix/component"
-import { Timeline, TimelineConnector, TimelineItem, TimelineMarker, TimelineTime, TimelineTitle } from "ui-sdk-remix/timeline"
+import { timeline } from "ui-sdk-remix/timeline"
 
 const releases = [
   { value: "alpha", status: "complete", title: "Alpha", time: "2026-03" , when: "March" },
@@ -10,15 +10,21 @@ const releases = [
 
 export const TimelineHorizontal = clientEntry(import.meta.url, function TimelineHorizontal() {
   return () => (
-    <Timeline orientation="horizontal" aria-label="Release plan">
-      {releases.map((release) => (
-        <TimelineItem key={release.value} value={release.value} status={release.status}>
-          <TimelineMarker />
-          <TimelineConnector />
-          <TimelineTitle>{release.title}</TimelineTitle>
-          <TimelineTime dateTime={release.time}>{release.when}</TimelineTime>
-        </TimelineItem>
-      ))}
-    </Timeline>
+    <timeline.Context orientation="horizontal">
+      <div aria-label="Release plan" mix={timeline.root()}>
+        {releases.map((release) => (
+          <timeline.ItemContext key={release.value} value={release.value} status={release.status}>
+            <div mix={timeline.item()}>
+              <div mix={timeline.marker()} />
+              <div mix={timeline.connector()} />
+              <div mix={timeline.title()}>{release.title}</div>
+              <time dateTime={release.time} mix={timeline.time()}>
+                {release.when}
+              </time>
+            </div>
+          </timeline.ItemContext>
+        ))}
+      </div>
+    </timeline.Context>
   )
 })

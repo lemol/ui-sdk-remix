@@ -8,20 +8,20 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: inline("The first image loads. The second can't be decoded, and the third has none, so their fallbacks show."),
+      description: inline("Each avatar is an `avatar.Context` around elements mixed with `avatar.root()`, `avatar.image()` and `avatar.fallback()`. The first image loads. The second can't be decoded, and the third has none, so their fallbacks show."),
       component: AvatarDemo,
       file: "avatar/basic.tsx",
     },
     {
       title: "Group",
-      description: inline("Fallbacks alone make initials avatars, set side by side here in a group."),
+      description: inline("`avatar.fallback()` alone makes initials avatars, set side by side here in a group."),
       component: AvatarGroup,
       file: "avatar/group.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Swapping the picture",
       description:
-        "Your own `span`, `img` and fallback under `avatar.Context`, mixed with `avatar.root()`, `avatar.image()` and `avatar.fallback()`. Swapping the image's `src` starts it over, `avatar.onLoadingStatusChange` reports each change with its reason, and a reader made with `avatar.read()` shows the status.",
+        "Swapping the image's `src` starts it over: `avatar.onLoadingStatusChange` reports each change with its reason, and a reader made with `avatar.read()` shows the status.",
       component: AvatarMixins,
       file: "avatar/mixins.tsx",
     },

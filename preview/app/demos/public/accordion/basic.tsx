@@ -1,5 +1,5 @@
 import { clientEntry } from "remix/component"
-import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from "ui-sdk-remix/accordion"
+import { accordion } from "ui-sdk-remix/accordion"
 
 const questions = [
   {
@@ -21,19 +21,22 @@ const questions = [
 
 export const AccordionDemo = clientEntry(import.meta.url, function AccordionDemo() {
   return () => (
-    <Accordion defaultValue={["shipping"]}>
-      {questions.map((item) => (
-        <AccordionItem key={item.value} value={item.value}>
-          <AccordionHeader>
-            <AccordionTrigger>
-              {item.question}
-            </AccordionTrigger>
-          </AccordionHeader>
-          <AccordionPanel>
-            <p>{item.answer}</p>
-          </AccordionPanel>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <accordion.Context defaultValue={["shipping"]}>
+      <div mix={accordion.root()}>
+        {questions.map((item) => (
+          // The item's Context shares its value with the header, trigger and panel inside.
+          <accordion.ItemContext key={item.value} value={item.value}>
+            <div mix={accordion.item()}>
+              <h3 mix={accordion.header()}>
+                <button mix={accordion.trigger()}>{item.question}</button>
+              </h3>
+              <div mix={accordion.panel()}>
+                <p>{item.answer}</p>
+              </div>
+            </div>
+          </accordion.ItemContext>
+        ))}
+      </div>
+    </accordion.Context>
   )
 })

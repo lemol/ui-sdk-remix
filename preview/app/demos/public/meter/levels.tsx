@@ -1,5 +1,5 @@
-import { clientEntry } from "remix/component"
-import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "ui-sdk-remix/meter"
+import { clientEntry, type Handle } from "remix/component"
+import { meter } from "ui-sdk-remix/meter"
 
 const usage = [
   { label: "CPU", value: 32 },
@@ -10,17 +10,26 @@ const usage = [
 /** The level a reading counts as, to color it. */
 const level = (value: number) => (value >= 90 ? "critical" : value >= 70 ? "high" : "ok")
 
+/** The reading as text, read from the nearest meter. */
+function ValueText(handle: Handle) {
+  return () => meter.read(handle).slotState("value").text
+}
+
 export const MeterLevels = clientEntry(import.meta.url, function MeterLevels() {
   return () => (
     <div style={{ display: "grid", gap: "1.25rem", width: "min(100%, 20rem)" }}>
       {usage.map((item) => (
-        <Meter key={item.label} data-level={level(item.value)} value={item.value}>
-          <MeterLabel>{item.label}</MeterLabel>
-          <MeterValue />
-          <MeterTrack>
-            <MeterIndicator />
-          </MeterTrack>
-        </Meter>
+        <meter.Context key={item.label} value={item.value}>
+          <div data-level={level(item.value)} mix={meter.root()}>
+            <span mix={meter.label()}>{item.label}</span>
+            <span mix={meter.value()}>
+              <ValueText />
+            </span>
+            <div mix={meter.track()}>
+              <div mix={meter.indicator()} />
+            </div>
+          </div>
+        </meter.Context>
       ))}
     </div>
   )

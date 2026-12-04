@@ -1,5 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import { Button } from "ui-sdk-remix/button"
+import { button } from "ui-sdk-remix/button"
 import { timeline } from "ui-sdk-remix/timeline"
 
 type Activity = { value: string; title: string; time: string; when: string; text: string }
@@ -52,7 +52,9 @@ export const TimelineMixins = clientEntry(import.meta.url, function TimelineMixi
         </div>
       </timeline.Context>
       {events.length < recent.length + older.length && (
-        <Button action={loadOlder}>{busy ? "Loading…" : "Load older activity"}</Button>
+        <button.Context action={loadOlder}>
+          <button mix={button.root()}>{busy ? "Loading…" : "Load older activity"}</button>
+        </button.Context>
       )}
     </div>
   )

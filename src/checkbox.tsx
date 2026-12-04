@@ -1,5 +1,5 @@
 import type { StateOf } from "@ui-sdk/core"
-import { checkbox as checkboxPrimitive, checkboxGroup, type CheckboxGroupOptions } from "@ui-sdk/core/checkbox"
+import { checkbox as checkboxPrimitive, checkboxGroup as checkboxGroupPrimitive, type CheckboxGroupOptions } from "@ui-sdk/core/checkbox"
 import type { Handle } from "remix/component"
 import { FieldContext, joinField, withMix, type FieldScope } from "./internal/field-context.ts"
 import { groupReader, renderWith } from "./internal/form-controls-shared.tsx"
@@ -12,9 +12,17 @@ import { createContext, createMixins, createParts, usePart, usePrimitive, type P
  */
 export const checkbox = createMixins(checkboxPrimitive)
 
+/**
+ * The checkbox group, the Remix way: `checkboxGroup.Context` owns the
+ * selected values, and each checkbox joins it through its Context's `group`:
+ * `<checkbox.Context value="a" group={() => checkboxGroup.read(handle).api}>`,
+ * as the `Checkbox` component does inside a `CheckboxGroup`. @stable
+ */
+export const checkboxGroup = createMixins(checkboxGroupPrimitive)
+
 const parts = createParts(checkbox, { root: "button", indicator: "span" })
 
-const GroupContext = createContext<PrimitiveHandle<typeof checkboxGroup> | null>("UiSdkCheckboxGroup")
+const GroupContext = createContext<PrimitiveHandle<typeof checkboxGroupPrimitive> | null>("UiSdkCheckboxGroup")
 /** The field around a checkbox group, which its checkboxes don't join themselves. */
 const GroupFieldContext = createContext<FieldScope | null>("UiSdkCheckboxGroupField")
 
@@ -24,7 +32,7 @@ function CheckboxInput(handle: Handle) {
 }
 
 function GroupInput(handle: Handle) {
-  const input = usePart(handle, checkboxGroup, "group-input", "input")
+  const input = usePart(handle, checkboxGroupPrimitive, "group-input", "input")
   return () => input.render({})
 }
 
@@ -62,7 +70,7 @@ export function Checkbox(handle: Handle<Omit<CheckboxProps, "group">>) {
 /** Shows the checkbox's state, like a check mark. @stable */
 export const CheckboxIndicator = parts.Indicator
 
-export type CheckboxGroupProps = CheckboxGroupOptions & PartProps<"div", StateOf<typeof checkboxGroup, "group">>
+export type CheckboxGroupProps = CheckboxGroupOptions & PartProps<"div", StateOf<typeof checkboxGroupPrimitive, "group">>
 
 /**
  * Checkboxes that share one list of values. A checkbox with `parent`
@@ -71,7 +79,7 @@ export type CheckboxGroupProps = CheckboxGroupOptions & PartProps<"div", StateOf
  * @stable
  */
 export function CheckboxGroup(handle: Handle<CheckboxGroupProps>) {
-  const group = usePrimitive(handle, checkboxGroup, () => {
+  const group = usePrimitive(handle, checkboxGroupPrimitive, () => {
     const field = FieldContext.get(handle) ?? null
     const p = handle.props
     return {

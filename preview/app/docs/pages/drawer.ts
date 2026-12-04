@@ -8,14 +8,14 @@ export default defineDoc({
     { title: "Basic", component: DrawerDemo, file: "drawer/basic.tsx" },
     {
       title: "From the side",
-      description: "side opens it from another edge, and it's dragged closed toward that edge.",
+      description: "`side` on `drawer.Context` opens it from another edge, and it's dragged closed toward that edge.",
       component: DrawerSide,
       file: "drawer/side.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Snap points",
       description:
-        "A queue that peeks at `11rem` and expands to its content, with `drawer.viewport()` written around `drawer.content()`. `drawer.onSnapPointChange()` updates the description as `drawer.handle()` steps between the snap points.",
+        "A queue that peeks at `11rem` and expands to its content. `drawer.onSnapPointChange()` updates the description as `drawer.handle()` steps between the snap points.",
       component: DrawerMixins,
       file: "drawer/mixins.tsx",
     },

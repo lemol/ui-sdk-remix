@@ -1,5 +1,5 @@
 import { clientEntry, css, type Handle } from "remix/component"
-import { Button } from "ui-sdk-remix/button"
+import { button } from "ui-sdk-remix/button"
 import { meter } from "ui-sdk-remix/meter"
 
 const quota = 1000
@@ -45,9 +45,9 @@ export const MeterMixins = clientEntry(import.meta.url, function MeterMixins(han
           </div>
         </div>
       </meter.Context>
-      <Button disabled={used >= quota} action={send}>
-        {used >= quota ? "Quota reached" : "Send 120 requests"}
-      </Button>
+      <button.Context disabled={used >= quota} action={send}>
+        <button mix={button.root()}>{used >= quota ? "Quota reached" : "Send 120 requests"}</button>
+      </button.Context>
     </div>
   )
 })

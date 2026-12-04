@@ -1,5 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import { Listbox, ListboxItem, ListboxItemIndicator } from "ui-sdk-remix/listbox"
+import { listbox } from "ui-sdk-remix/listbox"
 
 const plans = [
   { value: "hobby", name: "Hobby", price: "Free", detail: "One project, community support" },
@@ -14,26 +14,30 @@ export const ListboxDemo = clientEntry(import.meta.url, function ListboxDemo(han
   return () => (
     <div>
       <p id="plan-label">Plan</p>
-      <Listbox
+      <listbox.Context
         name="plan"
-        aria-labelledby="plan-label"
         value={plan}
         onValueChange={(next) => {
           plan = next as string | null
           handle.update()
         }}
       >
-        {plans.map((item) => (
-          <ListboxItem key={item.value} value={item.value} label={item.name} disabled={item.disabled}>
-            <span>
-              {item.name} <small>{item.price}</small>
-              <br />
-              <small>{item.detail}</small>
-            </span>
-            <ListboxItemIndicator />
-          </ListboxItem>
-        ))}
-      </Listbox>
+        <div aria-labelledby="plan-label" mix={listbox.root()}>
+          {plans.map((item) => (
+            <listbox.ItemContext key={item.value} value={item.value} label={item.name} disabled={item.disabled}>
+              <div mix={listbox.item()}>
+                <span>
+                  {item.name} <small>{item.price}</small>
+                  <br />
+                  <small>{item.detail}</small>
+                </span>
+                <span mix={listbox.itemIndicator()} />
+              </div>
+            </listbox.ItemContext>
+          ))}
+        </div>
+        <input mix={listbox.formInput()} />
+      </listbox.Context>
       <p>
         Plan: <code>{plan ?? "none"}</code>
       </p>

@@ -1,5 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import { Tabs, TabsList, TabsPanel, TabsTab } from "ui-sdk-remix/tabs"
+import { tabs } from "ui-sdk-remix/tabs"
 
 const sections = [
   { value: "profile", label: "Profile", text: "Your name, photo and bio, shown on everything you publish." },
@@ -12,29 +12,31 @@ export const TabsVertical = clientEntry(import.meta.url, function TabsVertical(h
   let value = "profile"
 
   return () => (
-    <Tabs
-      style={{ width: "min(100%, 32rem)" }}
+    <tabs.Context
       orientation="vertical"
       activation="manual"
       value={value}
       onValueChange={(next) => {
+        // Controlled: the value follows this component's state.
         value = next as string
         handle.update()
       }}
     >
-      <TabsList aria-label="Settings">
+      <div mix={tabs.root()} style={{ width: "min(100%, 32rem)" }}>
+        <div mix={tabs.list()} aria-label="Settings">
+          {sections.map((section) => (
+            <button key={section.value} mix={tabs.tab({ value: section.value, disabled: section.disabled })}>
+              {section.label}
+            </button>
+          ))}
+        </div>
         {sections.map((section) => (
-          <TabsTab key={section.value} value={section.value} disabled={section.disabled}>
-            {section.label}
-          </TabsTab>
+          <div key={section.value} mix={tabs.panel({ value: section.value })}>
+            <h3>{section.label}</h3>
+            <p>{section.text}</p>
+          </div>
         ))}
-      </TabsList>
-      {sections.map((section) => (
-        <TabsPanel key={section.value} value={section.value}>
-          <h3>{section.label}</h3>
-          <p>{section.text}</p>
-        </TabsPanel>
-      ))}
-    </Tabs>
+      </div>
+    </tabs.Context>
   )
 })

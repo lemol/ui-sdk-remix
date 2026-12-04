@@ -7,21 +7,21 @@ export default defineDoc({
   examples: [
     {
       title: "Pending action",
-      description: "action returns a Promise, so the button is busy until it settles: it sets aria-busy and data-pending, and ignores presses.",
+      description: "The `action` given to `button.Context` returns a Promise, so the button is busy until it settles: `button.root()` sets `aria-busy` and `data-pending`, and ignores presses. The label is a reader that reads `pending` with `button.read()`.",
       component: ButtonDemo,
       file: "button/basic.tsx",
     },
     {
       title: "Variants and disabled",
       description:
-        "Styling is yours: here a data-variant attribute picks the look. With focusableWhenDisabled, a disabled button stays in the Tab order, so its title can still explain why.",
+        "Each button has its own `button.Context`. Styling is yours: here a `data-variant` attribute picks the look. With `disabled` and `focusableWhenDisabled` on its Context, a disabled button stays in the Tab order, so its title can still explain why.",
       component: ButtonVariants,
       file: "button/variants.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Retry after an error",
       description:
-        "`button.root()` on your own `button`, with the `action` given to `button.Context`. Readers made with `button.read()` show its pending and error state, and `[data-pending]` styles it while the action runs.",
+        "When the `action` throws, the error is the button's state until the next press. Readers made with `button.read()` show it, and `[data-pending]` styles the button while the action runs.",
       component: ButtonMixins,
       file: "button/mixins.tsx",
     },
@@ -29,7 +29,7 @@ export default defineDoc({
   composition: `<Button action={…}>Save</Button>`,
   keyboard: [["Enter Space", "Runs the action."]],
   notes: [
-    "`Button` takes `action(event, details)`, the core option, in place of React's `onClick`.",
-    "To listen to clicks yourself, add `on(\"click\", …)` to `mix`: it runs before the button's own handler, and `preventDefault()` skips the action.",
+    "`button.Context` takes `action(event, details)`, the core option, in place of React's `onClick`.",
+    "To listen to clicks yourself, put `on(\"click\", …)` before `button.root()` in `mix`: it runs before the button's own handler, and `preventDefault()` skips the action.",
   ],
 })

@@ -8,21 +8,21 @@ export default defineDoc({
     {
       title: "Search box",
       description:
-        "The text is the value: suggestions help, but any text goes. With submitOnSelect, picking a suggestion searches right away, as Enter does.",
+        "The text is the value: suggestions help, but any text goes. With `submitOnSelect`, picking a suggestion searches right away, as Enter does, and `autocomplete.Context`'s `onSubmit` hears it. Each suggestion is an `autocomplete.ItemContext` whose `autocomplete.itemText()` core writes with the typed part marked.",
       component: AutocompleteDemo,
       file: "autocomplete/basic.tsx",
     },
     {
       title: "Inline completion",
       description:
-        "Given items as data, the autocomplete renders and filters them. With inlineComplete, typing fills in the rest of the first match, selected after the caret; ArrowRight accepts it.",
+        "Given items as data, core filters them, and a reader writes the matching ones from the list's state. With `inlineComplete`, typing fills in the rest of the first match, selected after the caret; ArrowRight accepts it.",
       component: AutocompleteInline,
       file: "autocomplete/inline.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Grouped, with icons",
       description:
-        "Grouped suggestions written as your own elements under `autocomplete.Context`, with `autocomplete.GroupContext`, `autocomplete.itemIcon()` and `autocomplete.itemText({ text, write: true })`. `autocomplete.onValueChange` follows the text as it's typed, and `onSubmit` takes the search.",
+        "Recent searches and guides in `autocomplete.GroupContext`s, each suggestion with an `autocomplete.itemIcon()`; a group with no match hides. An `autocomplete.onValueChange` listener follows the text as it's typed.",
       component: AutocompleteMixins,
       file: "autocomplete/mixins.tsx",
     },

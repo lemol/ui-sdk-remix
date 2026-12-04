@@ -6,14 +6,15 @@ export default defineDoc({
   examples: [
     {
       title: "Mentions and commands",
-      description: "Type @ to mention someone, or / for a command, then keep typing to filter.",
+      description:
+        "Type @ to mention someone, or / for a command, then keep typing to filter. Each trigger has its `items` as data: core filters them, and a reader writes the matching ones from `triggerMenu.content()`'s state into the list.",
       component: TriggerMenuDemo,
       file: "trigger-menu/basic.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Composed suggestions",
       description:
-        "Two triggers without data: a reader reads the open trigger with `triggerMenu.read()` and writes its items, each in a `triggerMenu.ItemContext`. `triggerMenu.onQueryChange` follows the text typed after the trigger, and `onSelect` hears the pick.",
+        "Two triggers without data: a reader reads the open trigger and writes its items, each in a `triggerMenu.ItemContext`, and the menu filters what's written. `#` inserts the issue's number through its own `insert`. A `triggerMenu.onQueryChange` listener follows the text typed after the trigger, and `onSelect` hears the pick.",
       component: TriggerMenuMixins,
       file: "trigger-menu/mixins.tsx",
     },

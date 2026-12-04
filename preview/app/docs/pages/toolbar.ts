@@ -7,14 +7,14 @@ export default defineDoc({
     {
       title: "Formatting",
       description:
-        "Toggles, a toggle group, an input, a link and a button behind one Tab stop. Toggles and toggle groups inside a Toolbar join its arrow-key navigation instead of keeping their own.",
+        "Toggles, a toggle group, an input, a link and a button behind one Tab stop. The input, link, button, group and separators are `toolbar.input()`, `toolbar.link()`, `toolbar.button()`, `toolbar.group()` and `toolbar.separator()`. Toggles and the toggle group join the toolbar's arrow keys instead of keeping their own: small reader components pass `toolbarScope(handle)` as the `toolbar` option of their `toggle.Context` and `toggleGroup.Context`, and a toggle in the group passes the group's api as `group` too.",
       component: ToolbarDemo,
       file: "toolbar/basic.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Message actions",
       description:
-        "Plain buttons, an input and a link made one tab stop by `toolbar.root()` and `toolbar.button()`, `toolbar.input()` and `toolbar.link()`. A `toolbar.GroupContext` disables the selection's actions until something is selected: they keep focus, with `aria-disabled`.",
+        "A toolbar made by `toolbar.root()` only. A `toolbar.GroupContext` disables the selection's actions until something is selected: they keep focus, with `aria-disabled`.",
       component: ToolbarMixins,
       file: "toolbar/mixins.tsx",
     },

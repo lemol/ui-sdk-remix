@@ -13,9 +13,9 @@ export default defineDoc({
       file: "dialog/scrollable.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Unsaved changes",
       description:
-        "The dialog's parts as mixins, with `dialog.onOpenChange()` listening on an ancestor. While the note has text, the listener calls `preventDefault()` on Escape and outside presses, which cancels the close.",
+        "`dialog.onOpenChange()` listens on an ancestor. While the note has text, it calls `preventDefault()` on Escape and outside presses, which cancels the close.",
       component: DialogMixins,
       file: "dialog/mixins.tsx",
     },

@@ -1,4 +1,3 @@
-import { CheckboxMixins } from "../../demos/public/checkbox/mixins.tsx"
 import { CheckboxDemo } from "../../demos/public/checkbox/basic.tsx"
 import { CheckboxGroupDemo } from "../../demos/public/checkbox/group.tsx"
 import { defineDoc } from "../types.ts"
@@ -7,23 +6,16 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: "Inside a Field, the checkbox takes the field's name, label and description.",
+      description: "A button made the checkbox by `checkbox.root()`, after `field.control()` so it takes the field's label and description, and a native input made by `checkbox.input()` that a form submits, before hydration too. The indicator is empty: core's stylesheet draws the check mark.",
       component: CheckboxDemo,
       file: "checkbox/basic.tsx",
     },
     {
       title: "Group with a parent",
       description:
-        "A CheckboxGroup shares one value between its checkboxes. The parent checks or unchecks them all, and shows indeterminate while only some are checked.",
+        "`checkboxGroup.Context` owns one list of values, and each checkbox joins it through its Context's `group`, the group's api read by a small reader component. The checkbox whose Context has `parent` checks or unchecks every value in `allValues`, and shows indeterminate while only some are checked. `checkboxGroup.onValueChange()` shows the selection.",
       component: CheckboxGroupDemo,
       file: "checkbox/group.tsx",
-    },
-    {
-      title: "The Remix way: mixins",
-      description:
-        "A button made the checkbox by `checkbox.root()`, and a native input made by `checkbox.input()` that the form submits, before hydration too. `checkbox.onCheckedChange()` hears each change.",
-      component: CheckboxMixins,
-      file: "checkbox/mixins.tsx",
     },
   ],
   composition: `<CheckboxGroup>

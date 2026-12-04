@@ -1,7 +1,6 @@
 import { FieldMixins } from "../../demos/public/field/mixins.tsx"
 import { FieldDemo } from "../../demos/public/field/basic.tsx"
 import { FieldSetDemo } from "../../demos/public/field/fieldset.tsx"
-import { jsx } from "remix/component/jsx-runtime"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -9,21 +8,21 @@ export default defineDoc({
     {
       title: "Validation",
       description:
-        "The browser validates the email. Submit it empty, or with a wrong address: the matching FieldError shows, and the input is marked invalid and described by it.",
+        "Your own label, input and messages, made the field's parts by `field.label()`, `field.control()`, `field.description()` and `field.error({ match })`. The input is `input.root()` too, after `field.control()`. The browser validates the email: submit it empty, or with a wrong address, and the matching error shows, and the input is marked invalid and described by it.",
       component: FieldDemo,
       file: "field/basic.tsx",
     },
     {
       title: "Fieldset",
       description:
-        "A FieldSet disables every field inside it, and FieldGroup lays out fields that belong together. Turn the switch off to edit the address.",
+        "A fieldset made by `fieldSet.set()` disables every field inside it, and `fieldGroup.group()` lays out fields that belong together. The switch is a field's control too, `field.control()` before `switchControl.root()`, and its `switchControl.onCheckedChange()` sets the fieldset's `disabled`. Turn it off to edit the address.",
       component: FieldSetDemo,
       file: "field/fieldset.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "A pattern and the browser's message",
       description:
-        "Your own label, input and messages made the field's parts by `field.label()`, `field.control()`, `field.description()` and `field.error({ match })`, linked and shown once a submit finds the input invalid. The input is also `input.root()`, as `<Input>` is inside a `<Field>`, and one error reads the browser's message through `field.read()`.",
+        "The handle must match a `pattern`: its own error shows for `patternMismatch`, and an error for a missing value shows the browser's own message, read through `field.read()` in a small reader component.",
       component: FieldMixins,
       file: "field/mixins.tsx",
     },
@@ -39,8 +38,6 @@ export default defineDoc({
     </Field>
   </FieldGroup>
 </FieldSet>`,
-  notes: jsx("p", {
-    children:
-      "Controls join the nearest Field through Remix context: Input, Textarea, Checkbox, Switch, Radio, Select and the other form controls take its id, name, disabled state, label and descriptions without being wired up by hand.",
-  }),
+  notes:
+    "A control joins a field when its element is the field's control: put `field.control()` in its `mix` before the control's own mixin, like `[field.control(), input.root()]` or `[field.control(), checkbox.root()]`. It takes the field's id, label and descriptions. Give the control's own Context its `name`. Give each of several errors or descriptions in one field its own `value`.",
 })

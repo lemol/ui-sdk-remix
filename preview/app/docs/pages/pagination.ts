@@ -8,20 +8,21 @@ export default defineDoc({
     {
       title: "Buttons",
       description:
-        "Given total and pageSize, the pagination counts the pages. Its state's items list the pages to show, with an ellipsis for each gap, so the list keeps one width as the page changes.",
+        "Given `total` and `pageSize`, `pagination.Context` counts the pages. A small reader takes the pages to show from `pagination.read(handle).slotState(\"list\").items`, with an ellipsis for each gap, so the list keeps one width as the page changes. Each page is a button made `pagination.link({ page })`.",
       component: PaginationDemo,
       file: "pagination/basic.tsx",
     },
     {
       title: "Links",
-      description: "With getHref, every page is a link, which works without JavaScript and with a router.",
+      description:
+        "With `getHref`, `pagination.link({ page })`, `first()` and `last()` go on `<a>` elements and get their `href`, so every page is a link, which works without JavaScript and with a router.",
       component: PaginationLinks,
       file: "pagination/links.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "First and last pages",
       description:
-        "Buttons for twenty pages, each made a page with `pagination.link({ page })`, with `pagination.first()` to `pagination.last()` around them. A small reader takes the numbers and ellipses from `pagination.read()`, and `pagination.onPageChange()` reports each change and its reason.",
+        "Twenty pages, uncontrolled with `defaultPage`, with `pagination.first()` and `pagination.last()` buttons beside previous and next. `pagination.onPageChange()` on the root reports each change and its reason.",
       component: PaginationMixins,
       file: "pagination/mixins.tsx",
     },

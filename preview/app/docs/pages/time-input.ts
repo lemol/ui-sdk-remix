@@ -5,17 +5,23 @@ import { defineDoc } from "../types.ts"
 
 export default defineDoc({
   examples: [
-    { title: "Basic", component: TimeInputDemo, file: "time-input/basic.tsx" },
+    {
+      title: "Basic",
+      description:
+        "A reader lists the segments with `timeInput.read()`, each `timeInput.segment({ segment, id })` on an `input` or a `span`. In a field, `field.control()` goes before `timeInput.root()`, so the field's label names the group.",
+      component: TimeInputDemo,
+      file: "time-input/basic.tsx",
+    },
     {
       title: "Clocks and precision",
-      description: "hourCycle picks a 12- or 24-hour clock, and granularity adds seconds. The value is always HH:mm or HH:mm:ss.",
+      description: "`hourCycle` on `timeInput.Context` picks a 12- or 24-hour clock, and `granularity` adds seconds. The value is always HH:mm or HH:mm:ss.",
       component: TimeInputFormats,
       file: "time-input/formats.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Opening hours",
       description:
-        "Two time inputs, each under its own `timeInput.Context` on an element mixed with `timeInput.root()`, their segments listed by `timeInput.read()`, each `timeInput.segment({ segment, id })` on your own `input` or `span`. `timeInput.onValueChange` from both works out how long the shop is open.",
+        "Two time inputs, each under its own `timeInput.Context`. `timeInput.onValueChange` from both works out how long the shop is open.",
       component: TimeInputMixins,
       file: "time-input/mixins.tsx",
     },
@@ -30,5 +36,5 @@ export default defineDoc({
     ["ArrowLeft ArrowRight", "Moves between segments."],
     ["A P", "Sets AM or PM in the day-period segment."],
   ],
-  notes: "Pass a `locale` when the page renders on the server, so the clock doesn't change as it hydrates.",
+  notes: "Pass a `locale` when the page renders on the server, so the clock doesn't change as it hydrates. The input mixed with `timeInput.hiddenInput()` submits the value under the Context's `name`.",
 })

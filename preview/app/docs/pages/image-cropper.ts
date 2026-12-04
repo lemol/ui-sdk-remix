@@ -9,7 +9,7 @@ export default defineDoc({
     {
       title: "Basic",
       description: inline(
-        "Drag the selection to move it and a handle to resize it, kept at 16:9 by `aspectRatio`. `onCropChange` reports the crop in the image's own pixels. The image is an SVG in `landscape.ts`, beside the demo.",
+        "Drag the selection to move it and a handle to resize it, kept at 16:9 by `aspectRatio` on `imageCropper.Context`. Each handle is a div made `imageCropper.handle({ position })`, the zoom is a range input made `imageCropper.zoom()`, and `onCropChange` reports the crop in the image's own pixels. The image is an SVG in `landscape.ts`, beside the demo.",
       ),
       component: ImageCropperDemo,
       file: "image-cropper/basic.tsx",
@@ -17,15 +17,15 @@ export default defineDoc({
     {
       title: "Profile picture",
       description: inline(
-        "In `mode=\"frame\"` the selection stays put and the image pans and zooms under it. `shape=\"circle\"` marks it round, for your styles.",
+        "With `mode=\"frame\"` on `imageCropper.Context`, the selection stays put and the image pans and zooms under it. `shape=\"circle\"` marks it round, for your styles.",
       ),
       component: ImageCropperProfile,
       file: "image-cropper/profile.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Aspect ratios and flips",
       description:
-        "Every part is a mixin on your own markup: eight `imageCropper.handle({ position })` divs, a `rotate()` button and two `flip({ direction })` buttons. The aspect ratio buttons change `aspectRatio` on `imageCropper.Context`, and `imageCropper.onCropCommit()` describes the crop once a drag or a key press ends.",
+        "The aspect ratio buttons change `aspectRatio` on `imageCropper.Context`. Two buttons made `imageCropper.flip({ direction })` mirror the image each way, and `imageCropper.onCropCommit()` on the root describes the crop once a drag, a key press or a button's change ends.",
       component: ImageCropperMixins,
       file: "image-cropper/mixins.tsx",
     },

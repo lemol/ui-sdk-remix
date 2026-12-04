@@ -1,33 +1,29 @@
 import { clientEntry } from "remix/component"
-import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from "ui-sdk-remix/accordion"
+import { accordion } from "ui-sdk-remix/accordion"
+
+const sections = [
+  { value: "account", title: "Account", text: "Your name, email and password." },
+  { value: "billing", title: "Billing", text: "Your plan, payment method and invoices." },
+  { value: "danger", title: "Delete account (disabled)", text: "Removes everything, for good.", disabled: true },
+]
 
 export const AccordionMultiple = clientEntry(import.meta.url, function AccordionMultiple() {
   return () => (
-    <Accordion multiple defaultValue={["account", "billing"]}>
-      <AccordionItem value="account">
-        <AccordionHeader>
-          <AccordionTrigger>Account</AccordionTrigger>
-        </AccordionHeader>
-        <AccordionPanel>
-          <p>Your name, email and password.</p>
-        </AccordionPanel>
-      </AccordionItem>
-      <AccordionItem value="billing">
-        <AccordionHeader>
-          <AccordionTrigger>Billing</AccordionTrigger>
-        </AccordionHeader>
-        <AccordionPanel>
-          <p>Your plan, payment method and invoices.</p>
-        </AccordionPanel>
-      </AccordionItem>
-      <AccordionItem value="danger" disabled>
-        <AccordionHeader>
-          <AccordionTrigger>Delete account (disabled)</AccordionTrigger>
-        </AccordionHeader>
-        <AccordionPanel>
-          <p>Removes everything, for good.</p>
-        </AccordionPanel>
-      </AccordionItem>
-    </Accordion>
+    <accordion.Context multiple defaultValue={["account", "billing"]}>
+      <div mix={accordion.root()}>
+        {sections.map((section) => (
+          <accordion.ItemContext key={section.value} value={section.value} disabled={section.disabled}>
+            <div mix={accordion.item()}>
+              <h3 mix={accordion.header()}>
+                <button mix={accordion.trigger()}>{section.title}</button>
+              </h3>
+              <div mix={accordion.panel()}>
+                <p>{section.text}</p>
+              </div>
+            </div>
+          </accordion.ItemContext>
+        ))}
+      </div>
+    </accordion.Context>
   )
 })

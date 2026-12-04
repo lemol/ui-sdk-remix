@@ -1,19 +1,23 @@
 import { clientEntry } from "remix/component"
-import { Avatar, AvatarFallback } from "ui-sdk-remix/avatar"
-import { HoverCard, HoverCardArrow, HoverCardContent, HoverCardTrigger } from "ui-sdk-remix/hover-card"
+import { avatar } from "ui-sdk-remix/avatar"
+import { hoverCard } from "ui-sdk-remix/hover-card"
 
 export const HoverCardDemo = clientEntry(import.meta.url, function HoverCardDemo() {
   return () => (
     <div>
       Built on the work of{" "}
-      <HoverCard>
-        <HoverCardTrigger href="https://en.wikipedia.org/wiki/Ada_Lovelace">@ada</HoverCardTrigger>
-        <HoverCardContent sideOffset={8}>
-          <HoverCardArrow />
+      <hoverCard.Context>
+        <a href="https://en.wikipedia.org/wiki/Ada_Lovelace" mix={hoverCard.trigger()}>
+          @ada
+        </a>
+        <div mix={hoverCard.content({ sideOffset: 8 })}>
+          <div mix={hoverCard.arrow()} />
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <Avatar aria-hidden="true">
-              <AvatarFallback>AL</AvatarFallback>
-            </Avatar>
+            <avatar.Context>
+              <span mix={avatar.root()} aria-hidden="true">
+                <span mix={avatar.fallback()}>AL</span>
+              </span>
+            </avatar.Context>
             <div>
               <div>
                 <strong>Ada Lovelace</strong>
@@ -25,8 +29,8 @@ export const HoverCardDemo = clientEntry(import.meta.url, function HoverCardDemo
           <div>
             <strong>1,815</strong> following · <strong>184k</strong> followers
           </div>
-        </HoverCardContent>
-      </HoverCard>
+        </div>
+      </hoverCard.Context>
       , who saw what computers could be.
     </div>
   )

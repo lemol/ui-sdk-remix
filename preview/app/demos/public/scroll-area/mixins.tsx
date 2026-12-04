@@ -1,5 +1,5 @@
 import { clientEntry, css, type Handle } from "remix/component"
-import { Button } from "ui-sdk-remix/button"
+import { button } from "ui-sdk-remix/button"
 import { createScrollAreaController, scrollArea } from "ui-sdk-remix/scroll-area"
 
 const runtimes = ["Bun", "Node", "Deno", "Bun canary", "Node LTS", "Workers"]
@@ -27,9 +27,12 @@ function Position(handle: Handle<{ controller: ReturnType<typeof createScrollAre
     const state = scrollArea.read(handle).slotState("root")
     return (
       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-        <Button disabled={state.atStart} action={() => handle.props.controller.scrollToStart({ behavior: "smooth" })}>
-          Back to the top
-        </Button>
+        <button.Context
+          disabled={state.atStart}
+          action={() => handle.props.controller.scrollToStart({ behavior: "smooth" })}
+        >
+          <button mix={button.root()}>Back to the top</button>
+        </button.Context>
         <small>{state.atEnd ? "That’s every target." : "Scroll for more targets."}</small>
       </div>
     )

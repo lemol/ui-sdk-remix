@@ -1,7 +1,7 @@
 import { clientEntry, on, type Handle } from "remix/component"
-import { Button } from "ui-sdk-remix/button"
-import { Field, FieldDescription, FieldError, FieldLabel } from "ui-sdk-remix/field"
-import { Input } from "ui-sdk-remix/input"
+import { button } from "ui-sdk-remix/button"
+import { field } from "ui-sdk-remix/field"
+import { input } from "ui-sdk-remix/input"
 
 export const FieldDemo = clientEntry(import.meta.url, function FieldDemo(handle: Handle) {
   let subscribed: string | null = null
@@ -14,16 +14,29 @@ export const FieldDemo = clientEntry(import.meta.url, function FieldDemo(handle:
         handle.update()
       })}
     >
-      <Field name="email">
-        <FieldLabel>Email</FieldLabel>
-        <Input type="email" placeholder="you@example.com" required />
-        <FieldDescription>We'll send the newsletter here, once a month.</FieldDescription>
-        <FieldError match="valueMissing">Enter your email.</FieldError>
-        <FieldError match="typeMismatch">That doesn't look like an email.</FieldError>
-      </Field>
-      <Button type="submit" data-variant="solid" style={{ alignSelf: "flex-start" }}>
-        Subscribe
-      </Button>
+      <field.Context name="email">
+        <div mix={field.root()}>
+          <label mix={field.label()}>Email</label>
+          {/* The field's control mixin first, then the input's own. */}
+          <input.Context>
+            <input
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              required
+              mix={[field.control(), input.root()]}
+            />
+          </input.Context>
+          <p mix={field.description()}>We'll send the newsletter here, once a month.</p>
+          <div mix={field.error({ value: "missing", match: "valueMissing" })}>Enter your email.</div>
+          <div mix={field.error({ value: "type", match: "typeMismatch" })}>That doesn't look like an email.</div>
+        </div>
+      </field.Context>
+      <button.Context>
+        <button type="submit" data-variant="solid" style={{ alignSelf: "flex-start" }} mix={button.root()}>
+          Subscribe
+        </button>
+      </button.Context>
       {subscribed && (
         <p role="status" style={{ margin: 0 }}>
           Subscribed as {subscribed}.

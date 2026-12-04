@@ -6,9 +6,9 @@ export default defineDoc({
   examples: [
     { title: "Basic", component: AlertDialogDemo, file: "alert-dialog/basic.tsx" },
     {
-      title: "The Remix way: mixins",
+      title: "Sign out other devices",
       description:
-        "The alert dialog's parts as mixins. Each `alertDialog.close()` carries a `value`, and `alertDialog.onOpenChange()` on an ancestor reads it back as `event.details.returnValue` to report the answer.",
+        "Each `alertDialog.close()` carries a `value`, and `alertDialog.onOpenChange()` on an ancestor reads it back as `event.details.returnValue` to report which answer closed it.",
       component: AlertDialogMixins,
       file: "alert-dialog/mixins.tsx",
     },

@@ -1,5 +1,5 @@
 import { clientEntry } from "remix/component"
-import { Avatar, AvatarFallback } from "ui-sdk-remix/avatar"
+import { avatar } from "ui-sdk-remix/avatar"
 
 const team = [
   { name: "Ada Lovelace", initials: "AL" },
@@ -12,13 +12,19 @@ export const AvatarGroup = clientEntry(import.meta.url, function AvatarGroup() {
   return () => (
     <div role="group" aria-label="Team: 6 people" style={{ display: "flex", gap: "0.5rem" }}>
       {team.map((person) => (
-        <Avatar key={person.name} title={person.name}>
-          <AvatarFallback aria-label={person.name}>{person.initials}</AvatarFallback>
-        </Avatar>
+        <avatar.Context key={person.name}>
+          <span mix={avatar.root()} title={person.name}>
+            <span mix={avatar.fallback()} aria-label={person.name}>
+              {person.initials}
+            </span>
+          </span>
+        </avatar.Context>
       ))}
-      <Avatar aria-hidden="true">
-        <AvatarFallback>+2</AvatarFallback>
-      </Avatar>
+      <avatar.Context>
+        <span mix={avatar.root()} aria-hidden="true">
+          <span mix={avatar.fallback()}>+2</span>
+        </span>
+      </avatar.Context>
     </div>
   )
 })

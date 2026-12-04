@@ -7,14 +7,14 @@ export default defineDoc({
     {
       title: "Message composer",
       description:
-        "Text with people and channels inside it as tokens. A TriggerMenu inside the TokenInput opens at the caret on @ or #, and inserts the chosen item as a token.",
+        "Text with people and channels inside it as tokens. A `triggerMenu.Context` given the token input's `editor`, read with `tokenInput.read()`, opens at the caret on @ or #, and inserts the chosen item as a token. The root stays the `TokenInput` component, for `renderToken`, with a `tokenInput.editor()` element inside.",
       component: TokenInputDemo,
       file: "token-input/basic.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Email template, with variables",
       description:
-        "An email template with your own editor element and buttons. Each button inserts a variable token through the `controller` given to `tokenInput.Context`, and `tokenInput.onValueChange` shows the text `tokenInput.formInput()` submits.",
+        "Buttons insert variable tokens through the `controller` given to `tokenInput.Context`. Without `renderToken`, core writes each token as text in its host, which the demo styles as a chip. A `tokenInput.onValueChange` listener shows the text `tokenInput.formInput()` submits.",
       component: TokenInputMixins,
       file: "token-input/mixins.tsx",
     },

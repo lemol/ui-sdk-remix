@@ -1,17 +1,23 @@
 import { clientEntry, type Handle } from "remix/component"
-import { Menu, MenuContent, MenuContextTrigger, MenuItem, MenuSeparator } from "ui-sdk-remix/menu"
+import { formatShortcut, menu } from "ui-sdk-remix/menu"
+
+/** A shortcut's keys as this platform writes them, from the nearest menu's `apple`, which the browser knows and the server doesn't. */
+function Keys(handle: Handle<{ keys: string }>) {
+  return () => formatShortcut(handle.props.keys, menu.read(handle).state.apple)
+}
 
 export const MenuContext = clientEntry(import.meta.url, function MenuContext(handle: Handle) {
   let last = "Right-click the area, or long-press it"
 
   return () => (
-    <Menu
+    <menu.Context
       onAction={(value) => {
         last = `Chose ${String(value)}`
         handle.update()
       }}
     >
-      <MenuContextTrigger
+      <div
+        mix={menu.contextTrigger()}
         style={{
           display: "grid",
           placeItems: "center",
@@ -22,19 +28,23 @@ export const MenuContext = clientEntry(import.meta.url, function MenuContext(han
         }}
       >
         {last}
-      </MenuContextTrigger>
-      <MenuContent>
-        <MenuItem value="Back" shortcut="Mod+[">
+      </div>
+      <div mix={menu.content()}>
+        <div mix={menu.item({ value: "Back", shortcut: "Mod+[" })}>
           Back
-        </MenuItem>
-        <MenuItem value="Reload" shortcut="Mod+R">
+          <span mix={menu.shortcut()}>
+            <Keys keys="Mod+[" />
+          </span>
+        </div>
+        <div mix={menu.item({ value: "Reload", shortcut: "Mod+R" })}>
           Reload
-        </MenuItem>
-        <MenuSeparator />
-        <MenuItem value="Inspect">
-          Inspect
-        </MenuItem>
-      </MenuContent>
-    </Menu>
+          <span mix={menu.shortcut()}>
+            <Keys keys="Mod+R" />
+          </span>
+        </div>
+        <div mix={menu.separator()} />
+        <div mix={menu.item({ value: "Inspect" })}>Inspect</div>
+      </div>
+    </menu.Context>
   )
 })

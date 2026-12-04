@@ -1,5 +1,5 @@
 import { clientEntry, css, type Handle } from "remix/component"
-import { Button } from "ui-sdk-remix/button"
+import { button } from "ui-sdk-remix/button"
 import { createResizableController, resizable } from "ui-sdk-remix/resizable"
 
 const folders = ["Inbox", "Drafts", "Sent", "Archive"]
@@ -20,13 +20,11 @@ function FoldersToggle(handle: Handle<{ controller: ReturnType<typeof createResi
     const { controller } = handle.props
     const collapsed = resizable.read(handle).slotState("panel", { id: "mail-folders" }).collapsed
     return (
-      <Button
-        aria-controls="mail-folders"
-        aria-expanded={!collapsed}
-        action={() => (collapsed ? controller.expand("mail-folders") : controller.collapse("mail-folders"))}
-      >
-        {collapsed ? "Show folders" : "Hide folders"}
-      </Button>
+      <button.Context action={() => (collapsed ? controller.expand("mail-folders") : controller.collapse("mail-folders"))}>
+        <button aria-controls="mail-folders" aria-expanded={!collapsed} mix={button.root()}>
+          {collapsed ? "Show folders" : "Hide folders"}
+        </button>
+      </button.Context>
     )
   }
 }

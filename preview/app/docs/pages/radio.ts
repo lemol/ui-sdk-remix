@@ -7,21 +7,22 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: "The group has one Tab stop: the checked radio. Arrow keys move between radios and check them.",
+      description:
+        "A `field.Context` labels the group: `field.control()` goes before `radioGroup.group()` on the same element. The group has one Tab stop, the checked radio, and arrow keys move between radios and check them.",
       component: RadioDemo,
       file: "radio/basic.tsx",
     },
     {
       title: "Cards",
       description:
-        "A label around each Radio makes the whole row choose it, and names the radio by everything in it: here, a plan's name, details and price. The value is controlled, and a disabled radio is skipped by the arrow keys.",
+        "A label around each `radioGroup.root()` button makes the whole row choose it, and names the radio by everything in it: here, a plan's name, details and price. `radioGroup.Context` gets `value`, which `radioGroup.onValueChange()` updates, and a radio disabled through its `radioGroup.RootContext` is skipped by the arrow keys.",
       component: RadioCards,
       file: "radio/cards.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Shipping speed in a form",
       description:
-        "Each radio in a `radioGroup.RootContext` that gives its value to the button made the radio by `radioGroup.root()`, its `radioGroup.indicator()`, and the native `radioGroup.input({ value })` the form submits. `radioGroup.onValueChange()` reports each change with its reason and source.",
+        "Each radio's native `radioGroup.input({ value })` is what the form submits, before hydration too. `radioGroup.onValueChange()` reports each change with its reason and source.",
       component: RadioMixins,
       file: "radio/mixins.tsx",
     },

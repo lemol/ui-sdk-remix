@@ -11,9 +11,9 @@ export default defineDoc({
       file: "hover-card/basic.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Link previews",
       description:
-        "Two hover cards whose `hoverCard.trigger()` is a plain link, with `delay` and `closeDelay` on `hoverCard.Context`. `hoverCard.onOpenChange()` on each link records which ones were previewed.",
+        "Two hover cards on plain links, with `delay` and `closeDelay` on `hoverCard.Context`. `hoverCard.onOpenChange()` on each link records which ones were previewed.",
       component: HoverCardMixins,
       file: "hover-card/mixins.tsx",
     },

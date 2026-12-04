@@ -7,21 +7,22 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: "A controlled select of roles. A disabled item stays in the list but can't be chosen.",
+      description:
+        "A select of roles, controlled through `select.Context`'s `value` and `onValueChange`. Each role is a `select.ItemContext` that its text and indicator read; a disabled one stays in the list but can't be chosen. With `text`, `select.value()` writes the chosen label into the trigger, and `select.formInput()` submits the role.",
       component: SelectDemo,
       file: "select/basic.tsx",
     },
     {
-      title: "Multiple, from data",
+      title: "Multiple, in groups",
       description:
-        "Given items as data, the select renders its own list, groups included. With multiple, the value is a list, and maxLabels shortens the trigger's text.",
+        "Items as data, mapped to `select.GroupContext`s and their items. With `multiple`, the value is a list, `maxLabels` shortens the trigger's text, and a reader writes a `select.valueInput()` per chosen value.",
       component: SelectMultiple,
       file: "select/multiple.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Uncontrolled, with a change event",
       description:
-        "Your own elements under `select.Context`, each item in a `select.ItemContext` that its text and indicator read. `select.formInput()` makes an input the form submits.",
+        "Left to its `defaultValue`, the select is heard through a `select.onValueChange` listener on an element around it. A reader component reads the value's state to write the trigger's text.",
       component: SelectMixins,
       file: "select/mixins.tsx",
     },

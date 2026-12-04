@@ -1,14 +1,5 @@
 import { clientEntry } from "remix/component"
-import {
-  Carousel,
-  CarouselContent,
-  CarouselIndicator,
-  CarouselIndicatorGroup,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-  CarouselViewport,
-} from "ui-sdk-remix/carousel"
+import { carousel } from "ui-sdk-remix/carousel"
 
 const places = [
   { name: "Lisbon", note: "Trams and tiled façades", colors: ["#f97316", "#facc15"] },
@@ -20,36 +11,38 @@ const places = [
 
 export const CarouselDemo = clientEntry(import.meta.url, function CarouselDemo() {
   return () => (
-    <Carousel aria-label="Places" loop>
-      <CarouselPrevious aria-label="Previous slide" />
-      <CarouselViewport>
-        <CarouselContent>
-          {places.map((place, index) => (
-            <CarouselItem key={place.name} aria-label={`${index + 1} of ${places.length}`}>
-              {/* The slide's picture: a gradient, so the demo loads without a network. */}
-              <div
-                style={{
-                  display: "grid",
-                  alignContent: "end",
-                  height: "13.75rem",
-                  padding: "1.25rem",
-                  background: `linear-gradient(135deg, ${place.colors[0]}, ${place.colors[1]})`,
-                  color: "#fff",
-                }}
-              >
-                <strong style={{ fontSize: "1.5rem" }}>{place.name}</strong>
-                <span>{place.note}</span>
+    <carousel.Context loop>
+      <div mix={carousel.root()} aria-label="Places">
+        <button mix={carousel.previous()} aria-label="Previous slide" />
+        <div mix={carousel.viewport()}>
+          <div mix={carousel.content()}>
+            {places.map((place, index) => (
+              <div key={place.name} mix={carousel.item()} aria-label={`${index + 1} of ${places.length}`}>
+                {/* The slide's picture: a gradient, so the demo loads without a network. */}
+                <div
+                  style={{
+                    display: "grid",
+                    alignContent: "end",
+                    height: "13.75rem",
+                    padding: "1.25rem",
+                    background: `linear-gradient(135deg, ${place.colors[0]}, ${place.colors[1]})`,
+                    color: "#fff",
+                  }}
+                >
+                  <strong style={{ fontSize: "1.5rem" }}>{place.name}</strong>
+                  <span>{place.note}</span>
+                </div>
               </div>
-            </CarouselItem>
+            ))}
+          </div>
+        </div>
+        <button mix={carousel.next()} aria-label="Next slide" />
+        <div mix={carousel.indicatorGroup()}>
+          {places.map((place, index) => (
+            <button key={place.name} mix={carousel.indicator({ page: index + 1 })} aria-label={place.name} />
           ))}
-        </CarouselContent>
-      </CarouselViewport>
-      <CarouselNext aria-label="Next slide" />
-      <CarouselIndicatorGroup>
-        {places.map((place, index) => (
-          <CarouselIndicator key={place.name} page={index + 1} aria-label={place.name} />
-        ))}
-      </CarouselIndicatorGroup>
-    </Carousel>
+        </div>
+      </div>
+    </carousel.Context>
   )
 })

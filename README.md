@@ -285,8 +285,11 @@ a live demo and its code, installation, usage, examples, keyboard support,
 and an API reference generated from `@ui-sdk/core`'s schemas and types. It
 is itself a Remix 3 app: routes, controllers, server-rendered pages, and
 demos hydrated as client entries, with the library served from `src/` by
-Remix's asset server. Like ui-sdk.dev, the demos have no styles of their
-own: `@ui-sdk/core/web.css` gives them their look.
+Remix's asset server. Every demo is written the Remix way, with the mixin
+namespaces on its own elements, so each one is an example of this
+package's main interface. Like ui-sdk.dev, the demos have no styles of
+their own beyond small `css()` mixins: `@ui-sdk/core/web.css` gives them
+their look.
 
 ```sh
 bun run preview   # http://localhost:44100/components

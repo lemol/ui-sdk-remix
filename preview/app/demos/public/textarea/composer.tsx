@@ -1,5 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import { Textarea } from "ui-sdk-remix/textarea"
+import { textarea } from "ui-sdk-remix/textarea"
 
 export const TextareaComposer = clientEntry(import.meta.url, function TextareaComposer(handle: Handle) {
   const messages = ["Is the deploy done?"]
@@ -11,23 +11,31 @@ export const TextareaComposer = clientEntry(import.meta.url, function TextareaCo
           <li key={index}>{message}</li>
         ))}
       </ul>
-      <Textarea
-        aria-label="Message"
-        placeholder="Write a message. Enter sends, Shift+Enter adds a line."
+      <textarea.Context
+        value={draft}
         autoResize
         submitShortcut="enter"
-        value={draft}
-        onValueChange={(next) => {
-          draft = next
-          handle.update()
-        }}
+        // `onSubmit` stays a callback: it isn't a change, so there's no event for it.
         onSubmit={(value) => {
           if (!value.trim()) return
           messages.push(value.trim())
           draft = ""
           handle.update()
         }}
-      />
+      >
+        <textarea
+          aria-label="Message"
+          placeholder="Write a message. Enter sends, Shift+Enter adds a line."
+          value={draft}
+          mix={[
+            textarea.root(),
+            textarea.onValueChange((event) => {
+              draft = event.value
+              handle.update()
+            }),
+          ]}
+        />
+      </textarea.Context>
     </div>
   )
 })

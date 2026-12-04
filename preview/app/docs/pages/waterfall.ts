@@ -9,15 +9,15 @@ export default defineDoc({
     {
       title: "Basic",
       description: inline(
-        "A page load as a tree grid. Each row's bar is placed by `--waterfall-start` and `--waterfall-size`, as percentages of the range; press a request's arrow, or focus its row and press Right, to expand it. Without children, `Waterfall` renders a row per item for you.",
+        "A page load as a tree grid, its expanded spans controlled: the demo renders the rows `visibleWaterfallRows` gives for them, each part told its row's `value`, and a small reader renders the axis's ticks from `waterfall.read(handle)`. Each row's bar is placed by `--waterfall-start` and `--waterfall-size`, as percentages of the range; press a request's arrow, or focus its row and press Right, to expand it.",
       ),
       component: WaterfallDemo,
       file: "waterfall/basic.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Request trace, with selection",
       description:
-        "A request trace built from mixins: small readers render the ticks from `waterfall.read()`'s axis state and the rows from its `expanded` spans with `visibleWaterfallRows`, each row in a `waterfall.RowContext` that its header, bar and cell read. `waterfall.onValueChange()` shows the selected span below.",
+        "A request trace with its expanded spans uncontrolled, from `defaultExpanded`: a reader renders the rows from `waterfall.read(handle).state.expanded`, each in a `waterfall.RowContext` that its header, bar and cell read. Click a span, or press Enter on it, and `waterfall.onValueChange()` shows it below.",
       component: WaterfallMixins,
       file: "waterfall/mixins.tsx",
     },

@@ -1,13 +1,5 @@
 import { clientEntry } from "remix/component"
-import {
-  Timeline,
-  TimelineConnector,
-  TimelineDescription,
-  TimelineItem,
-  TimelineMarker,
-  TimelineTime,
-  TimelineTitle,
-} from "ui-sdk-remix/timeline"
+import { timeline } from "ui-sdk-remix/timeline"
 
 const steps = [
   { value: "ordered", status: "complete", title: "Order placed", time: "2026-11-28T09:12", when: "Nov 28, 9:12", text: "We received your order #4821." },
@@ -18,16 +10,23 @@ const steps = [
 
 export const TimelineDemo = clientEntry(import.meta.url, function TimelineDemo() {
   return () => (
-    <Timeline aria-label="Order progress">
-      {steps.map((step) => (
-        <TimelineItem key={step.value} value={step.value} status={step.status}>
-          <TimelineMarker />
-          <TimelineConnector />
-          <TimelineTitle>{step.title}</TimelineTitle>
-          <TimelineTime dateTime={step.time}>{step.when}</TimelineTime>
-          <TimelineDescription>{step.text}</TimelineDescription>
-        </TimelineItem>
-      ))}
-    </Timeline>
+    <timeline.Context>
+      <div aria-label="Order progress" mix={timeline.root()}>
+        {steps.map((step) => (
+          // The parts inside read the item's value and status from its context.
+          <timeline.ItemContext key={step.value} value={step.value} status={step.status}>
+            <div mix={timeline.item()}>
+              <div mix={timeline.marker()} />
+              <div mix={timeline.connector()} />
+              <div mix={timeline.title()}>{step.title}</div>
+              <time dateTime={step.time} mix={timeline.time()}>
+                {step.when}
+              </time>
+              <div mix={timeline.description()}>{step.text}</div>
+            </div>
+          </timeline.ItemContext>
+        ))}
+      </div>
+    </timeline.Context>
   )
 })

@@ -1,18 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import {
-  visibleWaterfallRows,
-  Waterfall,
-  WaterfallAxis,
-  WaterfallBar,
-  WaterfallCell,
-  WaterfallColumnHeader,
-  WaterfallHeaderRow,
-  WaterfallIndicator,
-  WaterfallMark,
-  WaterfallRow,
-  WaterfallRowHeader,
-  type WaterfallData,
-} from "ui-sdk-remix/waterfall"
+import { visibleWaterfallRows, waterfall, type WaterfallData } from "ui-sdk-remix/waterfall"
 
 const requests: WaterfallData = [
   {
@@ -40,11 +27,20 @@ const requests: WaterfallData = [
   { value: "hydrate", label: "hydrate", start: 300, duration: 45 },
 ]
 
+/** The axis's ticks at round times, read from the nearest waterfall. */
+function Ticks(handle: Handle) {
+  return () =>
+    waterfall.read(handle).slotState("axis", { maxTicks: 4 }).ticks.map((tick) => (
+      <span key={tick.time} mix={waterfall.tick({ time: tick.time })}>
+        {tick.label}
+      </span>
+    ))
+}
+
 export const WaterfallDemo = clientEntry(import.meta.url, function WaterfallDemo(handle: Handle) {
   let expanded = ["document"]
   return () => (
-    <Waterfall
-      aria-label="Page load"
+    <waterfall.Context
       items={requests}
       expanded={expanded}
       onExpandedChange={(next) => {
@@ -52,25 +48,29 @@ export const WaterfallDemo = clientEntry(import.meta.url, function WaterfallDemo
         handle.update()
       }}
     >
-      <WaterfallHeaderRow>
-        <WaterfallColumnHeader>Request</WaterfallColumnHeader>
-        <WaterfallColumnHeader>
-          <WaterfallAxis maxTicks={4} />
-          <WaterfallMark time={345}>Interactive</WaterfallMark>
-        </WaterfallColumnHeader>
-        <WaterfallColumnHeader>Time</WaterfallColumnHeader>
-      </WaterfallHeaderRow>
-      {/* Only the rows of expanded spans show, so the parent renders them from its expanded state. */}
-      {visibleWaterfallRows(requests, expanded).map(({ item }) => (
-        <WaterfallRow key={item.value} value={item.value}>
-          <WaterfallRowHeader>
-            {item.children && <WaterfallIndicator />}
-            <span>{item.label}</span>
-          </WaterfallRowHeader>
-          <WaterfallBar />
-          <WaterfallCell>{item.duration} ms</WaterfallCell>
-        </WaterfallRow>
-      ))}
-    </Waterfall>
+      <div aria-label="Page load" mix={waterfall.root()}>
+        <div mix={waterfall.headerRow()}>
+          <div mix={waterfall.columnHeader()}>Request</div>
+          <div mix={waterfall.columnHeader()}>
+            <div mix={waterfall.axis({ maxTicks: 4 })}>
+              <Ticks />
+            </div>
+            <span mix={waterfall.mark({ time: 345 })}>Interactive</span>
+          </div>
+          <div mix={waterfall.columnHeader()}>Time</div>
+        </div>
+        {/* Only the rows of expanded spans show, so the parent renders them from its expanded state. */}
+        {visibleWaterfallRows(requests, expanded).map(({ item }) => (
+          <div key={item.value} mix={waterfall.row({ value: item.value })}>
+            <div mix={waterfall.rowHeader({ value: item.value })}>
+              {item.children && <span mix={waterfall.indicator({ value: item.value })} />}
+              <span>{item.label}</span>
+            </div>
+            <div mix={waterfall.bar({ value: item.value })} />
+            <div mix={waterfall.cell({ value: item.value })}>{item.duration} ms</div>
+          </div>
+        ))}
+      </div>
+    </waterfall.Context>
   )
 })

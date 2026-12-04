@@ -5,17 +5,23 @@ import { defineDoc } from "../types.ts"
 
 export default defineDoc({
   examples: [
-    { title: "Basic", component: DateInputDemo, file: "date-input/basic.tsx" },
+    {
+      title: "Basic",
+      description:
+        "A reader lists the segments with `dateInput.read()`, each `dateInput.segment({ segment, id })` on an `input` or a `span`. In a field, `field.control()` goes before `dateInput.root()`, so the field's label and description name the group.",
+      component: DateInputDemo,
+      file: "date-input/basic.tsx",
+    },
     {
       title: "Locales",
-      description: "The segments follow the locale's order and separators, while the value stays an ISO date.",
+      description: "The segments the reader lists follow the `locale`'s order and separators, while the value stays an ISO date.",
       component: DateInputLocales,
       file: "date-input/locales.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Date and time in a form",
       description:
-        "A date and time in a form, on your own element mixed with `dateInput.root()`, its segments listed by `dateInput.read()`, each `dateInput.segment({ segment, id })` on your own `input` or `span`. `dateInput.hiddenInput()` gives the form its value, `[data-invalid]` styles the hint before `min`, and `dateInput.onValueChange` reports each change with its reason.",
+        "With `granularity=\"minute\"` in a `form`: `dateInput.hiddenInput()` gives the form its value, `[data-invalid]` styles the hint before `min`, and `dateInput.onValueChange` reports each change with its reason.",
       component: DateInputMixins,
       file: "date-input/mixins.tsx",
     },
@@ -31,5 +37,5 @@ export default defineDoc({
     ["Backspace", "Clears the focused segment."],
   ],
   notes:
-    "Pass a `locale` when the page renders on the server, so the segments' order doesn't change as it hydrates. The hidden input carries the ISO date to the form.",
+    "Pass a `locale` when the page renders on the server, so the segments' order doesn't change as it hydrates. The input mixed with `dateInput.hiddenInput()` carries the ISO date to the form, under the Context's `name`.",
 })

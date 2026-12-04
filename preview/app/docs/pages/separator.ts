@@ -4,11 +4,17 @@ import { defineDoc } from "../types.ts"
 
 export default defineDoc({
   examples: [
-    { title: "Basic", component: SeparatorDemo, file: "separator/basic.tsx" },
     {
-      title: "The Remix way: mixins",
+      title: "Basic",
       description:
-        "Each line is its own `separator.Context` around an element you pick: an `<hr>` made `separator.root()` under the heading, and empty spans with `orientation=\"vertical\"` and `decorative` between the byline's details, so screen readers skip them.",
+        "Each line is a `separator.Context` around an element made `separator.root()`: one across, under the heading, and one with `orientation=\"vertical\"` between each pair of links.",
+      component: SeparatorDemo,
+      file: "separator/basic.tsx",
+    },
+    {
+      title: "Decorative byline",
+      description:
+        "Any element can be the line: an `<hr>` made `separator.root()` under the heading, and empty spans between the byline's details. Those are `decorative`, so screen readers skip them.",
       component: SeparatorMixins,
       file: "separator/mixins.tsx",
     },

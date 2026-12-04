@@ -1,14 +1,11 @@
 import { clientEntry, css, type Handle } from "remix/component"
-import { menu } from "ui-sdk-remix/menu"
+import { formatShortcut, menu } from "ui-sdk-remix/menu"
 
 const row = css({ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" })
 
-/** An item's keys for this platform, from the nearest menu's `apple`, which the browser knows and the server doesn't. */
-function Keys(handle: Handle<{ apple: string; other: string }>) {
-  return () => {
-    const { apple } = menu.read(handle).state
-    return apple ? handle.props.apple : handle.props.other
-  }
+/** A shortcut's keys as this platform writes them, from the nearest menu's `apple`, which the browser knows and the server doesn't. */
+function Keys(handle: Handle<{ keys: string }>) {
+  return () => formatShortcut(handle.props.keys, menu.read(handle).state.apple)
 }
 
 export const MenuMixins = clientEntry(import.meta.url, function MenuMixins(handle: Handle) {
@@ -64,7 +61,7 @@ export const MenuMixins = clientEntry(import.meta.url, function MenuMixins(handl
           <div mix={menu.item({ value: "duplicate", shortcut: "mod+d" })}>
             Duplicate
             <span mix={menu.shortcut()}>
-              <Keys apple="⌘D" other="Ctrl+D" />
+              <Keys keys="mod+d" />
             </span>
           </div>
           <div mix={menu.separator()} />

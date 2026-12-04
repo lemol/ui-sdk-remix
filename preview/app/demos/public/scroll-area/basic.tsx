@@ -1,5 +1,5 @@
 import { clientEntry } from "remix/component"
-import { ScrollArea, ScrollAreaContent, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } from "ui-sdk-remix/scroll-area"
+import { scrollArea } from "ui-sdk-remix/scroll-area"
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -11,22 +11,24 @@ const releases = Array.from({ length: 24 }, (_, index) => {
 
 export const ScrollAreaDemo = clientEntry(import.meta.url, function ScrollAreaDemo() {
   return () => (
-    <ScrollArea style={{ width: "16rem", height: "15rem" }}>
-      <ScrollAreaViewport tabIndex={0} aria-label="Releases">
-        <ScrollAreaContent>
-          <strong>Releases</strong>
-          <ul>
-            {releases.map((release) => (
-              <li key={release.version}>
-                {release.version}, {release.date}
-              </li>
-            ))}
-          </ul>
-        </ScrollAreaContent>
-      </ScrollAreaViewport>
-      <ScrollAreaScrollbar>
-        <ScrollAreaThumb />
-      </ScrollAreaScrollbar>
-    </ScrollArea>
+    <scrollArea.Context>
+      <div style={{ width: "16rem", height: "15rem" }} mix={scrollArea.root()}>
+        <div tabIndex={0} aria-label="Releases" mix={scrollArea.viewport()}>
+          <div mix={scrollArea.content()}>
+            <strong>Releases</strong>
+            <ul>
+              {releases.map((release) => (
+                <li key={release.version}>
+                  {release.version}, {release.date}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div mix={scrollArea.scrollbar()}>
+          <div mix={scrollArea.thumb()} />
+        </div>
+      </div>
+    </scrollArea.Context>
   )
 })

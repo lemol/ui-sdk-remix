@@ -6,14 +6,15 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: "A toaster made with createToaster() shows its toasts in its ToastRegion.",
+      description:
+        "A toaster made with `createToaster()` shows its toasts in a `toastRegion.Context`, where a reader writes each one from `toastRegion.read(handle).slotState(\"region\").toasts`.",
       component: ToastDemo,
       file: "toast/basic.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Undoable archive",
       description:
-        "An undoable archive, all your own markup. A reader writes the region's toasts from `toastRegion.read(handle).slotState(\"region\")`, each in a `toastRegion.RootContext` that gives its id to `toastRegion.root()`, `title()`, `description()`, `action()` and `close()`.",
+        "Archiving a conversation shows a toast whose Undo puts it back, and each toast has its own `toastRegion.close()` button.",
       component: ToastMixins,
       file: "toast/mixins.tsx",
     },
@@ -36,5 +37,5 @@ export default defineDoc({
     ["Escape", "Dismisses the focused toast."],
   ],
   notes:
-    "Toasts are data, not components you render: call toaster(…) from an event handler, and the region renders each one. Without children, the region renders a toast's title, description and action itself, and a close button when it has `cancel`.",
+    "Toasts are data, not markup you write ahead: call `toaster(…)` from an event handler, and the region's reader renders each one, in a `toastRegion.RootContext` that gives its id to `toastRegion.root()`, `title()`, `description()`, `action()` and `close()`.",
 })

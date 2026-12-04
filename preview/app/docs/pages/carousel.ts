@@ -9,7 +9,7 @@ export default defineDoc({
     {
       title: "Basic",
       description: inline(
-        "Swipe, drag, or use the buttons and indicators. The viewport scrolls natively with scroll snapping; `loop` wraps from the last slide to the first.",
+        "Your own elements under `carousel.Context`, mixed with `carousel.viewport()`, `content()`, `item()`, `previous()`, `next()` and a `carousel.indicator({ page })` per slide. Swipe, drag, or use the buttons and indicators. The viewport scrolls natively with scroll snapping; `loop` wraps from the last slide to the first.",
       ),
       component: CarouselDemo,
       file: "carousel/basic.tsx",
@@ -17,15 +17,15 @@ export default defineDoc({
     {
       title: "Autoplay, several per page",
       description: inline(
-        "`slidesPerPage=\"auto\"` fits as many cards as there's room for, and `defaultPlaying` turns the pages every `interval`. It pauses under the mouse, and stops when keyboard focus moves in.",
+        "`slidesPerPage=\"auto\"` fits as many cards as there's room for, and `defaultPlaying` turns the pages every `interval`. It pauses under the mouse, and stops when keyboard focus moves in. The `carousel.playToggle()` button's label is a reader of `playing`.",
       ),
       component: CarouselAutoplay,
       file: "carousel/autoplay.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Two books a page",
       description:
-        "A reading list two books a page, on your own `section`, `article`s and buttons mixed with `carousel.viewport()`, `carousel.item()`, `carousel.previous()` and `carousel.next()`. Readers made with `carousel.read()` show the page and a `carousel.indicator()` per page, and `carousel.onPageChange` reports each turn.",
+        "A reading list, `slidesPerPage={2}`, with Previous and Next in its own header. Readers made with `carousel.read()` show the page and render a `carousel.indicator()` per page, and `carousel.onPageChange` reports each turn.",
       component: CarouselMixins,
       file: "carousel/mixins.tsx",
     },

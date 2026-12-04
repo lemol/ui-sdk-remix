@@ -7,21 +7,21 @@ export default defineDoc({
   examples: [
     {
       title: "Settings",
-      description: "Each switch takes its Field's label, description, name and disabled state.",
+      description: "Each switch is in a `field.Context`: `field.control()` goes before `switchControl.root()`, so the switch takes the field's label and description. Its name and disabled state go on `switchControl.Context`.",
       component: SwitchDemo,
       file: "switch/basic.tsx",
     },
     {
       title: "In a form",
       description:
-        "A hidden native checkbox carries each switch's value, so the form submits it, even before the page hydrates. An unchecked switch submits nothing.",
+        "The native checkbox `switchControl.input()` makes carries each switch's value, so the form submits it, even before the page hydrates. An unchecked switch submits nothing. The Save button is `button.root()`, with its `type` on `button.Context`.",
       component: SwitchForm,
       file: "switch/form.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Do not disturb",
       description:
-        "A button made the switch by `switchControl.root()`, its `switchControl.thumb()`, and a native `switchControl.input()` a form submits. `switchControl.onCheckedChange()` hears each change. The namespace is `switchControl`, since `switch` is a reserved word.",
+        "`switchControl.onCheckedChange()` hears each change, with its reason and source, and the page answers it. The namespace is `switchControl`, since `switch` is a reserved word.",
       component: SwitchMixins,
       file: "switch/mixins.tsx",
     },

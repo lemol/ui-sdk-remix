@@ -1,5 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "ui-sdk-remix/slider"
+import { slider } from "ui-sdk-remix/slider"
 
 const bands = ["60 Hz", "250 Hz", "1 kHz", "4 kHz", "12 kHz"]
 
@@ -9,27 +9,29 @@ export const SliderVertical = clientEntry(import.meta.url, function SliderVertic
   return () => (
     <div style={{ display: "flex", gap: "1.5rem" }} role="group" aria-label="Equalizer">
       {bands.map((band, index) => (
-        <Slider
-          key={band}
-          orientation="vertical"
-          style={{ width: "auto", minWidth: 0, alignItems: "center" }}
-          min={-12}
-          max={12}
-          value={gains[index]}
-          onValueChange={(value) => {
-            gains[index] = value as number
-            handle.update()
-          }}
-        >
-          <output>{`${gains[index]! > 0 ? "+" : ""}${gains[index]} dB`}</output>
-          <SliderControl>
-            <SliderTrack>
-              <SliderIndicator />
-              <SliderThumb aria-label={`${band} gain`} />
-            </SliderTrack>
-          </SliderControl>
-          <span>{band}</span>
-        </Slider>
+        <slider.Context key={band} orientation="vertical" min={-12} max={12} value={gains[index]}>
+          <div
+            style={{ width: "auto", minWidth: 0, alignItems: "center" }}
+            mix={[
+              slider.root(),
+              slider.onValueChange((event) => {
+                gains[index] = event.value as number
+                handle.update()
+              }),
+            ]}
+          >
+            <output>{`${gains[index]! > 0 ? "+" : ""}${gains[index]} dB`}</output>
+            <div mix={slider.control()}>
+              <div mix={slider.track()}>
+                <div mix={slider.indicator()} />
+                <div mix={slider.thumb({ index: 0 })}>
+                  <input aria-label={`${band} gain`} mix={slider.thumbInput({ index: 0 })} />
+                </div>
+              </div>
+            </div>
+            <span>{band}</span>
+          </div>
+        </slider.Context>
       ))}
     </div>
   )

@@ -1,7 +1,7 @@
 import { createLocalStorage, createPreference } from "@ui-sdk/core"
 import { clientEntry, type Handle } from "remix/component"
 import { Preferences, usePreference } from "ui-sdk-remix/preferences"
-import { Toggle, ToggleGroup } from "ui-sdk-remix/toggle"
+import { toggle, toggleGroup } from "ui-sdk-remix/toggle"
 
 // Not global: the attributes go on the Preferences element, so they style only what's inside it.
 const density = createPreference({
@@ -27,6 +27,20 @@ type Choosable = {
   subscribe(listener: () => void): () => void
 }
 
+/** A toggle that joins the nearest toggle group: `group` hands it the group's api. */
+function GroupToggle(handle: Handle<{ value: string; label: string }>) {
+  let group: (() => ReturnType<typeof toggleGroup.read>["api"]) | undefined
+  return () => {
+    const view = toggleGroup.read(handle)
+    group ??= () => view.api
+    return (
+      <toggle.Context value={handle.props.value} group={group}>
+        <button mix={toggle.root()}>{handle.props.label}</button>
+      </toggle.Context>
+    )
+  }
+}
+
 function Choice(handle: Handle<{ label: string; preference: Choosable }>) {
   const state = usePreference(handle, handle.props.preference)
   return () => {
@@ -34,19 +48,18 @@ function Choice(handle: Handle<{ label: string; preference: Choosable }>) {
     return (
       <div style={{ display: "grid", gap: "0.375rem" }}>
         <span>{label}</span>
-        <ToggleGroup
-          aria-label={label}
+        <toggleGroup.Context
           value={[state().value]}
           onValueChange={(value) => {
             if (value[0]) preference.set(value[0])
           }}
         >
-          {preference.values.map((option) => (
-            <Toggle key={option} value={option}>
-              {option[0]!.toUpperCase() + option.slice(1)}
-            </Toggle>
-          ))}
-        </ToggleGroup>
+          <div aria-label={label} mix={toggleGroup.group()}>
+            {preference.values.map((option) => (
+              <GroupToggle key={option} value={option} label={option[0]!.toUpperCase() + option.slice(1)} />
+            ))}
+          </div>
+        </toggleGroup.Context>
       </div>
     )
   }

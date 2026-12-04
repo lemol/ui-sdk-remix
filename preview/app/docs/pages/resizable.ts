@@ -8,20 +8,24 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: inline("Three panels with minimum sizes. The middle one takes what the others leave."),
+      description: inline(
+        "Three panels, each an element made `resizable.panel({ defaultSize, minSize })`, with a `resizable.handle()` between each pair. The middle one has no `defaultSize`, so it takes what the others leave.",
+      ),
       component: ResizableDemo,
       file: "resizable/basic.tsx",
     },
     {
       title: "Vertical and collapsible",
-      description: inline("A `collapsible` panel folds to its `collapsedSize` when dragged past half its minimum, or with Enter on its handle. `onLayoutChange` reports the sizes."),
+      description: inline(
+        "A panel made `resizable.panel({ collapsible: true })` folds to its `collapsedSize` when dragged past half its minimum, or with Enter on its handle. `onLayoutChange` on `resizable.Context` reports the sizes.",
+      ),
       component: ResizableCollapsible,
       file: "resizable/collapsible.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Folding sidebar",
       description:
-        "A mail layout whose folders panel, `resizable.panel({ id, collapsible: true })`, folds away from its handle or from a button that calls a controller passed to `resizable.Context`. The button reads the panel's `collapsed` with `resizable.read()`, and `resizable.onLayoutCommit()` reports the layout once a drag, a key press or a fold ends.",
+        "A mail layout whose folders panel folds away from its handle, or from a button that calls a controller passed to `resizable.Context`. The button reads the panel's `collapsed` with `resizable.read()`, and `resizable.onLayoutCommit()` reports the layout once a drag, a key press or a fold ends.",
       component: ResizableMixins,
       file: "resizable/mixins.tsx",
     },

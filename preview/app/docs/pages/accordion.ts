@@ -1,23 +1,21 @@
 import { AccordionDemo } from "../../demos/public/accordion/basic.tsx"
 import { AccordionMultiple } from "../../demos/public/accordion/multiple.tsx"
-import { AccordionMixins } from "../../demos/public/accordion/mixins.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
   examples: [
-    { title: "Basic", component: AccordionDemo, file: "accordion/basic.tsx" },
     {
-      title: "Multiple and disabled",
-      description: "With multiple, several sections stay open at once. A disabled item can't be opened.",
-      component: AccordionMultiple,
-      file: "accordion/multiple.tsx",
+      title: "Basic",
+      description:
+        "Each item is an `accordion.ItemContext`, like `@remix-run/ui`'s, so the `accordion.header()`, `accordion.trigger()` and `accordion.panel()` mixins inside know which item they belong to. Closed panels stay in the page, hidden.",
+      component: AccordionDemo,
+      file: "accordion/basic.tsx",
     },
     {
-      title: "The Remix way: mixins",
-      description:
-        "Each item is an `accordion.ItemContext`, like `@remix-run/ui`'s, so its trigger and panel mixins know which item they belong to. Closed panels stay in the page, hidden.",
-      component: AccordionMixins,
-      file: "accordion/mixins.tsx",
+      title: "Multiple and disabled",
+      description: "With `multiple` on `accordion.Context`, several sections stay open at once. An item whose `ItemContext` is `disabled` can't be opened.",
+      component: AccordionMultiple,
+      file: "accordion/multiple.tsx",
     },
   ],
   composition: `<Accordion>

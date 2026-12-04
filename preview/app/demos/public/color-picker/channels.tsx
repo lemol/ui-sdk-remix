@@ -1,11 +1,5 @@
 import { clientEntry } from "remix/component"
-import {
-  ColorPicker,
-  ColorPickerChannelInput,
-  ColorPickerSlider,
-  ColorPickerSliderThumb,
-  ColorPickerSwatch,
-} from "ui-sdk-remix/color-picker"
+import { colorPicker } from "ui-sdk-remix/color-picker"
 
 const channels = [
   { channel: "lightness", label: "Lightness" },
@@ -15,25 +9,30 @@ const channels = [
 
 export const ColorPickerChannels = clientEntry(import.meta.url, function ColorPickerChannels() {
   return () => (
-    <ColorPicker space="oklch" defaultValue="oklch(0.7 0.15 200)">
-      <div>
-        <ColorPickerSwatch />
+    <colorPicker.Context space="oklch" defaultValue="oklch(0.7 0.15 200)">
+      <div mix={colorPicker.root()}>
         <div>
-          {channels.map(({ channel }) => (
-            <ColorPickerSlider key={channel} channel={channel}>
-              <ColorPickerSliderThumb />
-            </ColorPickerSlider>
+          <div mix={colorPicker.swatch()} />
+          <div>
+            {channels.map(({ channel }) => (
+              <colorPicker.SliderContext key={channel} channel={channel}>
+                <div mix={colorPicker.slider()}>
+                  <div mix={colorPicker.sliderThumb()} />
+                </div>
+              </colorPicker.SliderContext>
+            ))}
+          </div>
+        </div>
+        <div>
+          {channels.map(({ channel, label }) => (
+            <div key={channel}>
+              <span>{label}</span>
+              <input mix={colorPicker.channelInput({ channel })} aria-label={label} />
+            </div>
           ))}
         </div>
+        <input mix={colorPicker.hiddenInput()} />
       </div>
-      <div>
-        {channels.map(({ channel, label }) => (
-          <div key={channel}>
-            <span>{label}</span>
-            <ColorPickerChannelInput channel={channel} aria-label={label} />
-          </div>
-        ))}
-      </div>
-    </ColorPicker>
+    </colorPicker.Context>
   )
 })

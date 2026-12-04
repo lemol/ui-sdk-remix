@@ -1,5 +1,4 @@
 import { PopoverDemo } from "../../demos/public/popover/basic.tsx"
-import { PopoverMixins } from "../../demos/public/popover/mixins.tsx"
 import { PopoverPlacement } from "../../demos/public/popover/placement.tsx"
 import { defineDoc } from "../types.ts"
 
@@ -8,16 +7,10 @@ export default defineDoc({
     { title: "Basic", component: PopoverDemo, file: "popover/basic.tsx" },
     {
       title: "Placement",
-      description: "side picks where the popover opens, and it flips to the other side when there isn't room.",
+      description:
+        "`popover.content({ side })` picks where the popover opens, and it flips to the other side when there isn't room.",
       component: PopoverPlacement,
       file: "popover/placement.tsx",
-    },
-    {
-      title: "The Remix way: mixins",
-      description:
-        "Mixins on your own elements. A slot's props, like the content's `sideOffset`, are the mixin's argument.",
-      component: PopoverMixins,
-      file: "popover/mixins.tsx",
     },
   ],
   composition: `<Popover>

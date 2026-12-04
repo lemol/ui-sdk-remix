@@ -1,4 +1,3 @@
-import { FileInputMixins } from "../../demos/public/file-input/mixins.tsx"
 import { FileInputAvatar } from "../../demos/public/file-input/avatar.tsx"
 import { FileInputDemo } from "../../demos/public/file-input/basic.tsx"
 import { defineDoc } from "../types.ts"
@@ -7,22 +6,15 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: "Drop, paste or browse for files. accept, maxSize and maxFiles check them; onReject hears the ones that fail and why. The list renders its children once per file.",
+      description: "Drop on `fileInput.dropzone()`, paste, or browse with `fileInput.trigger()`. `accept`, `maxSize` and `maxFiles` check the files, and the Context's `onReject` callback hears the ones that fail and why. A reader renders the list from `fileInput.read()`: an item per file, inside a `fileInput.ItemContext` that gives the item and its remove button the file.",
       component: FileInputDemo,
       file: "file-input/basic.tsx",
     },
     {
       title: "One image",
-      description: "Without multiple, a new file replaces the old one. Here it's previewed with an object URL.",
+      description: "Without `multiple`, a new file replaces the old one. `fileInput.onValueChange()` previews it in an avatar, with an object URL.",
       component: FileInputAvatar,
       file: "file-input/avatar.tsx",
-    },
-    {
-      title: "The Remix way: mixins",
-      description:
-        "A trigger and native input made by `fileInput.trigger()` and `fileInput.input()`, and a list whose items a reader renders from `fileInput.read()` inside `fileInput.ItemContext`, each with a `fileInput.itemRemove()` button. `fileInput.onValueChange()` keeps the total size.",
-      component: FileInputMixins,
-      file: "file-input/mixins.tsx",
     },
   ],
   composition: `<FileInput>
@@ -39,5 +31,5 @@ export default defineDoc({
     ["Enter Space", "On the trigger, opens the file picker."],
     ["Ctrl+V", "On a focused dropzone, pastes files from the clipboard."],
   ],
-  notes: "`FileInputList` renders its children once per picked file, and `FileInputItem` and `FileInputItemRemove` read their file from it, so neither needs a `file` prop inside the list. An item's children can be a function of its state, which holds the file.",
+  notes: "With mixins, render the list yourself from `fileInput.read(handle).state.value`. Give each item's `fileInput.ItemContext` the `file` and `fileKey(file)` as its `value`: the key keeps the list's one tab stop, and `fileInput.itemRemove()` inside reads its file from the Context. Put the native `<input mix={fileInput.input()} />` in the root: the trigger opens it and the form submits it.",
 })

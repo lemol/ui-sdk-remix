@@ -9,20 +9,22 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: inline("Each item's `status` puts `data-complete`, `data-current` or `data-upcoming` on its parts. Focus an event and move with the arrow keys."),
+      description: inline(
+        "Each event is a `timeline.ItemContext` with a `value` and a `status`, which the item, marker, connector, title, time and description mixins inside read. The status puts `data-complete`, `data-current` or `data-upcoming` on those parts. Focus an event and move with the arrow keys.",
+      ),
       component: TimelineDemo,
       file: "timeline/basic.tsx",
     },
     {
       title: "Horizontal",
-      description: inline("With `orientation=\"horizontal\"`, Left and Right move between events."),
+      description: inline("With `orientation=\"horizontal\"` on `timeline.Context`, Left and Right move between events."),
       component: TimelineHorizontal,
       file: "timeline/horizontal.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Activity feed",
       description:
-        "A project's activity as a `feed`: each event is a `timeline.ItemContext` whose `value` the marker, connector, title, time and description mixins inside read. Loading older events sets `busy` on `timeline.Context`, and the arrow keys move between events.",
+        "A project's activity as a `feed`, so each event is an article with its place in the set. Loading older events sets `busy` on `timeline.Context`, which screen readers wait for, and the events have no status.",
       component: TimelineMixins,
       file: "timeline/mixins.tsx",
     },

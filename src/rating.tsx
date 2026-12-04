@@ -121,5 +121,5 @@ export function RatingItem(handle: Handle<RatingItemProps>) {
   }
 }
 
-export { createRatingController } from "@ui-sdk/core/rating"
+export { createRatingController, ratingItemValues } from "@ui-sdk/core/rating"
 export type * from "@ui-sdk/core/rating"

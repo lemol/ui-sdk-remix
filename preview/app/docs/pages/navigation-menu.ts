@@ -6,9 +6,9 @@ export default defineDoc({
   examples: [
     { title: "Basic", component: NavigationMenuDemo, file: "navigation-menu/basic.tsx" },
     {
-      title: "The Remix way: mixins",
+      title: "Without a viewport",
       description:
-        "The menu's parts as mixins on a `nav` you write, with `navigationMenu.ItemContext` sharing each item's `value` with its trigger and content. Without a viewport each panel goes into the top layer, and `navigationMenu.onValueChange()` reports which one is open.",
+        "Each `navigationMenu.content()` stays in its item and opens in the top layer. `navigationMenu.ItemContext` shares each item's `value` with its trigger and content, `navigationMenu.onValueChange()` reports which one is open, and `link({ current: true })` marks this page.",
       component: NavigationMenuMixins,
       file: "navigation-menu/mixins.tsx",
     },
@@ -32,5 +32,5 @@ export default defineDoc({
     ["Escape", "Closes the panel and returns focus to its trigger."],
   ],
   notes:
-    "With a NavigationMenuViewport, the open panel renders inside it, so one box resizes between panels. Remix has no portals, so this package moves the panel with its own Portal component, keeping its context.",
+    "With `navigationMenu.viewport()`, write every item's `navigationMenu.content({ value })` inside it: only the open one shows, so one box resizes between panels.",
 })

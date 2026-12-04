@@ -1,13 +1,5 @@
-import { clientEntry } from "remix/component"
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPlayToggle,
-  CarouselPrevious,
-  CarouselViewport,
-} from "ui-sdk-remix/carousel"
+import { clientEntry, type Handle } from "remix/component"
+import { carousel } from "ui-sdk-remix/carousel"
 
 const quotes = [
   "Simple things should be simple, complex things should be possible.",
@@ -18,25 +10,39 @@ const quotes = [
   "Talk is cheap. Show me the code.",
 ]
 
+/** The toggle's label, read from the nearest carousel: it renders again when `playing` changes. */
+function PlayLabel(handle: Handle) {
+  return () => (carousel.read(handle).slotState("play-toggle").playing ? "Pause" : "Play")
+}
+
 export const CarouselAutoplay = clientEntry(import.meta.url, function CarouselAutoplay() {
   return () => (
-    <Carousel aria-label="Quotes" slidesPerPage="auto" loop defaultPlaying interval={4000}>
-      <CarouselPrevious aria-label="Previous slides" />
-      <CarouselViewport>
-        <CarouselContent>
-          {quotes.map((quote, index) => (
-            <CarouselItem key={quote} aria-label={`${index + 1} of ${quotes.length}`} style={{ flexBasis: "10rem" }}>
-              <blockquote style={{ height: "100%", margin: 0, padding: "1rem", border: "1px solid var(--ui-border)" }}>
-                “{quote}”
-              </blockquote>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-      </CarouselViewport>
-      <CarouselNext aria-label="Next slides" />
-      <div style={{ gridColumn: 2, justifySelf: "center" }}>
-        <CarouselPlayToggle>{(state) => (state.playing ? "Pause" : "Play")}</CarouselPlayToggle>
+    <carousel.Context slidesPerPage="auto" loop defaultPlaying interval={4000}>
+      <div mix={carousel.root()} aria-label="Quotes">
+        <button mix={carousel.previous()} aria-label="Previous slides" />
+        <div mix={carousel.viewport()}>
+          <div mix={carousel.content()}>
+            {quotes.map((quote, index) => (
+              <div
+                key={quote}
+                mix={carousel.item()}
+                aria-label={`${index + 1} of ${quotes.length}`}
+                style={{ flexBasis: "10rem" }}
+              >
+                <blockquote style={{ height: "100%", margin: 0, padding: "1rem", border: "1px solid var(--ui-border)" }}>
+                  “{quote}”
+                </blockquote>
+              </div>
+            ))}
+          </div>
+        </div>
+        <button mix={carousel.next()} aria-label="Next slides" />
+        <div style={{ gridColumn: 2, justifySelf: "center" }}>
+          <button mix={carousel.playToggle()}>
+            <PlayLabel />
+          </button>
+        </div>
       </div>
-    </Carousel>
+    </carousel.Context>
   )
 })

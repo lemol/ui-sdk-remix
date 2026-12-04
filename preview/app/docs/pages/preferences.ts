@@ -8,7 +8,7 @@ export default defineDoc({
     {
       title: "Basic",
       description: inline(
-        "Two preferences from `createPreference`, kept in local storage. `Preferences` puts them on `data-density` and `data-text-size`, which the stylesheet reads. Reload the page: the server renders the defaults, and an inline script applies the saved values before the first paint.",
+        "Two preferences from `createPreference`, kept in local storage. `Preferences` puts them on `data-density` and `data-text-size`, which the stylesheet reads. Each choice is a `toggleGroup.Context`, and each toggle in it a `toggle.Context` whose `group` option hands it the group's api, read with `toggleGroup.read(handle)`. Reload the page: the server renders the defaults, and an inline script applies the saved values before the first paint.",
       ),
       component: PreferencesDemo,
       file: "preferences/basic.tsx",

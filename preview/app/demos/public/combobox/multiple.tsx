@@ -1,15 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import {
-  Combobox,
-  ComboboxChip,
-  ComboboxChipRemove,
-  ComboboxChips,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxLabel,
-  ComboboxList,
-} from "ui-sdk-remix/combobox"
+import { combobox } from "ui-sdk-remix/combobox"
 
 const people = [
   { value: "ada", label: "Ada Lovelace" },
@@ -20,41 +10,63 @@ const people = [
   { value: "margaret", label: "Margaret Hamilton" },
 ]
 
+/** The empty part stays in the page as a live region: its text is there only while nothing matches. */
+function EmptyText(handle: Handle) {
+  return () => (combobox.read(handle).slotState("empty").empty ? "Nobody by that name." : null)
+}
+
+/** A multiple combobox submits one hidden input per chosen value, written from the value it reads. */
+function ValueInputs(handle: Handle) {
+  return () =>
+    (combobox.read(handle).state.value as string[]).map((value) => (
+      <input key={value} mix={combobox.valueInput({ value })} />
+    ))
+}
+
 export const ComboboxMultiple = clientEntry(import.meta.url, function ComboboxMultiple(handle: Handle) {
   let reviewers = ["ada", "grace"]
 
   return () => (
     <div>
-      <Combobox
+      <combobox.Context
         name="reviewers"
         multiple
-        items={people}
         value={reviewers}
         onValueChange={(next) => {
           reviewers = next as string[]
           handle.update()
         }}
       >
-        <ComboboxLabel>Reviewers</ComboboxLabel>
-        {/* web.css has no look for chips yet, so this lays them out in a row. */}
-        <ComboboxChips>
-          {reviewers.map((value) => (
-            <ComboboxChip key={value} value={value}>
-              {(state) => (
-                <>
-                  {state.label}
-                  <ComboboxChipRemove aria-label={`Remove ${state.label}`} />
-                </>
-              )}
-            </ComboboxChip>
-          ))}
-          <ComboboxInput placeholder={reviewers.length ? "" : "Add people…"} />
-        </ComboboxChips>
-        <ComboboxContent sideOffset={6}>
-          <ComboboxList />
-          <ComboboxEmpty>Nobody by that name.</ComboboxEmpty>
-        </ComboboxContent>
-      </Combobox>
+        <label mix={combobox.label()}>Reviewers</label>
+        <div mix={combobox.chips()}>
+          {reviewers.map((value) => {
+            const label = people.find((person) => person.value === value)?.label ?? value
+            return (
+              <div key={value} mix={combobox.chip({ id: value, value })}>
+                {label}
+                <button mix={combobox.chipRemove({ id: value, value })} aria-label={`Remove ${label}`} />
+              </div>
+            )
+          })}
+          <input mix={combobox.input()} placeholder={reviewers.length ? "" : "Add people…"} />
+        </div>
+        <div mix={combobox.content({ sideOffset: 6 })}>
+          <div mix={combobox.list()}>
+            {people.map((person) => (
+              <combobox.ItemContext key={person.value} value={person.value} label={person.label}>
+                <div mix={combobox.item()}>
+                  <span mix={combobox.itemText({ text: person.label, write: true })}>{person.label}</span>
+                  <span mix={combobox.itemIndicator()} />
+                </div>
+              </combobox.ItemContext>
+            ))}
+          </div>
+          <div mix={combobox.empty()}>
+            <EmptyText />
+          </div>
+        </div>
+        <ValueInputs />
+      </combobox.Context>
     </div>
   )
 })

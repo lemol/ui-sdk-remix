@@ -1,13 +1,5 @@
 import { clientEntry } from "remix/component"
-import {
-  Dialog,
-  DialogBackdrop,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "ui-sdk-remix/dialog"
+import { dialog } from "ui-sdk-remix/dialog"
 
 const sections = [
   ["Your account", "You're responsible for what happens under your account, and for keeping your password safe."],
@@ -20,12 +12,12 @@ const sections = [
 
 export const DialogScrollable = clientEntry(import.meta.url, function DialogScrollable() {
   return () => (
-    <Dialog>
-      <DialogTrigger>Read the terms</DialogTrigger>
-      <DialogBackdrop />
-      <DialogContent>
-        <DialogTitle>Terms of service</DialogTitle>
-        <DialogDescription>Last updated March 2026.</DialogDescription>
+    <dialog.Context>
+      <button mix={dialog.trigger()}>Read the terms</button>
+      <div mix={dialog.backdrop()} />
+      <div mix={dialog.content()}>
+        <h2 mix={dialog.title()}>Terms of service</h2>
+        <p mix={dialog.description()}>Last updated March 2026.</p>
         <div style={{ maxHeight: "16rem", overflowY: "auto" }}>
           {sections.map(([title, text]) => (
             <section key={title}>
@@ -35,9 +27,11 @@ export const DialogScrollable = clientEntry(import.meta.url, function DialogScro
           ))}
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <DialogClose data-variant="solid">I agree</DialogClose>
+          <button mix={dialog.close()} data-variant="solid">
+            I agree
+          </button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </dialog.Context>
   )
 })

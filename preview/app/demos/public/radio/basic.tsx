@@ -1,6 +1,6 @@
 import { clientEntry } from "remix/component"
-import { Field, FieldLabel } from "ui-sdk-remix/field"
-import { Radio, RadioGroup, RadioIndicator } from "ui-sdk-remix/radio"
+import { field } from "ui-sdk-remix/field"
+import { radioGroup } from "ui-sdk-remix/radio"
 
 const options = [
   { value: "all", label: "All new messages" },
@@ -10,18 +10,26 @@ const options = [
 
 export const RadioDemo = clientEntry(import.meta.url, function RadioDemo() {
   return () => (
-    <Field>
-      <FieldLabel>Notify me about</FieldLabel>
-      <RadioGroup name="notify" defaultValue="mentions">
-        {options.map((option) => (
-          <label key={option.value}>
-            <Radio value={option.value}>
-              <RadioIndicator />
-            </Radio>
-            {option.label}
-          </label>
-        ))}
-      </RadioGroup>
-    </Field>
+    <field.Context>
+      <div mix={field.root()}>
+        <label mix={field.label()}>Notify me about</label>
+        <radioGroup.Context name="notify" defaultValue="mentions">
+          {/* The field's control mixin goes first, so the group takes the field's id and label. */}
+          <div mix={[field.control(), radioGroup.group()]}>
+            {options.map((option) => (
+              <radioGroup.RootContext key={option.value} value={option.value}>
+                <label>
+                  <button mix={radioGroup.root()}>
+                    <span mix={radioGroup.indicator()} />
+                  </button>
+                  <input mix={radioGroup.input({ value: option.value })} />
+                  {option.label}
+                </label>
+              </radioGroup.RootContext>
+            ))}
+          </div>
+        </radioGroup.Context>
+      </div>
+    </field.Context>
   )
 })

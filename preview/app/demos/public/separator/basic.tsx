@@ -1,5 +1,14 @@
 import { clientEntry } from "remix/component"
-import { Separator } from "ui-sdk-remix/separator"
+import { separator } from "ui-sdk-remix/separator"
+
+/** A vertical line between two links: one `separator.Context` per line. */
+function Divider() {
+  return () => (
+    <separator.Context orientation="vertical">
+      <div mix={separator.root()} />
+    </separator.Context>
+  )
+}
 
 export const SeparatorDemo = clientEntry(import.meta.url, function SeparatorDemo() {
   return () => (
@@ -8,12 +17,14 @@ export const SeparatorDemo = clientEntry(import.meta.url, function SeparatorDemo
         <h4 style={{ margin: 0 }}>UI SDK for Remix</h4>
         <p style={{ margin: 0 }}>Accessible, unstyled components for Remix 3.</p>
       </div>
-      <Separator />
+      <separator.Context>
+        <div mix={separator.root()} />
+      </separator.Context>
       <nav aria-label="Project links" style={{ display: "flex", gap: "1rem" }}>
         <a href="#docs">Docs</a>
-        <Separator orientation="vertical" />
+        <Divider />
         <a href="#source">Source</a>
-        <Separator orientation="vertical" />
+        <Divider />
         <a href="#changelog">Changelog</a>
       </nav>
     </div>

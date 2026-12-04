@@ -9,21 +9,21 @@ export default defineDoc({
     {
       title: "File explorer",
       description:
-        "Items written as components, nesting through TreeGroup. Pressing a folder's row expands it; onAction hears a press or Enter, apart from the selection.",
+        "Each file is a `tree.ItemContext` around your own markup, with `branch` on folders, nesting through a `tree.group()` element. Pressing a folder's row expands it; `onAction` hears a press or Enter, apart from the selection.",
       component: TreeDemo,
       file: "tree/basic.tsx",
     },
     {
       title: "Checkboxes, from paths",
       description:
-        "Given paths, the tree builds its folders and renders its own items. With checkable, each item gets a tri-state checkbox, apart from the selection.",
+        "Given `paths`, the tree knows its folders, and `treeFromPaths` gives the same items to render. With `checkable`, each item's `tree.checkbox()` is a tri-state checkbox, apart from the selection.",
       component: TreeCheckable,
       file: "tree/checkable.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Docs outline, with change events",
       description:
-        "Nested `tree.ItemContext`s around your own elements: each item's label, indicator and group read it, and the items inside take it as their parent. `tree.onValueChange` and `tree.onExpandedChange` report the page and the open sections.",
+        "Pages nested three deep. `tree.onValueChange` and `tree.onExpandedChange` listeners report the chosen page and the open sections.",
       component: TreeMixins,
       file: "tree/mixins.tsx",
     },

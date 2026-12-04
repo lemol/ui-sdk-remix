@@ -18,9 +18,9 @@ export default defineDoc({
       file: "tooltip/description.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Keyboard shortcut",
       description:
-        "An icon button's tooltip with a keyboard hint: `tooltip.Context shortcut=\"mod+s\"` gives the trigger `aria-keyshortcuts`, and a small reader shows `tooltip.read(handle).slotState(\"shortcut\").text` inside `tooltip.shortcut()`.",
+        "`tooltip.Context shortcut=\"mod+s\"` gives the trigger `aria-keyshortcuts`, and a small reader shows `tooltip.read(handle).slotState(\"shortcut\").text` inside `tooltip.shortcut()`.",
       component: TooltipMixins,
       file: "tooltip/mixins.tsx",
     },

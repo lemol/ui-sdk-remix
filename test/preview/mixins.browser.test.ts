@@ -1,9 +1,14 @@
 import { afterAll, describe, expect, test } from "bun:test"
+import type { Page } from "playwright"
 import { closePreview, withPreviewPage } from "./harness.ts"
 
 afterAll(closePreview)
 
-/** The "Remix way" demos: parts as mixins on the demo's own elements. */
+/** An example on a component page, by its heading. */
+const example = (page: Page, title: string) =>
+  page.locator(".example-section", { has: page.locator("h3", { hasText: title }) })
+
+/** Every demo is written the Remix way: parts as mixins on the demo's own elements. */
 describe("mixin demos", () => {
   test("Tabs reports each change, with its reason, from its event", async () => {
     await withPreviewPage("/components/tabs", async (page, errors) => {
@@ -37,10 +42,10 @@ describe("mixin demos", () => {
 
   test("Collapsible's label follows its state through read(handle)", async () => {
     await withPreviewPage("/components/collapsible", async (page, errors) => {
-      const trigger = page.getByRole("button", { name: "Show the release notes" })
-      await trigger.click()
-      await page.getByRole("button", { name: "Hide the release notes" }).waitFor()
-      await page.getByRole("listitem").filter({ hasText: "Changes as DOM events you can cancel." }).waitFor()
+      const demo = page.locator(".example").first()
+      await demo.getByRole("button", { name: "Show all" }).click()
+      await demo.getByRole("button", { name: "Hide" }).waitFor()
+      await demo.locator(".example-preview").getByText("oven-sh/bun").waitFor()
       expect(errors).toEqual([])
     })
   }, 60_000)
@@ -60,20 +65,21 @@ describe("mixin demos", () => {
 
   test("Slider tells its thumbs apart by index: each keeps its own limits and value", async () => {
     await withPreviewPage("/components/slider", async (page, errors) => {
-      const demo = page.locator(".example-preview").filter({ hasText: "Committed:" })
-      const [low, high] = [demo.getByRole("slider").nth(0), demo.getByRole("slider").nth(1)]
-      expect([await low.getAttribute("min"), await low.getAttribute("max")]).toEqual(["0", "70"])
-      expect([await high.getAttribute("min"), await high.getAttribute("max")]).toEqual(["30", "100"])
+      const demo = example(page, "Range")
+      const [low, high] = [demo.getByRole("slider", { name: "Minimum price" }), demo.getByRole("slider", { name: "Maximum price" })]
+      expect([await low.getAttribute("min"), await low.getAttribute("max")]).toEqual(["0", "150"])
+      expect([await high.getAttribute("min"), await high.getAttribute("max")]).toEqual(["50", "200"])
       await low.focus()
       await page.keyboard.press("ArrowRight")
-      await demo.getByText("Committed: 21 – 80").waitFor()
+      expect(await low.inputValue()).toBe("45")
+      expect(await high.inputValue()).toBe("160")
       expect(errors).toEqual([])
     })
   }, 60_000)
 
   test("Date input tells its segment parts apart by id: each holds its own field", async () => {
     await withPreviewPage("/components/date-input", async (page, errors) => {
-      const demo = page.locator(".example-section", { has: page.locator("h3", { hasText: "The Remix way" }) })
+      const demo = example(page, "Date and time in a form")
       const segment = (label: string) => demo.locator(`input[data-slot=date-input-segment][aria-label="${label}"]`)
       expect(await segment("year").inputValue()).toBe("2026")
       await segment("hour").click()
@@ -86,7 +92,7 @@ describe("mixin demos", () => {
 
   test("Scroll area binds both scrollbars, told apart by id", async () => {
     await withPreviewPage("/components/scroll-area", async (page, errors) => {
-      const demo = page.locator(".example-section", { has: page.locator("h3", { hasText: "The Remix way" }) })
+      const demo = example(page, "Two scrollbars")
       for (const orientation of ["vertical", "horizontal"]) {
         await demo.locator(`[data-slot=scroll-area-scrollbar][data-orientation=${orientation}][data-visible]`).waitFor()
       }
@@ -96,7 +102,7 @@ describe("mixin demos", () => {
 
   test("Command writes each item's shortcut keys into its own element", async () => {
     await withPreviewPage("/components/command", async (page, errors) => {
-      const demo = page.locator(".example-section", { has: page.locator("h3", { hasText: "The Remix way" }) })
+      const demo = example(page, "Matches marked, highlight heard")
       const keys = await demo.locator("[data-slot=command-shortcut]").allTextContents()
       expect(keys.length).toBeGreaterThan(1)
       expect(keys.every((text) => text.trim().length > 0)).toBe(true)
@@ -106,7 +112,7 @@ describe("mixin demos", () => {
 
   test("Toast, all mixins: a toast leaving with its element throws nothing", async () => {
     await withPreviewPage("/components/toast", async (page, errors) => {
-      const demo = page.locator(".example-section", { has: page.locator("h3", { hasText: "The Remix way" }) })
+      const demo = example(page, "Undoable archive")
       const toasts = page.locator("[data-slot=toast]:not([hidden])")
       await demo.getByRole("button", { name: "Archive" }).first().click()
       await toasts.first().waitFor()
@@ -124,7 +130,7 @@ describe("mixin demos", () => {
 
   test("Menu's extension mixins: a radio group's items find it by name, and a checkbox item toggles", async () => {
     await withPreviewPage("/components/menu", async (page, errors) => {
-      const demo = page.locator(".example-section", { has: page.locator("h3", { hasText: "The Remix way" }) })
+      const demo = example(page, "Row actions")
       await demo.locator("[data-slot=menu-trigger]").click()
       const team = page.getByRole("menuitemradio", { name: "My team" })
       expect(await team.getAttribute("aria-checked")).toBe("true")

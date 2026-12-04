@@ -1,5 +1,6 @@
 import type { OptionsOf } from "@ui-sdk/core"
 import { toolbar as toolbarPrimitive, type ToolbarGroupState } from "@ui-sdk/core/toolbar"
+import type { RovingScope } from "@ui-sdk/core/renderer"
 import type { Handle, RemixNode } from "remix/component"
 import { ToolbarContext, ToolbarGroupContext } from "./internal/menus-context.ts"
 import { createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
@@ -36,6 +37,29 @@ export function Toolbar(handle: Handle<ToolbarProps>) {
     const { orientation: _o, loop: _l, disabled: _d, controller: _c, debug: _debug, ...props } = handle.props
     return <ToolbarContext.Provider value={owner}>{root.render({}, props)}</ToolbarContext.Provider>
   }
+}
+
+const scopes = new WeakMap<object, Map<boolean, () => RovingScope | undefined>>()
+
+/**
+ * The `toolbar` option of a control written with mixins inside
+ * `toolbar.Context`, like a toggle or a toggle group, which joins the
+ * toolbar's arrow-key focus: `<toggle.Context toolbar={toolbarScope(handle)}>`,
+ * from a component inside the toolbar. `disabled` is a disabled group's. It's
+ * the same function for the same toolbar, as an option should be. @stable
+ */
+export function toolbarScope(handle: Handle<any, any>, disabled = false): () => RovingScope | undefined {
+  const api = toolbar.read(handle).api as { internal: { scopeIn(disabled: boolean): RovingScope | undefined } }
+  let byGroup = scopes.get(api)
+  if (!byGroup) {
+    scopes.set(api, (byGroup = new Map()))
+  }
+  let read = byGroup.get(disabled)
+  if (!read) {
+    read = () => api.internal.scopeIn(disabled)
+    byGroup.set(disabled, read)
+  }
+  return read
 }
 
 /** A button in the toolbar. @stable */

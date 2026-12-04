@@ -149,7 +149,13 @@ still runs.
 so `input.Context defaultValue="…"` only reaches core, and the server HTML
 has an empty input until hydration. Write it on the element instead, as the
 platform does: `<input mix={input.root()} defaultValue="Lisbon" />`. Core
-reads it when it binds.
+reads it when it binds. A controlled `value` goes on both: the Context, so
+core follows it, and the element, so the page shows it.
+
+**The app's attributes win where it wrote them.** An `id` the app writes
+replaces the part's, and so does a `type`: `<button type="submit"
+mix={button.root()}>` submits its form, though the part's default is
+`type="button"`.
 
 **Parts that only a component told apart.** Core identifies a slot's parts
 by their `id`, or else their `value`. The components pass an `id` where a
@@ -163,7 +169,14 @@ last bound would win.
 `ToastRegion` or `TriggerMenu` renders its items from state or data. With
 mixins, a small reader component maps `ns.read(handle).slotState(…)` to the
 app's own markup. The same goes for a part's default text, like a select's
-value or an empty list's message, which a reader writes as children.
+value or an empty list's message, which a reader writes as children. A list
+whose items are mixins teaches core their labels only once they bind, so
+for the server HTML to show the chosen label, give the Context the same data
+as `items`, as a component reading its children would.
+
+**What still needs a component.** Token input's `renderToken`, custom
+content inside a token, is a render prop of the `TokenInput` root, and has
+no mixin form. `Preferences` isn't a primitive.
 
 **Only change-shaped callbacks become events.** `onXChange`,
 `onXChangeComplete` and `onXCommit` become events. Callbacks whose presence
@@ -176,11 +189,19 @@ Core moves them into the browser's top layer as they open, which needs no
 portal in a current browser. `Portal` stays exported for content that must
 render into another container.
 
-**Cross-primitive wiring is the components' job.** Some components link
-primitives: a `Toggle` inside a `ToggleGroup` or a Toolbar, a control inside
-a `Field`, a form control's hidden native input. The component layer does
-that wiring. A mixin namespace exposes one primitive. Combining two takes the
-options core gives for it, like `toggle.Context group={…}`, or the components.
+**Wiring between primitives is written, not automatic.** A component links
+primitives by itself: a `Toggle` inside a `ToggleGroup`, a control inside a
+`Field`, a menu inside a `Menubar`. A mixin namespace exposes one primitive,
+so the app writes the link, with the options core gives for it:
+
+- a control joins a field by mixing both parts on one element:
+  `<input mix={[field.control(), input.root()]} />`;
+- a toggle, a checkbox or a menu joins its group, bar or parent menu through
+  an option read from the other's namespace in a small reader:
+  `<toggle.Context group={() => toggleGroup.read(handle).api}>`, and the same
+  with `checkboxGroup`, `menubar`, or a submenu's `parent`;
+- a form control's hidden native input is an element the app writes:
+  `<input mix={checkbox.input()} />`.
 
 **The namespace is the declaration, and components are made from it.** Each
 entry declares its namespace first, `export const tabs = createMixins(...)`,

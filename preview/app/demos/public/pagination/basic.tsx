@@ -1,16 +1,22 @@
 import { clientEntry, type Handle } from "remix/component"
-import {
-  Pagination,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationList,
-  PaginationNext,
-  PaginationPrevious,
-} from "ui-sdk-remix/pagination"
+import { pagination } from "ui-sdk-remix/pagination"
 
 const total = 194
 const pageSize = 10
+
+/** The page buttons and ellipses to show, read from the nearest pagination. */
+function Pages(handle: Handle) {
+  return () =>
+    pagination.read(handle).slotState("list").items.map((item, index) => (
+      <li key={String(item) + index} mix={pagination.item()}>
+        {typeof item === "number" ? (
+          <button mix={pagination.link({ page: item })}>{item}</button>
+        ) : (
+          <span mix={pagination.ellipsis()}>…</span>
+        )}
+      </li>
+    ))
+}
 
 export const PaginationDemo = clientEntry(import.meta.url, function PaginationDemo(handle: Handle) {
   let page = 5
@@ -23,8 +29,7 @@ export const PaginationDemo = clientEntry(import.meta.url, function PaginationDe
         <p aria-live="polite">
           Showing {first}–{last} of {total} results
         </p>
-        <Pagination
-          aria-label="Results pages"
+        <pagination.Context
           total={total}
           pageSize={pageSize}
           page={page}
@@ -33,30 +38,22 @@ export const PaginationDemo = clientEntry(import.meta.url, function PaginationDe
             handle.update()
           }}
         >
-          {(state) => (
-            <PaginationList>
-              <PaginationItem>
-                <PaginationPrevious>
+          <nav aria-label="Results pages" mix={pagination.root()}>
+            <ul mix={pagination.list()}>
+              <li mix={pagination.item()}>
+                <button mix={pagination.previous()}>
                   <span data-slot="visually-hidden">Previous</span>
-                </PaginationPrevious>
-              </PaginationItem>
-              {state.items.map((item) => (
-                <PaginationItem key={String(item)}>
-                  {typeof item === "number" ? (
-                    <PaginationLink page={item} />
-                  ) : (
-                    <PaginationEllipsis />
-                  )}
-                </PaginationItem>
-              ))}
-              <PaginationItem>
-                <PaginationNext>
+                </button>
+              </li>
+              <Pages />
+              <li mix={pagination.item()}>
+                <button mix={pagination.next()}>
                   <span data-slot="visually-hidden">Next</span>
-                </PaginationNext>
-              </PaginationItem>
-            </PaginationList>
-          )}
-        </Pagination>
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </pagination.Context>
       </div>
     )
   }

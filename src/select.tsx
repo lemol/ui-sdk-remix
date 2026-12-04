@@ -42,7 +42,7 @@ import {
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
-export const select = createMixins(selectPrimitive)
+export const select = createMixins(selectPrimitive, [selectItemIcons, selectSelectAll])
 
 const parts = createParts(select, {
   label: "div",

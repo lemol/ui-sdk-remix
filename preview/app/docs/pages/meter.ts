@@ -8,20 +8,24 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: inline("`format` and `getValueLabel` make the value read as gigabytes, on screen and to screen readers. A meter shows a measurement; for how far a task has gone, use Progress."),
+      description: inline(
+        "`format` and `getValueLabel` on `meter.Context` make the value read as gigabytes, on screen and to screen readers. A small reader writes the value with `meter.read(handle).slotState(\"value\").text`. A meter shows a measurement; for how far a task has gone, use Progress.",
+      ),
       component: MeterDemo,
       file: "meter/basic.tsx",
     },
     {
       title: "Levels",
-      description: inline("Several readings in a stack. Each meter gets a `data-level` the demo computes from its reading, for your styles to color the indicator by."),
+      description: inline(
+        "Several readings in a stack, a `meter.Context` each. Each root element gets a `data-level` the demo computes from its reading, for your styles to color the indicator by.",
+      ),
       component: MeterLevels,
       file: "meter/levels.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Daily quota",
       description:
-        "Usage against a daily quota, with `meter.root()`, `meter.track()` and `meter.indicator()` on your own elements. `meter.read()` in a small reader writes the formatted value, and a `data-level` the demo sets recolors the indicator through `css()`.",
+        "Usage against a daily quota that a button raises. The value on `meter.Context` follows the demo's state, and a `data-level` it sets recolors the indicator through `css()` as the quota fills.",
       component: MeterMixins,
       file: "meter/mixins.tsx",
     },

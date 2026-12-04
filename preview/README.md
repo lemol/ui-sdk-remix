@@ -53,18 +53,26 @@ preview/
 
    ```tsx
    export const SelectDemo = clientEntry(import.meta.url, function SelectDemo(handle: Handle) {
-     return () => <Select>…</Select>
+     return () => (
+       <select.Context>
+         <div mix={select.root()}>…</div>
+       </select.Context>
+     )
    })
    ```
 
-   Import from `ui-sdk-remix/<entry>`, as an app would. The code tab shows
-   the file as it is.
+   Write it the Remix way: the entry's namespace (`select`) on your own
+   elements, its changes heard with `select.onValueChange()`, and state
+   read in a small reader component with `select.read(handle)`. Import from
+   `ui-sdk-remix/<entry>`, as an app would. The code tab shows the file as
+   it is.
 2. Don't style it. Every page loads `@ui-sdk/core/web.css`, core's default
    look, which styles the parts by their `data-slot` and state, as on
    ui-sdk.dev, and draws their chevrons, checks and other icons when a part
    has no icon of its own. Only if a demo needs layout web.css doesn't give
    (a fixed height for a scroll area, say), add a small inline `style`, or
-   `app/demos/public/<slug>/<slug>.css` named by the page's `styles`.
+   `app/demos/public/<slug>/<slug>.css` named by the page's `styles`. State
+   is styled with `css()` from the part's attributes, like `[data-state]`.
 3. Describe the page in `app/docs/pages/<slug>.ts` with `defineDoc()`: its
    examples (the first shows under the title), the parts' composition, keys,
    and notes on what differs from `@ui-sdk/react`.

@@ -38,7 +38,7 @@ import { createContext, createMixins, createParts, PartView, type PartProps } fr
  * mixin on an element you write, and changes are DOM events. The components
  * below are made from it. @stable
  */
-export const combobox = createMixins(comboboxPrimitive)
+export const combobox = createMixins(comboboxPrimitive, [comboboxChips, comboboxCreate, comboboxItemIcons, comboboxSelectAll])
 
 const parts = createParts(combobox, {
   label: "label",

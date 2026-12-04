@@ -384,7 +384,7 @@ export type MergeAttrs = (props: ElementProps, own: Attrs, part: Part) => Elemen
  * bind a second part to an element, like a field's control.
  */
 export function createPartMixin(merge: MergeAttrs, mode: PartMixinMode = {}) {
-  return createMixin<HTMLElement, [part: Part, slotProps?: object], ElementProps>((handle) => {
+  return createMixin<HTMLElement, [part: Part, slotProps?: object], ElementProps>((handle, hostType) => {
   const signal = handle.signal
   let part: Part | undefined
   // A slot's parts share one part when no `id` or `value` tells them apart,
@@ -508,7 +508,7 @@ export function createPartMixin(merge: MergeAttrs, mode: PartMixinMode = {}) {
     const own = partAttrs(next, slotProps)
     shown = own
     const patch = merge(props, own, next)
-    if ("value" in patch && props.value === undefined && editable.has(handle.element as unknown as string)) {
+    if ("value" in patch && props.value === undefined && editable.has(hostType as string) && !fixedValue.has(String(patch.type ?? props.type))) {
       // Core's `value` on a text control is its default: core writes the live
       // value itself. As Remix's `value` it would control the field, putting it
       // back after every keystroke, so it goes in as `defaultValue`.
@@ -541,11 +541,17 @@ export function createPartMixin(merge: MergeAttrs, mode: PartMixinMode = {}) {
 export type PartMixinMode = { absent?: "hidden" }
 
 const editable = new Set(["input", "textarea"])
+/** Inputs whose `value` is what they submit, not text being edited: it stays `value`. */
+const fixedValue = new Set(["checkbox", "radio", "hidden", "submit", "button", "reset", "image", "file"])
 
 const partMixinFactory = createPartMixin((props, own) => hostPatch(props, own))
 
 /** The part mixin a slot mixin applies: absent parts stay, hidden. */
-const placedPartMixin = createPartMixin((props, own) => hostPatch(props, own), { absent: "hidden" })
+// The app wrote the element, so its `type`, like a form's `type="submit"`, wins over the part's default.
+const placedPartMixin = createPartMixin(
+  (props, own) => hostPatch(props, props.type != null && own.type !== undefined ? { ...own, type: undefined } : own),
+  { absent: "hidden" },
+)
 
 /**
  * Makes the element it's mixed into a part: renders the part's attributes,
@@ -1848,7 +1854,7 @@ export function createMixins<P extends Primitive, const E extends readonly Exten
  * `createMixins`, and each of their slots gets a mixin and a Context, which
  * install the extension on the instance as they're used, as the components do.
  */
-export type Extension = { readonly slots: Readonly<Record<string, { readonly props?: Readonly<Record<string, unknown>> }>> }
+export type Extension = { readonly slots: Readonly<Record<string, object>> }
 
 /** The mixins and Contexts of extensions' slots. Their props aren't typed: pass what core's slot takes. */
 export type ExtensionMixins<E extends readonly Extension[]> = {
@@ -1886,7 +1892,8 @@ function addExtension(mixins: Mixins<any>, extension: Extension) {
   done.add(extension)
   const kit = kits.get(mixins)!
   for (const [slot, definition] of Object.entries(extension.slots)) {
-    addSlot(mixins as unknown as Record<string, unknown>, kit, slot, (definition.props ?? {}) as Record<string, PropSpec>, extension)
+    const own = ((definition as { props?: Record<string, PropSpec> }).props ?? {}) as Record<string, PropSpec>
+    addSlot(mixins as unknown as Record<string, unknown>, kit, slot, own, extension)
   }
 }
 

@@ -7,20 +7,22 @@ export default defineDoc({
   examples: [
     {
       title: "Basic",
-      description: "One plan at a time, always in view. The listbox is one Tab stop; the arrow keys move between plans and choose one.",
+      description:
+        "One plan at a time, always in view, controlled through `listbox.Context`'s `value` and `onValueChange`. Each plan is a `listbox.ItemContext` around your own markup. The listbox is one Tab stop; the arrow keys move between plans and choose one, and `listbox.formInput()` submits the plan.",
       component: ListboxDemo,
       file: "listbox/basic.tsx",
     },
     {
       title: "Multiple, in groups",
-      description: "With multiple, a press toggles an item. Shift with an arrow key, or a Shift-click, chooses a range.",
+      description:
+        "With `multiple`, a press toggles an item. Shift with an arrow key, or a Shift-click, chooses a range. Groups are `listbox.GroupContext`s, and a reader writes a `listbox.valueInput()` per chosen value for the form.",
       component: ListboxMultiple,
       file: "listbox/multiple.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Sort order, with icons",
       description:
-        "Your own elements under `listbox.Context`, grouped with `listbox.GroupContext` that each group label reads, items in `listbox.ItemContext`. `listbox.onValueChange` reports the value and the reason, and `listbox.formInput()` submits it.",
+        "Groups apart by a `listbox.separator()`, each item with a `listbox.itemIcon()`. A `listbox.onValueChange` listener reports the value and the reason it changed.",
       component: ListboxMixins,
       file: "listbox/mixins.tsx",
     },

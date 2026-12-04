@@ -5,17 +5,23 @@ import { defineDoc } from "../types.ts"
 
 export default defineDoc({
   examples: [
-    { title: "Basic", component: SegmentedControlDemo, file: "segmented-control/basic.tsx" },
+    {
+      title: "Basic",
+      description:
+        "A button made a segment by `segmentedControl.item()` in its `segmentedControl.ItemContext`, with a native radio after it for forms, and an indicator that slides to the selected one. The value is controlled through `segmentedControl.onValueChange()`.",
+      component: SegmentedControlDemo,
+      file: "segmented-control/basic.tsx",
+    },
     {
       title: "A disabled item",
-      description: "Uncontrolled with defaultValue. A disabled item is skipped by the arrow keys.",
+      description: "Uncontrolled with defaultValue. An item disabled through its `segmentedControl.ItemContext` is skipped by the arrow keys.",
       component: SegmentedControlBilling,
       file: "segmented-control/billing.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Density, with an indicator that follows the pointer",
       description:
-        "Buttons made segments by `segmentedControl.item({ value })`, each followed by its native `segmentedControl.input()`, and an indicator that follows the pointer with `segmentedControl.indicator({ followHover: true })`. `segmentedControl.onValueChange()` sets the list's density.",
+        "`segmentedControl.indicator({ followHover: true })` slides under the segment the pointer is over, and back to the selected one. `segmentedControl.onValueChange()` sets the list's density.",
       component: SegmentedControlMixins,
       file: "segmented-control/mixins.tsx",
     },

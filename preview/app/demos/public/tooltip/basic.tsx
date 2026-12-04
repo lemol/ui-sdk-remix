@@ -1,5 +1,5 @@
 import { clientEntry } from "remix/component"
-import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "ui-sdk-remix/tooltip"
+import { tooltip } from "ui-sdk-remix/tooltip"
 
 const actions = [
   { label: "Bold", path: "M5 3h4.5a2.5 2.5 0 0 1 0 5H5zM5 8h5a2.5 2.5 0 0 1 0 5H5z" },
@@ -11,17 +11,17 @@ export const TooltipDemo = clientEntry(import.meta.url, function TooltipDemo() {
   return () => (
     <div style={{ display: "flex", gap: "0.25rem" }}>
       {actions.map((action) => (
-        <Tooltip key={action.label}>
-          <TooltipTrigger>
+        <tooltip.Context key={action.label}>
+          <button mix={tooltip.trigger()}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d={action.path} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
             </svg>
-          </TooltipTrigger>
-          <TooltipContent sideOffset={6}>
-            <TooltipArrow />
+          </button>
+          <div mix={tooltip.content({ sideOffset: 6 })}>
+            <div mix={tooltip.arrow()} />
             {action.label}
-          </TooltipContent>
-        </Tooltip>
+          </div>
+        </tooltip.Context>
       ))}
     </div>
   )

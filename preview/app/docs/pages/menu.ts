@@ -8,14 +8,14 @@ export default defineDoc({
     { title: "Basic", component: MenuDemo, file: "menu/basic.tsx" },
     {
       title: "Context menu",
-      description: "A MenuContextTrigger opens the menu at the pointer on a right-click or long press.",
+      description: "`menu.contextTrigger()` on an area opens the menu at the pointer on a right-click or long press.",
       component: MenuContext,
       file: "menu/context.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Row actions",
       description:
-        "A row's actions menu written with mixins: `menu.item()`, `menu.group()` and `menu.groupLabel()`, a `menu.checkboxItem()` and a `menu.radioGroup()` of `menu.radioItem()`s with empty `menu.itemIndicator()`s, and `menu.shortcut()`, whose keys a reader formats from `menu.read(handle).state.apple`. `menu.onCheckedChange()` and `menu.onValueChange()` update the row; the root's `onAction` reports the rest.",
+        "A row's actions: `menu.group()` and `menu.groupLabel()`, a starred `menu.checkboxItem()` and a `menu.radioGroup()`, whose `menu.onCheckedChange()` and `menu.onValueChange()` events update the row as they bubble from its trigger.",
       component: MenuMixins,
       file: "menu/mixins.tsx",
     },

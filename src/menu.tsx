@@ -423,4 +423,6 @@ function renderItems(items: MenuData): RemixNode {
 }
 
 export { createMenuController } from "@ui-sdk/core/menu"
+/** A shortcut's keys as this platform writes them, like ⌘T on a Mac: for an item's `menu.shortcut()`. @stable */
+export { formatShortcut } from "@ui-sdk/core"
 export type * from "@ui-sdk/core/menu"

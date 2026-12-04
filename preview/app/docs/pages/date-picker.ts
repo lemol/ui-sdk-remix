@@ -5,18 +5,24 @@ import { defineDoc } from "../types.ts"
 
 export default defineDoc({
   examples: [
-    { title: "Basic", component: DatePickerDemo, file: "date-picker/basic.tsx" },
+    {
+      title: "Basic",
+      description:
+        "Your own input, trigger and popup mixed with `datePicker.input()`, `datePicker.trigger()` and `datePicker.content()`. The popup's grid is rendered by a `datePicker.read()` reader, with a `datePicker.day({ value })` cell per date. In a field, `field.control()` goes before `datePicker.input()`, and `datePicker.hint()` shows the format to type.",
+      component: DatePickerDemo,
+      file: "date-picker/basic.tsx",
+    },
     {
       title: "Range with presets",
       description:
-        "With mode=\"range\" there's an input for each end, and startName and endName submit them as two fields. DatePickerPreset picks a ready-made range.",
+        "With `mode=\"range\"` there's an input for each end, `datePicker.input({ id: \"start\" })` and `datePicker.input({ end: true, id: \"end\" })`, and `startName` and `endName` submit them as two fields through two hidden inputs. `datePicker.preset({ value })` picks a ready-made range.",
       component: DatePickerRange,
       file: "date-picker/range.tsx",
     },
     {
-      title: "The Remix way: mixins",
+      title: "Reminder, with shortcuts",
       description:
-        "A reminder date on your own input, buttons, hint and popup, mixed with `datePicker.input()`, `datePicker.clear()`, `datePicker.trigger()` and `datePicker.content()`. The popup adds `datePicker.preset()` shortcuts above a grid a `datePicker.read()` reader renders, and `datePicker.onValueChange` and `datePicker.onOpenChange` report back.",
+        "A single date from today on: `datePicker.preset()` shortcuts above the grid, a `datePicker.clear()` button in the field, and `datePicker.onValueChange` and `datePicker.onOpenChange` reporting back.",
       component: DatePickerMixins,
       file: "date-picker/mixins.tsx",
     },
@@ -39,6 +45,6 @@ export default defineDoc({
   ],
   notes: [
     "The content renders where you write it and opens in the browser's top layer, so no portal is needed; pass `container` to render it elsewhere.",
-    "The calendar's parts come from the same entry, so a picker needs only `ui-sdk-remix/date-picker`.",
+    "The calendar's slots are the picker's own, `datePicker.grid()`, `datePicker.day()` and the rest, so a picker needs only `ui-sdk-remix/date-picker`.",
   ],
 })

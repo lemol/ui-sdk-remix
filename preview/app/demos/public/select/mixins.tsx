@@ -20,7 +20,7 @@ export const SelectMixins = clientEntry(import.meta.url, function SelectMixins(h
   let size = "m"
 
   return () => (
-    <select.Context name="size" defaultValue="m">
+    <select.Context name="size" defaultValue="m" items={sizes}>
       <div
         mix={[
           select.root(),

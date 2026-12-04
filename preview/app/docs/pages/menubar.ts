@@ -6,9 +6,9 @@ export default defineDoc({
   examples: [
     { title: "Basic", component: MenubarDemo, file: "menubar/basic.tsx" },
     {
-      title: "The Remix way: mixins",
+      title: "Which menu is open",
       description:
-        "A `menubar.root()` around menus written as `menu.Context`, `menu.trigger()` and `menu.item()`. Each menu joins the bar through core's `menubar` option, given the api a reader gets from `menubar.read(handle)`, and `menu.onOpenChange()` on the bar hears every menu open and close.",
+        "`menu.onOpenChange()` on `menubar.root()` hears every menu of the bar open and close, since each menu's events bubble from its trigger.",
       component: MenubarMixins,
       file: "menubar/mixins.tsx",
     },
@@ -26,5 +26,6 @@ export default defineDoc({
     ["Enter Space ArrowDown", "Opens the focused menu."],
     ["Escape", "Closes the open menu."],
   ],
-  notes: "Each menu in a menubar is a Menu from ui-sdk-remix/menu, with all its parts.",
+  notes:
+    "Each menu in a menubar is a `menu.Context` with all its parts. It joins the bar through core's `menubar` option, given the api a reader gets from `menubar.read(handle)`.",
 })

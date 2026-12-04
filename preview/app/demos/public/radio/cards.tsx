@@ -1,5 +1,5 @@
 import { clientEntry, type Handle } from "remix/component"
-import { Radio, RadioGroup, RadioIndicator } from "ui-sdk-remix/radio"
+import { radioGroup } from "ui-sdk-remix/radio"
 
 const plans = [
   { value: "hobby", name: "Hobby", price: "Free", detail: "For personal projects" },
@@ -10,28 +10,34 @@ const plans = [
 export const RadioCards = clientEntry(import.meta.url, function RadioCards(handle: Handle) {
   let plan = "pro"
   return () => (
-    <RadioGroup
-      name="plan"
-      aria-label="Plan"
-      style={{ gap: "1rem", width: "min(100%, 20rem)" }}
-      value={plan}
-      onValueChange={(value) => {
-        plan = value as string
-        handle.update()
-      }}
-    >
-      {plans.map((option) => (
-        <label key={option.value}>
-          <span style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-            <span>{option.name}</span>
-            <span>{option.detail}</span>
-          </span>
-          <span>{option.price}</span>
-          <Radio value={option.value} disabled={option.disabled}>
-            <RadioIndicator />
-          </Radio>
-        </label>
-      ))}
-    </RadioGroup>
+    <radioGroup.Context name="plan" value={plan}>
+      <div
+        aria-label="Plan"
+        style={{ gap: "1rem", width: "min(100%, 20rem)" }}
+        mix={[
+          radioGroup.group(),
+          radioGroup.onValueChange((event) => {
+            plan = event.value as string
+            handle.update()
+          }),
+        ]}
+      >
+        {plans.map((option) => (
+          <radioGroup.RootContext key={option.value} value={option.value} disabled={option.disabled}>
+            <label>
+              <span style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+                <span>{option.name}</span>
+                <span>{option.detail}</span>
+              </span>
+              <span>{option.price}</span>
+              <button mix={radioGroup.root()}>
+                <span mix={radioGroup.indicator()} />
+              </button>
+              <input mix={radioGroup.input({ value: option.value, disabled: option.disabled })} />
+            </label>
+          </radioGroup.RootContext>
+        ))}
+      </div>
+    </radioGroup.Context>
   )
 })
