@@ -1,6 +1,13 @@
-import { drawer } from "@ui-sdk/core/drawer"
+import { drawer as drawerPrimitive } from "@ui-sdk/core/drawer"
 import { sheetContent, shortcutParts } from "./internal/menus-popup.tsx"
-import { createParts } from "./primitive.tsx"
+import { createMixins, createParts } from "./primitive.tsx"
+
+/**
+ * The drawer, the Remix way: `drawer.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const drawer = createMixins(drawerPrimitive)
 
 const parts = createParts(drawer, {
   trigger: "button",
@@ -14,7 +21,7 @@ const parts = createParts(drawer, {
   shortcut: "span",
 })
 
-const shortcuts = shortcutParts(drawer, "Drawer", parts.Trigger)
+const shortcuts = shortcutParts(drawerPrimitive, "Drawer", parts.Trigger)
 
 /**
  * A panel that slides in from an edge of the screen, and can be swiped
@@ -28,7 +35,7 @@ export const DrawerTrigger = shortcuts.Trigger as typeof parts.Trigger
 /** The layer behind the drawer. @stable */
 export const DrawerBackdrop = parts.Backdrop
 /** The drawer itself, which scrolls in a viewport of its own. @stable */
-export const DrawerContent = sheetContent(drawer, parts.Content) as typeof parts.Content
+export const DrawerContent = sheetContent(drawerPrimitive, parts.Content) as typeof parts.Content
 /** A grip to drag the drawer by, and a button that steps it between snap points. @stable */
 export const DrawerHandle = parts.Handle
 /** The drawer's title, which names it. @stable */

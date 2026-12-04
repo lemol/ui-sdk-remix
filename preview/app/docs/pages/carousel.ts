@@ -1,3 +1,4 @@
+import { CarouselMixins } from "../../demos/public/carousel/mixins.tsx"
 import { CarouselAutoplay } from "../../demos/public/carousel/autoplay.tsx"
 import { CarouselDemo } from "../../demos/public/carousel/basic.tsx"
 import { inline } from "../../ui/inline.tsx"
@@ -20,6 +21,13 @@ export default defineDoc({
       ),
       component: CarouselAutoplay,
       file: "carousel/autoplay.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A reading list two books a page, on your own `section`, `article`s and buttons mixed with `carousel.viewport()`, `carousel.item()`, `carousel.previous()` and `carousel.next()`. Readers made with `carousel.read()` show the page and a `carousel.indicator()` per page, and `carousel.onPageChange` reports each turn.",
+      component: CarouselMixins,
+      file: "carousel/mixins.tsx",
     },
   ],
   composition: `<Carousel>

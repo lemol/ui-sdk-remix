@@ -1,8 +1,15 @@
-import { input as inputPrimitive, inputGroup, type InputOptions } from "@ui-sdk/core/input"
+import { input as inputPrimitive, inputGroup as inputGroupPrimitive, type InputOptions } from "@ui-sdk/core/input"
 import type { Handle } from "remix/component"
 import { useFieldControl } from "./internal/field-context.ts"
 import { controlProps, elementProps } from "./internal/text-control.ts"
-import { createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+
+/**
+ * The input, the Remix way: `input.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below render the same behavior. @stable
+ */
+export const input = createMixins(inputPrimitive)
 
 export type InputProps = InputOptions & PartProps<"input">
 
@@ -26,11 +33,18 @@ export function Input(handle: Handle<InputProps>) {
   }
 }
 
+/**
+ * The input group, the Remix way: `inputGroup.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const inputGroup = createMixins(inputGroupPrimitive)
+
 const parts = createParts(inputGroup, { clear: "button" })
 
 /** An input with addons, like an icon or a clear button. @stable */
 export function InputGroup(handle: Handle<{ debug?: boolean } & PartProps<"div">>) {
-  const group = usePrimitive(handle, inputGroup, () => ({ debug: handle.props.debug }))
+  const group = usePrimitive(handle, inputGroupPrimitive, () => ({ debug: handle.props.debug }))
   const root = usePart(handle, group, "group", "div")
   return () => {
     const { debug: _debug, ...props } = handle.props

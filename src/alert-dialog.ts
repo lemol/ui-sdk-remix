@@ -8,6 +8,7 @@ export {
   AlertDialogShortcut,
   AlertDialogTitle,
   AlertDialogTrigger,
+  alertDialog,
 } from "./dialog.ts"
 export { confirm, createAlertDialogController, createConfirm } from "@ui-sdk/core/alert-dialog"
 export type * from "@ui-sdk/core/alert-dialog"

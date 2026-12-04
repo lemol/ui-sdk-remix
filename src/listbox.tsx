@@ -3,9 +3,16 @@ import type { Handle, RemixNode } from "remix/component"
 import { FieldContext, useFieldControl, withMix } from "./internal/field-context.ts"
 import { FormInputs } from "./internal/lists.tsx"
 import { listItemsComponent, optionsOf } from "./internal/lists-parts.tsx"
-import { createParts, provideController, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createMixins, createParts, provideController, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
-const parts = createParts(listboxPrimitive, {
+/**
+ * The listbox, the Remix way: `listbox.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const listbox = createMixins(listboxPrimitive)
+
+const parts = createParts(listbox, {
   item: "div",
   "item-indicator": "span",
   "item-icon": "span",

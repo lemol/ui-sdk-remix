@@ -1,3 +1,4 @@
+import { InputMixins } from "../../demos/public/input/mixins.tsx"
 import { jsx } from "remix/component/jsx-runtime"
 import { InputDemo } from "../../demos/public/input/basic.tsx"
 import { InputControlled } from "../../demos/public/input/controlled.tsx"
@@ -17,6 +18,13 @@ export default defineDoc({
         "Pass value and change it from onValueChange to control the text. Here it keeps lowercase letters, digits and dashes.",
       component: InputControlled,
       file: "input/controlled.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "An input made by `input.root()` inside a group made by `inputGroup.group()`, whose `inputGroup.clear()` button shows while there's text. `input.onValueChange()` reports each change and its reason.",
+      component: InputMixins,
+      file: "input/mixins.tsx",
     },
   ],
   composition: `<InputGroup>

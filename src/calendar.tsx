@@ -14,7 +14,14 @@ import { schemaOf } from "@ui-sdk/core/renderer"
 import type { Handle, RemixNode } from "remix/component"
 import { CalendarContext, GridContext, useCalendar, useGrid } from "./internal/inputs-calendar.ts"
 import { defaultValueMixin, splitOptions } from "./internal/inputs-shared.tsx"
-import { PartView, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createMixins, PartView, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+
+/**
+ * The calendar, the Remix way: `calendar.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below render the same behavior. @stable
+ */
+export const calendar = createMixins(calendarPrimitive)
 
 const optionKeys = Object.keys(schemaOf(calendarPrimitive).options)
 

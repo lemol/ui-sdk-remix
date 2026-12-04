@@ -1,3 +1,4 @@
+import { ResizableMixins } from "../../demos/public/resizable/mixins.tsx"
 import { ResizableDemo } from "../../demos/public/resizable/basic.tsx"
 import { ResizableCollapsible } from "../../demos/public/resizable/collapsible.tsx"
 import { inline } from "../../ui/inline.tsx"
@@ -16,6 +17,13 @@ export default defineDoc({
       description: inline("A `collapsible` panel folds to its `collapsedSize` when dragged past half its minimum, or with Enter on its handle. `onLayoutChange` reports the sizes."),
       component: ResizableCollapsible,
       file: "resizable/collapsible.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A mail layout whose folders panel, `resizable.panel({ id, collapsible: true })`, folds away from its handle or from a button that calls a controller passed to `resizable.Context`. The button reads the panel's `collapsed` with `resizable.read()`, and `resizable.onLayoutCommit()` reports the layout once a drag, a key press or a fold ends.",
+      component: ResizableMixins,
+      file: "resizable/mixins.tsx",
     },
   ],
   composition: `<Resizable>

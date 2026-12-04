@@ -1,3 +1,4 @@
+import { FieldMixins } from "../../demos/public/field/mixins.tsx"
 import { FieldDemo } from "../../demos/public/field/basic.tsx"
 import { FieldSetDemo } from "../../demos/public/field/fieldset.tsx"
 import { jsx } from "remix/component/jsx-runtime"
@@ -18,6 +19,13 @@ export default defineDoc({
         "A FieldSet disables every field inside it, and FieldGroup lays out fields that belong together. Turn the switch off to edit the address.",
       component: FieldSetDemo,
       file: "field/fieldset.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "Your own label, input and messages made the field's parts by `field.label()`, `field.control()`, `field.description()` and `field.error({ match })`, linked and shown once a submit finds the input invalid. The input is also `input.root()`, as `<Input>` is inside a `<Field>`, and one error reads the browser's message through `field.read()`.",
+      component: FieldMixins,
+      file: "field/mixins.tsx",
     },
   ],
   composition: `<FieldSet>

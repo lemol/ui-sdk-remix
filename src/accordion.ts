@@ -1,5 +1,12 @@
-import { accordion } from "@ui-sdk/core/accordion"
-import { createParts } from "./primitive.tsx"
+import { accordion as accordionPrimitive } from "@ui-sdk/core/accordion"
+import { createMixins, createParts } from "./primitive.tsx"
+
+/**
+ * The accordion, the Remix way: `accordion.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const accordion = createMixins(accordionPrimitive)
 
 const parts = createParts(accordion, {
   root: "div",

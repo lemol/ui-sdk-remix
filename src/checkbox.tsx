@@ -1,9 +1,16 @@
 import type { StateOf } from "@ui-sdk/core"
-import { checkbox, checkboxGroup, type CheckboxGroupOptions } from "@ui-sdk/core/checkbox"
+import { checkbox as checkboxPrimitive, checkboxGroup, type CheckboxGroupOptions } from "@ui-sdk/core/checkbox"
 import type { Handle } from "remix/component"
 import { FieldContext, joinField, withMix, type FieldScope } from "./internal/field-context.ts"
 import { groupReader, renderWith } from "./internal/form-controls-shared.tsx"
-import { createContext, createParts, usePart, usePrimitive, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
+import { createContext, createMixins, createParts, usePart, usePrimitive, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
+
+/**
+ * The checkbox, the Remix way: `checkbox.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const checkbox = createMixins(checkboxPrimitive)
 
 const parts = createParts(checkbox, { root: "button", indicator: "span" })
 
@@ -12,7 +19,7 @@ const GroupContext = createContext<PrimitiveHandle<typeof checkboxGroup> | null>
 const GroupFieldContext = createContext<FieldScope | null>("UiSdkCheckboxGroupField")
 
 function CheckboxInput(handle: Handle) {
-  const input = usePart(handle, checkbox, "input", "input")
+  const input = usePart(handle, checkboxPrimitive, "input", "input")
   return () => input.render({})
 }
 

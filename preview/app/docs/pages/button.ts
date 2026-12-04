@@ -1,3 +1,4 @@
+import { ButtonMixins } from "../../demos/public/button/mixins.tsx"
 import { ButtonDemo } from "../../demos/public/button/basic.tsx"
 import { ButtonVariants } from "../../demos/public/button/variants.tsx"
 import { defineDoc } from "../types.ts"
@@ -16,6 +17,13 @@ export default defineDoc({
         "Styling is yours: here a data-variant attribute picks the look. With focusableWhenDisabled, a disabled button stays in the Tab order, so its title can still explain why.",
       component: ButtonVariants,
       file: "button/variants.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "`button.root()` on your own `button`, with the `action` given to `button.Context`. Readers made with `button.read()` show its pending and error state, and `[data-pending]` styles it while the action runs.",
+      component: ButtonMixins,
+      file: "button/mixins.tsx",
     },
   ],
   composition: `<Button action={…}>Save</Button>`,

@@ -17,9 +17,16 @@ import {
   listList,
   listRoot,
 } from "./internal/lists-parts.tsx"
-import { createParts, type PartProps } from "./primitive.tsx"
+import { createMixins, createParts, type PartProps } from "./primitive.tsx"
 
-const parts = createParts(autocompletePrimitive, {
+/**
+ * The autocomplete, the Remix way: `autocomplete.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const autocomplete = createMixins(autocompletePrimitive)
+
+const parts = createParts(autocomplete, {
   label: "label",
   trigger: "button",
   clear: "button",

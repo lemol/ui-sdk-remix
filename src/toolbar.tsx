@@ -1,8 +1,15 @@
 import type { OptionsOf } from "@ui-sdk/core"
-import { toolbar, type ToolbarGroupState } from "@ui-sdk/core/toolbar"
+import { toolbar as toolbarPrimitive, type ToolbarGroupState } from "@ui-sdk/core/toolbar"
 import type { Handle, RemixNode } from "remix/component"
 import { ToolbarContext, ToolbarGroupContext } from "./internal/menus-context.ts"
-import { createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+
+/**
+ * The toolbar, the Remix way: `toolbar.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const toolbar = createMixins(toolbarPrimitive)
 
 const parts = createParts(toolbar, {
   button: "button",
@@ -12,7 +19,7 @@ const parts = createParts(toolbar, {
   separator: "div",
 })
 
-export type ToolbarProps = OptionsOf<typeof toolbar> & PartProps<"div">
+export type ToolbarProps = OptionsOf<typeof toolbarPrimitive> & PartProps<"div">
 
 /**
  * A row of controls with one tab stop: arrow keys move focus between its
@@ -20,7 +27,7 @@ export type ToolbarProps = OptionsOf<typeof toolbar> & PartProps<"div">
  * @stable
  */
 export function Toolbar(handle: Handle<ToolbarProps>) {
-  const owner = usePrimitive(handle, toolbar, () => {
+  const owner = usePrimitive(handle, toolbarPrimitive, () => {
     const { orientation, loop, disabled, controller, debug } = handle.props
     return { orientation, loop, disabled, controller, debug }
   })

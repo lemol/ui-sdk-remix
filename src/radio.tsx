@@ -1,16 +1,23 @@
 import type { StateOf } from "@ui-sdk/core"
-import { radioGroup, type RadioGroupOptions } from "@ui-sdk/core/radio"
+import { radioGroup as radioGroupPrimitive, type RadioGroupOptions } from "@ui-sdk/core/radio"
 import type { ElementProps, Handle, RemixNode } from "remix/component"
 import { FieldContext, joinField, withMix, type FieldScope } from "./internal/field-context.ts"
 import { renderWith } from "./internal/form-controls-shared.tsx"
-import { createContext, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createContext, createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+
+/**
+ * The radio group, the Remix way: `radioGroup.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const radioGroup = createMixins(radioGroupPrimitive)
 
 const parts = createParts(radioGroup, { indicator: "span" })
 
 /** The field around a radio group, which its radios don't join themselves. */
 const GroupFieldContext = createContext<FieldScope | null>("UiSdkRadioGroupField")
 
-export type RadioGroupProps = RadioGroupOptions & PartProps<"div", StateOf<typeof radioGroup, "group">>
+export type RadioGroupProps = RadioGroupOptions & PartProps<"div", StateOf<typeof radioGroupPrimitive, "group">>
 
 /**
  * Radios that share one value, moved between with the arrow keys. Inside a
@@ -18,7 +25,7 @@ export type RadioGroupProps = RadioGroupOptions & PartProps<"div", StateOf<typeo
  * @stable
  */
 export function RadioGroup(handle: Handle<RadioGroupProps>) {
-  const group = usePrimitive(handle, radioGroup, () => {
+  const group = usePrimitive(handle, radioGroupPrimitive, () => {
     const field = FieldContext.get(handle) ?? null
     const p = handle.props
     return {
@@ -63,12 +70,12 @@ export function RadioGroup(handle: Handle<RadioGroupProps>) {
 }
 
 function RadioInput(handle: Handle<{ value: string; disabled?: boolean }>) {
-  const input = usePart(handle, radioGroup, "input", "input")
+  const input = usePart(handle, radioGroupPrimitive, "input", "input")
   return () => input.render({ value: handle.props.value, disabled: handle.props.disabled })
 }
 
 export type RadioProps = { value: string; disabled?: boolean } & Omit<
-  PartProps<"button", StateOf<typeof radioGroup, "root">>,
+  PartProps<"button", StateOf<typeof radioGroupPrimitive, "root">>,
   "value" | "disabled"
 >
 
@@ -78,7 +85,7 @@ export type RadioProps = { value: string; disabled?: boolean } & Omit<
  * @stable
  */
 export function Radio(handle: Handle<RadioProps>) {
-  const radio = usePart(handle, radioGroup, "root", "button")
+  const radio = usePart(handle, radioGroupPrimitive, "root", "button")
   return () => {
     const nearest = FieldContext.get(handle) ?? null
     const groupField = GroupFieldContext.get(handle) ?? null

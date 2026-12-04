@@ -1,6 +1,13 @@
-import { scrollArea } from "@ui-sdk/core/scroll-area"
+import { scrollArea as scrollAreaPrimitive } from "@ui-sdk/core/scroll-area"
 import type { Handle } from "remix/component"
-import { createContext, createParts, usePart, type PartProps } from "./primitive.tsx"
+import { createContext, createMixins, createParts, usePart, type PartProps } from "./primitive.tsx"
+
+/**
+ * The scroll area, the Remix way: `scrollArea.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const scrollArea = createMixins(scrollAreaPrimitive)
 
 const parts = createParts(scrollArea, {
   root: "div",
@@ -27,7 +34,7 @@ export const ScrollAreaContent = parts.Content
 
 /** A scrollbar for one axis, `vertical` unless given `orientation`. @stable */
 export function ScrollAreaScrollbar(handle: Handle<PartProps<"div"> & { orientation?: Orientation }>) {
-  const scrollbar = usePart(handle, scrollArea, "scrollbar", "div")
+  const scrollbar = usePart(handle, scrollAreaPrimitive, "scrollbar", "div")
   return () => {
     const { orientation = "vertical", ...props } = handle.props
     return (
@@ -40,7 +47,7 @@ export function ScrollAreaScrollbar(handle: Handle<PartProps<"div"> & { orientat
 
 /** The scrollbar's thumb, sized and placed by the scroll position. @stable */
 export function ScrollAreaThumb(handle: Handle<PartProps<"div">>) {
-  const thumb = usePart(handle, scrollArea, "thumb", "div")
+  const thumb = usePart(handle, scrollAreaPrimitive, "thumb", "div")
   return () => {
     const orientation = OrientationContext.get(handle) ?? "vertical"
     return thumb.render({ id: orientation, orientation } as never, handle.props as never)

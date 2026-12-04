@@ -1,3 +1,4 @@
+import { RatingMixins } from "../../demos/public/rating/mixins.tsx"
 import { RatingDemo } from "../../demos/public/rating/basic.tsx"
 import { RatingHalf } from "../../demos/public/rating/half.tsx"
 import { defineDoc } from "../types.ts"
@@ -15,6 +16,13 @@ export default defineDoc({
       description: "With step={0.5}, each star holds two radios. readOnly shows the score as an image.",
       component: RatingHalf,
       file: "rating/half.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "Each star is a span made by `rating.item({ index })`, holding the radio and native input that choose it. A reader component calls `rating.read(handle).slotState(\"root\")` to name the score under the pointer, and `rating.onValueChange()` reports each change, including clearing it with `deselectable`.",
+      component: RatingMixins,
+      file: "rating/mixins.tsx",
     },
   ],
   composition: `<Rating>

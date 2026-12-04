@@ -29,7 +29,7 @@ import {
 } from "./internal/lists-parts.tsx"
 import {
   controllerTarget,
-  createParts,
+  createMixins, createParts,
   HandleScope,
   nearest,
   PartView,
@@ -37,7 +37,14 @@ import {
   type PartProps,
 } from "./primitive.tsx"
 
-const parts = createParts(selectPrimitive, {
+/**
+ * The select, the Remix way: `select.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const select = createMixins(selectPrimitive)
+
+const parts = createParts(select, {
   label: "div",
   input: "input",
   status: "div",

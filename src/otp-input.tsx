@@ -1,10 +1,17 @@
 import type { StateOf } from "@ui-sdk/core"
-import { otpInput } from "@ui-sdk/core/otp-input"
+import { otpInput as otpInputPrimitive } from "@ui-sdk/core/otp-input"
 import type { Handle } from "remix/component"
 import { useFieldControl } from "./internal/field-context.ts"
 import { useEditableInput } from "./internal/form-controls-input.tsx"
 import { withAfter } from "./internal/form-controls-shared.tsx"
-import { createParts, usePart, type PartProps } from "./primitive.tsx"
+import { createMixins, createParts, usePart, type PartProps } from "./primitive.tsx"
+
+/**
+ * The OTP input, the Remix way: `otpInput.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const otpInput = createMixins(otpInputPrimitive)
 
 const parts = createParts(otpInput, { root: "div", group: "div", separator: "div" })
 
@@ -19,7 +26,7 @@ type ControlProps = {
 
 /** The one native input that holds the code, laid over the slots. */
 function OTPInputControl(handle: Handle<ControlProps>) {
-  const control = useEditableInput(handle, otpInput, "control", "OTPInputControl")
+  const control = useEditableInput(handle, otpInputPrimitive, "control", "OTPInputControl")
   return () => {
     const field = useFieldControl(handle)
     return control.render({}, handle.props, [field?.mix(handle.props)])
@@ -73,13 +80,13 @@ export function OTPInput(handle: Handle<OTPInputProps>) {
 /** Groups slots, like the two halves of a code. @stable */
 export const OTPInputGroup = parts.Group
 
-const char = (state: StateOf<typeof otpInput, "slot">) => state.char
+const char = (state: StateOf<typeof otpInputPrimitive, "slot">) => state.char
 
 /** One character's slot, at `index`. Its children default to the character. @stable */
 export function OTPInputSlot(
-  handle: Handle<{ index: number } & PartProps<"div", StateOf<typeof otpInput, "slot">>>,
+  handle: Handle<{ index: number } & PartProps<"div", StateOf<typeof otpInputPrimitive, "slot">>>,
 ) {
-  const slot = usePart(handle, otpInput, "slot", "div")
+  const slot = usePart(handle, otpInputPrimitive, "slot", "div")
   return () => {
     const { index, children = char, ...props } = handle.props
     return slot.render({ index, id: String(index) } as never, { ...props, children } as never)

@@ -1,3 +1,4 @@
+import { CalendarMixins } from "../../demos/public/calendar/mixins.tsx"
 import { CalendarDemo } from "../../demos/public/calendar/basic.tsx"
 import { CalendarRange } from "../../demos/public/calendar/range.tsx"
 import { defineDoc } from "../types.ts"
@@ -10,6 +11,13 @@ export default defineDoc({
       description: "With mode=\"range\", the first press picks the start and the second the end, previewed on hover. months={2} shows two grids, each given its offset.",
       component: CalendarRange,
       file: "calendar/range.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A multiple-date calendar built from your own `table`, `select`s and buttons: `calendar.monthSelect()` and `calendar.yearSelect()` jump months, a reader made with `calendar.read()` renders the grid's weeks with `calendar.day()` cells, and `calendar.onValueChange` lists the days picked.",
+      component: CalendarMixins,
+      file: "calendar/mixins.tsx",
     },
   ],
   composition: `<Calendar>

@@ -169,16 +169,22 @@ type ComponentPageProps = {
   entry: CatalogEntry
   doc: ComponentDoc | undefined
   api: ApiReference | undefined
+  /** The composition written with the entry's mixins, when every part in it has one. */
+  mixins: string | undefined
   examples: LoadedExample[]
   pager: { previous?: CatalogEntry; next?: CatalogEntry }
 }
 
 export function ComponentPage(handle: Handle<ComponentPageProps>) {
   return () => {
-    const { entry, doc, api, examples, pager } = handle.props
+    const { entry, doc, api, mixins, examples, pager } = handle.props
     const [first, ...rest] = examples
     const imports = api?.components ?? []
     const usage = `import {\n${imports.map((name) => `  ${name},`).join("\n")}\n} from "ui-sdk-remix/${entry.slug}"`
+    // The entry's own namespace first, like `dialog` before `alertDialog`.
+    const own = entry.slug.replace(/-(\w)/g, (_, char: string) => char.toUpperCase())
+    const namespaces = [...(api?.namespaces ?? [])].sort((a, b) => Number(b.name === own) - Number(a.name === own))
+    const namespaceUsage = `import { ${namespaces.map((ns) => ns.name).join(", ")} } from "ui-sdk-remix/${entry.slug}"`
     return (
       <article class="page">
         <header class="page-header">
@@ -205,17 +211,81 @@ export function ComponentPage(handle: Handle<ComponentPageProps>) {
 
         <section aria-labelledby="usage">
           <h2 id="usage">Usage</h2>
-          {imports.length > 0 && <CodeBlock code={usage} />}
+          {namespaces.length > 0 && (
+            <>
+              <p>
+                The Remix way: <code>{namespaces[0]!.name}.Context</code> owns the behavior, and each part is a mixin on
+                an element you write. Style it with <code>css()</code> from its attributes, like{" "}
+                <code>[data-state]</code> or <code>[aria-selected]</code>.
+              </p>
+              <CodeBlock code={namespaceUsage} />
+              {mixins ? (
+                <>
+                  <p>The parts nest like this:</p>
+                  <CodeBlock code={mixins} />
+                </>
+              ) : (
+                <ul class="usage-mixins">
+                  {namespaces.map((ns) => (
+                    <li key={ns.name}>
+                      <code>{ns.name}</code>: <code>Context</code>
+                      {ns.providers.map((provider) => (
+                        <span key={provider}>
+                          , <code>{provider}</code>
+                        </span>
+                      ))}
+                      {ns.mixins.map((mixin) => (
+                        <span key={mixin}>
+                          , <code>{mixin}()</code>
+                        </span>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {namespaces.some((ns) => ns.listeners.length > 0) && (
+                <>
+                  <p>
+                    Changes are DOM events that bubble from the part that made them. Each carries <code>value</code>,{" "}
+                    <code>reason</code>, <code>source</code> and <code>cause</code>, and <code>preventDefault()</code>{" "}
+                    cancels the change where it can be canceled. Listen with:
+                  </p>
+                  <ul class="usage-events">
+                    {namespaces.flatMap((ns) =>
+                      ns.listeners.map((listener) => (
+                        <li key={listener.type}>
+                          <code>{`${ns.name}.${listener.name}(handler)`}</code>, for <code>{listener.type}</code>
+                        </li>
+                      )),
+                    )}
+                  </ul>
+                </>
+              )}
+            </>
+          )}
+          {imports.length > 0 && (
+            <>
+              {namespaces.length > 0 && (
+                <h3 id="usage-components">Components</h3>
+              )}
+              <p>
+                {namespaces.length > 0
+                  ? "The same parts as components, built on the namespace, each with its element:"
+                  : "The parts as components, each with its element:"}
+              </p>
+              <CodeBlock code={usage} />
+            </>
+          )}
           {doc?.composition && (
             <>
-              <p>The parts nest like this:</p>
+              <p>The components nest like this:</p>
               <CodeBlock code={doc.composition} />
             </>
           )}
           <p>
-            Every part takes its element's props, <code>class</code>, <code>style</code> and <code>children</code> as
-            values or functions of its state, <code>render</code> to render your own element, and <code>mix</code> for
-            Remix mixins, which run before the part's own.
+            Every part component takes its element's props, <code>class</code>, <code>style</code> and{" "}
+            <code>children</code> as values or functions of its state, <code>render</code> to render your own element,
+            and <code>mix</code> for Remix mixins, which run before the part's own.
           </p>
         </section>
 

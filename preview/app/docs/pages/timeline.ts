@@ -1,3 +1,4 @@
+import { TimelineMixins } from "../../demos/public/timeline/mixins.tsx"
 import { TimelineDemo } from "../../demos/public/timeline/basic.tsx"
 import { TimelineHorizontal } from "../../demos/public/timeline/horizontal.tsx"
 import { inline } from "../../ui/inline.tsx"
@@ -17,6 +18,13 @@ export default defineDoc({
       description: inline("With `orientation=\"horizontal\"`, Left and Right move between events."),
       component: TimelineHorizontal,
       file: "timeline/horizontal.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A project's activity as a `feed`: each event is a `timeline.ItemContext` whose `value` the marker, connector, title, time and description mixins inside read. Loading older events sets `busy` on `timeline.Context`, and the arrow keys move between events.",
+      component: TimelineMixins,
+      file: "timeline/mixins.tsx",
     },
   ],
   composition: `<Timeline>

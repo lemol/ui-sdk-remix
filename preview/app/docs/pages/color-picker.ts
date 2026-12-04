@@ -1,3 +1,4 @@
+import { ColorPickerMixins } from "../../demos/public/color-picker/mixins.tsx"
 import { ColorPickerDemo } from "../../demos/public/color-picker/basic.tsx"
 import { ColorPickerChannels } from "../../demos/public/color-picker/channels.tsx"
 import { defineDoc } from "../types.ts"
@@ -15,6 +16,13 @@ export default defineDoc({
       description: "space=\"oklch\" edits lightness, chroma and hue, each with a slider and a number input. The value is written in OKLCH.",
       component: ColorPickerChannels,
       file: "color-picker/channels.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "Plain elements made the area, a hue slider in its `colorPicker.SliderContext`, the swatch and the text input, with a native `colorPicker.hiddenInput()` the form submits. `colorPicker.onValueCommit()` hears a color once a drag or an edit ends.",
+      component: ColorPickerMixins,
+      file: "color-picker/mixins.tsx",
     },
   ],
   composition: `<ColorPicker>

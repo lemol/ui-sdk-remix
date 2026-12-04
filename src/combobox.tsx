@@ -31,9 +31,16 @@ import {
   selectAll,
   valueIcon,
 } from "./internal/lists-parts.tsx"
-import { createContext, createParts, PartView, type PartProps } from "./primitive.tsx"
+import { createContext, createMixins, createParts, PartView, type PartProps } from "./primitive.tsx"
 
-const parts = createParts(comboboxPrimitive, {
+/**
+ * The combobox, the Remix way: `combobox.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const combobox = createMixins(comboboxPrimitive)
+
+const parts = createParts(combobox, {
   label: "label",
   trigger: "button",
   item: "div",

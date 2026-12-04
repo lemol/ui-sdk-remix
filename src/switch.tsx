@@ -2,9 +2,16 @@ import { switchPrimitive } from "@ui-sdk/core/switch"
 import type { Handle } from "remix/component"
 import { useFieldControl, withMix } from "./internal/field-context.ts"
 import { renderWith } from "./internal/form-controls-shared.tsx"
-import { createParts } from "./primitive.tsx"
+import { createMixins, createParts } from "./primitive.tsx"
 
-const parts = createParts(switchPrimitive, { root: "button", thumb: "span", input: "input" })
+/**
+ * The switch, the Remix way: `switchControl.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const switchControl = createMixins(switchPrimitive)
+
+const parts = createParts(switchControl, { root: "button", thumb: "span", input: "input" })
 
 type SwitchProps = Parameters<typeof parts.Root>[0]["props"]
 

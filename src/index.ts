@@ -20,6 +20,8 @@ export * from "./field.tsx"
 export * from "./label.ts"
 export * from "./input.tsx"
 export * from "./textarea.tsx"
+// `./input.tsx` re-exports core's types, `textarea` among them: the namespace wins.
+export { textarea } from "./textarea.tsx"
 export * from "./radio.tsx"
 export * from "./rating.tsx"
 export * from "./select.tsx"

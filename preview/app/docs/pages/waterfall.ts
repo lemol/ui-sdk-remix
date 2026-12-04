@@ -1,3 +1,4 @@
+import { WaterfallMixins } from "../../demos/public/waterfall/mixins.tsx"
 import { WaterfallDemo } from "../../demos/public/waterfall/basic.tsx"
 import { inline } from "../../ui/inline.tsx"
 import { defineDoc } from "../types.ts"
@@ -12,6 +13,13 @@ export default defineDoc({
       ),
       component: WaterfallDemo,
       file: "waterfall/basic.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A request trace built from mixins: small readers render the ticks from `waterfall.read()`'s axis state and the rows from its `expanded` spans with `visibleWaterfallRows`, each row in a `waterfall.RowContext` that its header, bar and cell read. `waterfall.onValueChange()` shows the selected span below.",
+      component: WaterfallMixins,
+      file: "waterfall/mixins.tsx",
     },
   ],
   composition: `<Waterfall items={…}>

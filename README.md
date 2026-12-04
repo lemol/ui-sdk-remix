@@ -9,28 +9,40 @@ forms. This package only renders it, using Remix's component model:
   instance in setup and reads it in render.
 - **`handle.update()` decides when to render again.** A part renders again
   only when its presence, or state its render functions read, changes.
-- **Behavior attaches through `mix`.** Every part is a Remix mixin. It renders
-  the part's attributes into server HTML, binds core's behavior once the
-  element is inserted, and attaches core's handlers after yours.
+- **Every part is a mixin on an element you write**, the way Remix's own
+  headless library, `@remix-run/ui`, does it. The mixin renders the part's
+  attributes into server HTML, binds core's behavior once the element is
+  inserted, and attaches core's handlers after yours.
+- **Changes are DOM events.** They bubble from the part that made them, and
+  `preventDefault()` cancels them.
 - **Nothing browser-only runs on a server.** Subscriptions, binding and
   `keep()` start in queued tasks and `insert` events, which never run there.
 
 ```tsx
-import { Tabs, TabsList, TabsPanel, TabsTab } from "ui-sdk-remix/tabs"
+import { css } from "remix/component"
+import { tabs } from "ui-sdk-remix/tabs"
+
+const tabStyle = css({ '&[aria-selected="true"]': { fontWeight: 600 } })
 
 function Settings() {
   return () => (
-    <Tabs defaultValue="general">
-      <TabsList>
-        <TabsTab value="general">General</TabsTab>
-        <TabsTab value="advanced">Advanced</TabsTab>
-      </TabsList>
-      <TabsPanel value="general">…</TabsPanel>
-      <TabsPanel value="advanced">…</TabsPanel>
-    </Tabs>
+    <tabs.Context defaultValue="general">
+      <section mix={[tabs.root(), tabs.onValueChange((event) => console.log(event.value, event.reason))]}>
+        <nav mix={tabs.list()} aria-label="Settings">
+          <button mix={[tabStyle, tabs.tab({ value: "general" })]}>General</button>
+          <button mix={[tabStyle, tabs.tab({ value: "advanced" })]}>Advanced</button>
+        </nav>
+        <article mix={tabs.panel({ value: "general" })}>…</article>
+        <article mix={tabs.panel({ value: "advanced" })}>…</article>
+      </section>
+    </tabs.Context>
   )
 }
 ```
+
+Each entry also exports components made from the same namespace, the names
+`@ui-sdk/react` uses, for when the default elements will do:
+`<Tabs><TabsList><TabsTab value="general" /></TabsList></Tabs>`.
 
 ## Prior work
 
@@ -82,7 +94,49 @@ Its `--ui-*` custom properties (`--ui-radius`, `--ui-foreground`,
 `--ui-font-size`…) set the theme; `--ui-radius` is `0`, which is why its
 corners are square.
 
+## The Remix way: mixins and DOM events
+
+Every component entry exports a namespace per primitive, shaped as
+`@remix-run/ui` shapes its own: `ui-sdk-remix/tabs` exports `tabs`,
+`ui-sdk-remix/dialog` exports `dialog` and `alertDialog`. The example at the
+top shows one. `docs/remix-way.md` has the design and its tradeoffs.
+
+- **`ns.Context`** takes the primitive's options as props (`value`,
+  `defaultValue`, `controller`, callbacks) and renders only its children.
+- **`ns.<slot>(props)`**, in camel case (`tabs.tabIcon()`), makes the element
+  that part: its attributes render on the server, its behavior binds in the
+  browser, and its handlers run after the mixins before it in `mix`. A part
+  that isn't present keeps its element, with `hidden`, as with UI SDK's web
+  components.
+- **`ns.<Slot>Context`**, like `accordion.ItemContext`, gives a slot's props
+  to its own mixin and to the parts inside that read them, like an item's
+  trigger and panel. Passing the prop to the mixin works too.
+- **Changes are DOM events.** Each `onXChange`, `onXChangeComplete` and
+  `onXCommit` callback also dispatches a bubbling `UiSdkChangeEvent` of type
+  `ui-sdk:<name>-x-change` from the instance's first bound part, its root
+  when it has one. It carries `value`, `reason`, `source`, `cause` and
+  `details`. `preventDefault()` cancels the change when core lets it be
+  canceled. `ns.onValueChange(handler)` is the typed `on()` mixin for it.
+- **`ns.read(handle)`** gives the nearest instance's `state`,
+  `present(slot)` and `slotState(slot)` in render, and renders that component
+  again when they change. Prefer styling state from attributes like
+  `data-state`, `aria-selected` and `data-checked`, which need no render.
+- A part outside its Context connects through a controller:
+  `dialog.trigger({ controller })`.
+
+`switch` is a reserved word, so its namespace is `switchControl`. The
+namespace covers one primitive. Wiring between primitives, like `Field`, a
+toggle's group or toolbar, and form controls' hidden native inputs, is what
+the components below add.
+
 ## Components
+
+The components are made from the namespaces: `createParts(tabs, tags)`
+gives each part its element, and its root is `tabs.Context` around the
+root's element. They share one scope with the mixins, so the two mix: a
+mixin part works inside `<Tabs>`, and `<Tabs mix={tabs.onValueChange(…)}>`
+hears its changes. Some, like `Select`, `Slider` and the form controls, are
+written by hand on the same engine, to add hidden inputs and `Field` wiring.
 
 Every entry `@ui-sdk/react` and `@ui-sdk/vue` have exists here too, under
 the same subpath and with the same export names, so their docs apply, and
@@ -102,7 +156,7 @@ the same subpath and with the same export names, so their docs apply, and
 | Display | `avatar`, `button`, `carousel`, `image-cropper`, `label`, `meter`, `progress`, `resizable`, `scroll-area`, `separator`, `timeline`, `waterfall` |
 | Page | `preferences`, `shortcuts` (`useShortcut`, `useShortcutHint`), `async-options` (`useAsyncOptions`) |
 | Helpers from core | `agent`, `color`, `date`, `gesture`, `history`, `image`, `number`, `observe`, `text-match` |
-| Building blocks | `primitive`: `createParts`, `usePrimitive`, `usePart`, `PartView`, `HandleScope`, `nearest`, `around`, `createContext`, `renderElement`, `mergeProps`, `partMixin`, `createPartMixin`, `watchInstance`, `Portal`, `withContainer` |
+| Building blocks | `primitive`: `createMixins`, `createParts`, `usePrimitive`, `usePart`, `PartView`, `HandleScope`, `nearest`, `around`, `createContext`, `renderElement`, `mergeProps`, `partMixin`, `createPartMixin`, `watchInstance`, `Portal`, `withContainer` |
 
 Hooks become functions that take the component's `handle` in setup, the
 Remix way: `useShortcut(handle, "Mod+K", run)`, `useAsyncOptions(handle, load)`,
@@ -146,12 +200,15 @@ array, as with React.
 ## Your own components
 
 `@ui-sdk/core`'s `definePrimitive` defines the behavior. Render it in one of
-three ways:
+four ways:
 
 ```tsx
-import { createParts, usePart, usePrimitive, HandleScope } from "ui-sdk-remix/primitive"
+import { createMixins, createParts, usePart, usePrimitive, HandleScope } from "ui-sdk-remix/primitive"
 
-// 1. Every part as a component.
+// 0. The Remix way: a Context, a mixin per part, and its changes as events.
+export const disclosure = createMixins(disclosurePrimitive)
+
+// 1. Components made from it, each part with its element.
 const { Root: Disclosure, Trigger, Panel } = createParts(disclosure, { root: "div", trigger: "button", panel: "div" })
 
 // 2. A hand-written root. Each part is a mixin on any element.

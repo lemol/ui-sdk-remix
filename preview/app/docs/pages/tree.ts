@@ -1,3 +1,4 @@
+import { TreeMixins } from "../../demos/public/tree/mixins.tsx"
 import { TreeDemo } from "../../demos/public/tree/basic.tsx"
 import { TreeCheckable } from "../../demos/public/tree/checkable.tsx"
 import { defineDoc } from "../types.ts"
@@ -18,6 +19,13 @@ export default defineDoc({
         "Given paths, the tree builds its folders and renders its own items. With checkable, each item gets a tri-state checkbox, apart from the selection.",
       component: TreeCheckable,
       file: "tree/checkable.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "Nested `tree.ItemContext`s around your own elements: each item's label, indicator and group read it, and the items inside take it as their parent. `tree.onValueChange` and `tree.onExpandedChange` report the page and the open sections.",
+      component: TreeMixins,
+      file: "tree/mixins.tsx",
     },
   ],
   composition: `<Tree>

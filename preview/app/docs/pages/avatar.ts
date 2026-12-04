@@ -1,3 +1,4 @@
+import { AvatarMixins } from "../../demos/public/avatar/mixins.tsx"
 import { AvatarDemo } from "../../demos/public/avatar/basic.tsx"
 import { AvatarGroup } from "../../demos/public/avatar/group.tsx"
 import { inline } from "../../ui/inline.tsx"
@@ -16,6 +17,13 @@ export default defineDoc({
       description: inline("Fallbacks alone make initials avatars, set side by side here in a group."),
       component: AvatarGroup,
       file: "avatar/group.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "Your own `span`, `img` and fallback under `avatar.Context`, mixed with `avatar.root()`, `avatar.image()` and `avatar.fallback()`. Swapping the image's `src` starts it over, `avatar.onLoadingStatusChange` reports each change with its reason, and a reader made with `avatar.read()` shows the status.",
+      component: AvatarMixins,
+      file: "avatar/mixins.tsx",
     },
   ],
   composition: `<Avatar>

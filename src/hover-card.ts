@@ -1,5 +1,12 @@
-import { hoverCard } from "@ui-sdk/core/hover-card"
-import { createParts } from "./primitive.tsx"
+import { hoverCard as hoverCardPrimitive } from "@ui-sdk/core/hover-card"
+import { createMixins, createParts } from "./primitive.tsx"
+
+/**
+ * The hover card, the Remix way: `hoverCard.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const hoverCard = createMixins(hoverCardPrimitive)
 
 const parts = createParts(hoverCard, { trigger: "a", content: "div", arrow: "div" })
 

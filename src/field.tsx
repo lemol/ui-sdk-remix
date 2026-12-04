@@ -1,10 +1,10 @@
-import { field as fieldPrimitive, fieldGroup, fieldSet, type FieldErrorState } from "@ui-sdk/core/field"
+import { field as fieldPrimitive, fieldGroup as fieldGroupPrimitive, fieldSet as fieldSetPrimitive, type FieldErrorState } from "@ui-sdk/core/field"
 import { checkFieldOutside, fieldOutsideAttrs, fieldOutsideErrorShown, fieldOutsideState } from "@ui-sdk/core/renderer"
 import type { FieldOutsideSlot } from "@ui-sdk/core/renderer"
 import type { ValidityKey } from "@ui-sdk/core/field"
 import { ref, type Handle, type RemixNode } from "remix/component"
 import { FieldContext, withMix } from "./internal/field-context.ts"
-import {
+import { createMixins,
   createContext,
   PartView,
   renderElement,
@@ -14,7 +14,28 @@ import {
   type PrimitiveHandle,
 } from "./primitive.tsx"
 
-const Described = createContext<PrimitiveHandle<typeof fieldPrimitive> | PrimitiveHandle<typeof fieldSet> | null>(
+/**
+ * The field, the Remix way: `field.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below render the same behavior. @stable
+ */
+export const field = createMixins(fieldPrimitive)
+
+/**
+ * The field group, the Remix way: `fieldGroup.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below render the same behavior. @stable
+ */
+export const fieldGroup = createMixins(fieldGroupPrimitive)
+
+/**
+ * The field set, the Remix way: `fieldSet.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below render the same behavior. @stable
+ */
+export const fieldSet = createMixins(fieldSetPrimitive)
+
+const Described = createContext<PrimitiveHandle<typeof fieldPrimitive> | PrimitiveHandle<typeof fieldSetPrimitive> | null>(
   "UiSdkFieldDescribed",
 )
 
@@ -134,7 +155,7 @@ export function FieldControl(handle: Handle<PartProps<"input">>) {
  * @stable
  */
 export function FieldSet(handle: Handle<{ disabled?: boolean; debug?: boolean } & PartProps<"fieldset">>) {
-  const set = usePrimitive(handle, fieldSet, () => ({ disabled: handle.props.disabled, debug: handle.props.debug }))
+  const set = usePrimitive(handle, fieldSetPrimitive, () => ({ disabled: handle.props.disabled, debug: handle.props.debug }))
   const root = usePart(handle, set, "set", "fieldset")
   return () => {
     const { disabled: _disabled, debug: _debug, ...props } = handle.props
@@ -144,13 +165,13 @@ export function FieldSet(handle: Handle<{ disabled?: boolean; debug?: boolean } 
 
 /** The fieldset's caption. @stable */
 export function FieldLegend(handle: Handle<PartProps<"legend">>) {
-  const legend = usePart(handle, fieldSet, "legend", "legend")
+  const legend = usePart(handle, fieldSetPrimitive, "legend", "legend")
   return () => legend.render({ id: handle.props.id }, handle.props)
 }
 
 /** Lays out fields that belong together, like a row of name fields. @stable */
 export function FieldGroup(handle: Handle<{ debug?: boolean } & PartProps<"div">>) {
-  const group = usePrimitive(handle, fieldGroup, () => ({ debug: handle.props.debug }))
+  const group = usePrimitive(handle, fieldGroupPrimitive, () => ({ debug: handle.props.debug }))
   const root = usePart(handle, group, "group", "div")
   return () => {
     const { debug: _debug, ...props } = handle.props

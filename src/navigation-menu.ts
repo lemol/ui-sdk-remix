@@ -1,8 +1,15 @@
 import type { OptionsOf } from "@ui-sdk/core"
-import { navigationMenu } from "@ui-sdk/core/navigation-menu"
+import { navigationMenu as navigationMenuPrimitive } from "@ui-sdk/core/navigation-menu"
 import type { Handle } from "remix/component"
 import { jsx } from "remix/component/jsx-runtime"
-import { around, createParts, nearest, usePart, usePrimitive, withContainer, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
+import { around, createMixins, createParts, nearest, usePart, usePrimitive, withContainer, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
+
+/**
+ * The navigation menu, the Remix way: `navigationMenu.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const navigationMenu = createMixins(navigationMenuPrimitive)
 
 const parts = createParts(navigationMenu, {
   list: "ul",
@@ -15,7 +22,7 @@ const parts = createParts(navigationMenu, {
   indicator: "div",
 })
 
-export type NavigationMenuProps = Omit<OptionsOf<typeof navigationMenu>, "parent"> & PartProps<"nav">
+export type NavigationMenuProps = Omit<OptionsOf<typeof navigationMenuPrimitive>, "parent"> & PartProps<"nav">
 
 /**
  * A site's navigation: links, and triggers that open panels of more links,
@@ -24,10 +31,10 @@ export type NavigationMenuProps = Omit<OptionsOf<typeof navigationMenu>, "parent
  * @stable
  */
 export function NavigationMenu(handle: Handle<NavigationMenuProps>) {
-  const parentMenu = nearest(handle, navigationMenu)
-  const parentItem = parentMenu ? (around(handle, navigationMenu, "item")?.value as string | undefined) : undefined
+  const parentMenu = nearest(handle, navigationMenuPrimitive)
+  const parentItem = parentMenu ? (around(handle, navigationMenuPrimitive, "item")?.value as string | undefined) : undefined
   const parent = parentMenu && parentItem !== undefined ? { api: parentMenu.api, item: parentItem } : undefined
-  const menu = usePrimitive(handle, navigationMenu, () => {
+  const menu = usePrimitive(handle, navigationMenuPrimitive, () => {
     const p = handle.props
     return {
       value: p.value,
@@ -79,10 +86,10 @@ export const NavigationMenuTrigger = parts.Trigger
  */
 export function NavigationMenuContent(handle: Handle<Parameters<typeof parts.Content>[0]["props"]>) {
   let target: Element | DocumentFragment | null | undefined
-  let watched: PrimitiveHandle<typeof navigationMenu> | undefined
+  let watched: PrimitiveHandle<typeof navigationMenuPrimitive> | undefined
   // Where the content renders, read from the menu: its viewport while the
   // content is in it, in place while a viewport is coming, or `container`.
-  const targetOf = (menu: PrimitiveHandle<typeof navigationMenu> | undefined, item: string | undefined) => {
+  const targetOf = (menu: PrimitiveHandle<typeof navigationMenuPrimitive> | undefined, item: string | undefined) => {
     const internal = (menu?.api as { internal?: Record<string, any> } | undefined)?.internal
     const viewport: HTMLElement | undefined = internal?.viewportElement()
     if (viewport && item !== undefined && internal?.inViewport(item)) {
@@ -91,8 +98,8 @@ export function NavigationMenuContent(handle: Handle<Parameters<typeof parts.Con
     return (menu?.instance.get() as { viewport?: boolean } | undefined)?.viewport ? null : handle.props.container
   }
   return () => {
-    const menu = nearest(handle, navigationMenu)
-    const item = (handle.props as { value?: string }).value ?? (around(handle, navigationMenu, "item")?.value as string | undefined)
+    const menu = nearest(handle, navigationMenuPrimitive)
+    const item = (handle.props as { value?: string }).value ?? (around(handle, navigationMenuPrimitive, "item")?.value as string | undefined)
     target = targetOf(menu, item)
     if (menu && menu !== watched) {
       watched = menu

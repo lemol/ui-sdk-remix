@@ -1,5 +1,12 @@
-import { timeline } from "@ui-sdk/core/timeline"
-import { createParts } from "./primitive.tsx"
+import { timeline as timelinePrimitive } from "@ui-sdk/core/timeline"
+import { createMixins, createParts } from "./primitive.tsx"
+
+/**
+ * The timeline, the Remix way: `timeline.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const timeline = createMixins(timelinePrimitive)
 
 const parts = createParts(timeline, {
   root: "div",

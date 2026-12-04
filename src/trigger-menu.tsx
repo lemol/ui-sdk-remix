@@ -12,7 +12,7 @@ import type { Handle, RemixNode } from "remix/component"
 import { EditorContext } from "./internal/inputs-editor.ts"
 import { hasChild, listItems, Placed, usePlaceContent, usePlacedContent, type ListParts } from "./internal/lists.tsx"
 import {
-  createParts,
+  createMixins, createParts,
   HandleScope,
   nearest,
   PartView,
@@ -23,7 +23,14 @@ import {
   withContainer,
 } from "./primitive.tsx"
 
-const parts = createParts(triggerMenuPrimitive, {
+/**
+ * The trigger menu, the Remix way: `triggerMenu.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const triggerMenu = createMixins(triggerMenuPrimitive)
+
+const parts = createParts(triggerMenu, {
   input: "textarea",
   item: "div",
   "item-icon": "span",

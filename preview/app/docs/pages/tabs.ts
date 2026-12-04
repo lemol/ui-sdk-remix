@@ -1,4 +1,5 @@
 import { TabsDemo } from "../../demos/public/tabs/basic.tsx"
+import { TabsMixins } from "../../demos/public/tabs/mixins.tsx"
 import { TabsVertical } from "../../demos/public/tabs/vertical.tsx"
 import { defineDoc } from "../types.ts"
 
@@ -11,6 +12,13 @@ export default defineDoc({
         "orientation=\"vertical\" moves with the up and down arrows. With activation=\"manual\", arrows only move focus, and Enter or Space selects. A disabled tab is skipped.",
       component: TabsVertical,
       file: "tabs/vertical.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "Your own elements, each made a part by a mixin under `tabs.Context`. Changes arrive as a bubbling `ui-sdk:tabs-value-change` event, which `tabs.onValueChange()` listens for, with the value, the reason and the source. `css()` styles the selected tab from `aria-selected`.",
+      component: TabsMixins,
+      file: "tabs/mixins.tsx",
     },
   ],
   composition: `<Tabs>

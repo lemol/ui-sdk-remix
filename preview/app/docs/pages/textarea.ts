@@ -1,3 +1,4 @@
+import { TextareaMixins } from "../../demos/public/textarea/mixins.tsx"
 import { TextareaDemo } from "../../demos/public/textarea/basic.tsx"
 import { TextareaComposer } from "../../demos/public/textarea/composer.tsx"
 import { defineDoc } from "../types.ts"
@@ -17,6 +18,13 @@ export default defineDoc({
         "With submitShortcut=\"enter\", Enter runs onSubmit and Shift+Enter adds a line, except while an input method is composing.",
       component: TextareaComposer,
       file: "textarea/composer.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A textarea made by `textarea.root()` that grows with its text (`autoResize`), with a character count kept by `textarea.onValueChange()`.",
+      component: TextareaMixins,
+      file: "textarea/mixins.tsx",
     },
   ],
   composition: `<Field>

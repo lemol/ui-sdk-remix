@@ -20,7 +20,7 @@ import { CalendarContext } from "./internal/inputs-calendar.ts"
 import { defaultValueMixin, inViewport, splitOptions } from "./internal/inputs-shared.tsx"
 import {
   createContext,
-  createParts,
+  createMixins, createParts,
   PartView,
   usePart,
   usePrimitive,
@@ -30,7 +30,14 @@ import {
 } from "./primitive.tsx"
 
 const optionKeys = Object.keys(schemaOf(datePickerPrimitive).options)
-const parts = createParts(datePickerPrimitive, { clear: "button" })
+/**
+ * The date picker, the Remix way: `datePicker.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const datePicker = createMixins(datePickerPrimitive)
+
+const parts = createParts(datePicker, { clear: "button" })
 
 type Picker = { handle: PrimitiveHandle<typeof datePickerPrimitive>; field: FieldJoin | null }
 

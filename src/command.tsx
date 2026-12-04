@@ -15,7 +15,7 @@ import { emptyPart, itemText, optionsOf, ownerOf } from "./internal/lists-parts.
 import {
   around,
   createContext,
-  createParts,
+  createMixins, createParts,
   PartView,
   provideController,
   usePart,
@@ -23,7 +23,14 @@ import {
   type PartProps,
 } from "./primitive.tsx"
 
-const parts = createParts(commandPrimitive, {
+/**
+ * The command, the Remix way: `command.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const command = createMixins(commandPrimitive)
+
+const parts = createParts(command, {
   input: "input",
   "item-icon": "span",
   group: "div",

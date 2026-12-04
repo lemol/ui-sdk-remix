@@ -1,5 +1,5 @@
 import { createController } from "remix/router"
-import { apiReference } from "../../docs/api.ts"
+import { apiReference, mixinComposition } from "../../docs/api.ts"
 import { catalog, findEntry, neighbors } from "../../docs/catalog.ts"
 import type { ComponentDoc } from "../../docs/types.ts"
 import { routes } from "../../routes.ts"
@@ -49,7 +49,14 @@ export default createController(routes.components, {
       return context.render(
         <Document title={`${entry.title} · UI SDK for Remix`} description={entry.description} {...await documentAssets(styles)}>
           <Layout current={slug} toc={tocFor(doc, examples)}>
-            <ComponentPage entry={entry} doc={doc} api={api} examples={examples} pager={neighbors(slug)} />
+            <ComponentPage
+              entry={entry}
+              doc={doc}
+              api={api}
+              mixins={doc?.composition && api ? mixinComposition(doc.composition, api.mixinParts) : undefined}
+              examples={examples}
+              pager={neighbors(slug)}
+            />
           </Layout>
         </Document>,
       )

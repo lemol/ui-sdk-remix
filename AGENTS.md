@@ -14,12 +14,17 @@ Use Bun for everything: `bun install`, `bun test`, `bun run <script>`.
 - `src/<component>.ts(x)`: one public entry per component, exported as
   `ui-sdk-remix/<component>`. Its core counterpart is
   `@ui-sdk/core/<component>`.
-- `src/primitive.tsx`: `createParts`, the bridge from a core primitive to
-  Remix parts. Most components start here.
+- `src/primitive.tsx`: the bridge from a core primitive to Remix.
+  `createMixins` is the declaration, the Remix way: a `Context`, a mixin per
+  part, and change callbacks as DOM events. Each entry declares its namespace
+  first (`export const tabs = createMixins(tabsPrimitive)`) and makes its
+  components from it with `createParts(tabs, tags)`. `docs/remix-way.md`
+  explains the design and its limits.
 - `src/internal/`: shared code, not exported.
 - `package.json` `exports` is generated from `src/`: run `bun run exports`
   after adding or removing an entry.
-- `test/server/`: server rendering tests. `test/browser/`: Playwright tests
+- `test/server/`: server rendering tests. A mixin that throws on the server
+  is logged and skipped by Remix, not rejected: assert on `console.error`. `test/browser/`: Playwright tests
   against fixtures in `test/browser/fixtures/`. `test/preview/`: Playwright
   tests against the preview app.
 - `preview/`: the docs and demo app (`bun run preview`).

@@ -2,16 +2,23 @@
  * The Remix 3 renderer for UI SDK: what `@ui-sdk/react/primitive` and
  * `@ui-sdk/vue/primitive` are for their frameworks.
  *
- * Three levels, each built on the one before:
+ * The Remix way comes first, the shape `@remix-run/ui` gives its own
+ * primitives, and everything else is built on it:
  *
- * - `createParts(primitive, tags)` returns `Root` and one component per tagged
- *   slot, the way every UI SDK adapter does.
+ * - `createMixins(primitive)` is the declaration: a `Context` that owns the
+ *   instance, a mixin per part to put on the app's own elements, a provider
+ *   per slot whose props the parts inside read, and each change callback as a
+ *   bubbling, cancelable DOM event with a typed `on()` mixin for it.
+ * - `createParts(namespace, tags)` makes components from a namespace, for
+ *   parts that come with an element, the way every UI SDK adapter does. Its
+ *   root is the namespace's `Context`, around the root's element when it has
+ *   one.
  * - `usePrimitive(handle, primitive, () => options)` makes an instance for a
  *   component written by hand, and `usePart(handle, owner, slot)` renders one
- *   of its parts from a component of its own.
- * - `primitive.part(slot, props)` is a mixin: put it in any element's `mix`
- *   and that element becomes the part, with its attributes, its handlers and
- *   its behavior.
+ *   of its parts from a component of its own. Both dispatch the same events.
+ * - Underneath them all, `instance.part(slot, props)` is the part mixin: put
+ *   it in any element's `mix` and that element becomes the part, with its
+ *   attributes, its handlers and its behavior.
  *
  * It follows the Remix component model: setup runs once and keeps the
  * instance, render reads it, `handle.update()` renders again, behavior
@@ -31,6 +38,7 @@ import type {
   TypesOf,
 } from "@ui-sdk/core"
 import {
+  connect as connectPart,
   createListSnapshots,
   directNames,
   handlers as partHandlers,
@@ -53,6 +61,7 @@ import {
   createElement,
   createMixin,
   on,
+  type Dispatched,
   type ElementProps,
   type Handle,
   type MixinDescriptor,
@@ -160,6 +169,126 @@ function sameAttrs(a: Attrs, b: Attrs, skip?: readonly string[]): boolean {
 }
 
 // ---------------------------------------------------------------------------
+// Change events: core's change callbacks, dispatched as DOM events.
+// ---------------------------------------------------------------------------
+
+/** What core hands a change callback with the value. */
+type ChangeDetailsLike = {
+  reason?: unknown
+  source?: unknown
+  event?: unknown
+  cancel?: () => void
+  canceled?: boolean
+}
+
+type ReasonOf<Details> = Details extends { reason: infer Reason } ? Reason : string | undefined
+type SourceOf<Details> = Details extends { source: infer Source } ? Source : string | undefined
+
+/**
+ * A change a primitive reports, as a DOM event: what core hands its
+ * `onXChange`, `onXChangeComplete` or `onXCommit` callback. It bubbles from
+ * the instance's first bound part, its root when it has one. It's cancelable
+ * when core's change is: `preventDefault()` cancels it, like `details.cancel()`.
+ * @stable
+ */
+export class UiSdkChangeEvent<Value = unknown, Details = ChangeDetailsLike | undefined> extends Event {
+  /** The requested value. */
+  readonly value: Value
+  /** Everything core reported with it, like `reason` and `source`. */
+  readonly details: Details
+  /** What asked for the change, like `"press"` or `"escape-key"`. */
+  readonly reason: ReasonOf<Details>
+  /** How: `"keyboard"`, `"mouse"`, `"touch"`, `"pen"`, `"virtual"`, `"programmatic"` or `"agent"`. */
+  readonly source: SourceOf<Details>
+  /** The DOM event behind the change, when there is one. */
+  readonly cause: Event | undefined
+
+  constructor(type: string, value: Value, details: Details, cancelable: boolean) {
+    super(type, { bubbles: true, cancelable, composed: true })
+    this.value = value
+    this.details = details
+    const known = (details ?? {}) as ChangeDetailsLike
+    this.reason = known.reason as ReasonOf<Details>
+    this.source = known.source as SourceOf<Details>
+    this.cause = known.event instanceof Event ? known.event : undefined
+  }
+}
+
+declare global {
+  interface HTMLElementEventMap {
+    [type: `ui-sdk:${string}`]: UiSdkChangeEvent
+  }
+}
+
+/** Callbacks that report a change, which every instance dispatches as events. */
+const changeCallback = /^on[A-Z]\w*(?:Change|ChangeComplete|Commit)$/
+
+const kebab = (name: string) => name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`).replace(/^-/, "")
+
+/** The event type a primitive's change callback dispatches: `onValueChange` on tabs is `ui-sdk:tabs-value-change`. */
+export function changeEventType(primitive: Primitive, callback: string): `ui-sdk:${string}` {
+  return `ui-sdk:${primitive.name}-${kebab(callback.slice(2))}`
+}
+
+/** Elements bound as parts, by instance id, with their slot: where an instance's events start. */
+const boundElements = new Map<string, Map<HTMLElement, string>>()
+
+function registerElement(part: Part, node: HTMLElement): void {
+  let elements = boundElements.get(part.id)
+  if (!elements) {
+    boundElements.set(part.id, (elements = new Map()))
+  }
+  elements.set(node, part.slot)
+}
+
+function unregisterElement(part: Part, node: HTMLElement): void {
+  const elements = boundElements.get(part.id)
+  if (elements?.get(node) === part.slot) {
+    elements.delete(node)
+    if (!elements.size) {
+      boundElements.delete(part.id)
+    }
+  }
+}
+
+/** The element an instance's events start from: its first bound slot's, in schema order, that's in the page. */
+function eventTarget(instanceId: string, slots: readonly string[]): HTMLElement | undefined {
+  const elements = boundElements.get(instanceId)
+  if (!elements) {
+    return undefined
+  }
+  for (const slot of slots) {
+    for (const [node, bound] of elements) {
+      if (bound === slot && node.isConnected) {
+        return node
+      }
+    }
+  }
+  return undefined
+}
+
+/**
+ * Dispatches a change callback's call as a `UiSdkChangeEvent`, unless the
+ * callback prop canceled it already. `preventDefault()` cancels it.
+ */
+function dispatchChange(primitive: Primitive, instanceId: string, callback: string, args: unknown[]): void {
+  const [value, second] = args
+  const details = (second && typeof second === "object" ? second : undefined) as ChangeDetailsLike | undefined
+  if (details?.canceled) {
+    return
+  }
+  const target = eventTarget(instanceId, Object.keys(schemaOf(primitive).slots))
+  if (!target) {
+    return
+  }
+  const cancelable = typeof details?.cancel === "function"
+  const event = new UiSdkChangeEvent(changeEventType(primitive, callback), value, details, cancelable)
+  if (!target.dispatchEvent(event) && cancelable) {
+    details!.cancel!()
+  }
+}
+
+// ---------------------------------------------------------------------------
 // The part mixin: one element becomes one part.
 // ---------------------------------------------------------------------------
 
@@ -254,7 +383,7 @@ export type MergeAttrs = (props: ElementProps, own: Attrs, part: Part) => Elemen
  * Parts get theirs from `PrimitiveHandle.part()`; this is for helpers that
  * bind a second part to an element, like a field's control.
  */
-export function createPartMixin(merge: MergeAttrs) {
+export function createPartMixin(merge: MergeAttrs, mode: PartMixinMode = {}) {
   return createMixin<HTMLElement, [part: Part, slotProps?: object], ElementProps>((handle) => {
   const signal = handle.signal
   let part: Part | undefined
@@ -264,28 +393,63 @@ export function createPartMixin(merge: MergeAttrs) {
   let node: HTMLElement | undefined
   let unbind: (() => void) | undefined
   let shown: Attrs | undefined
+  // Whether the last render showed the part, for a part that stays in the page while absent.
+  let showing = true
+  let watched: { part: Part; stop: () => void } | undefined
+  let disconnect: (() => void) | void | undefined
 
-  const attach = () => {
-    if (!part || !node || unbind) {
+  const check = deferred(() => {
+    const current = part
+    if (!current) {
       return
     }
-    const bound = part
-    const bindTo = partRef(bound, host)
-    bindTo(node)
-    const check = deferred(() => {
-      if (bound !== part || (shown && sameAttrs(partAttrs(bound, slotProps), shown, directNames(bound)))) {
-        return
-      }
-      safeUpdate(handle, signal)
-    })
+    if (mode.absent && isPresent(current, slotProps) !== showing) {
+      return safeUpdate(handle, signal)
+    }
+    if (shown && sameAttrs(partAttrs(current, slotProps), shown, directNames(current))) {
+      return
+    }
+    safeUpdate(handle, signal)
+  })
+
+  /** Follows the part's changes, bound or not: an absent part hears when it comes back. */
+  const watch = (current: Part) => {
+    if (watched?.part === current) {
+      return
+    }
+    watched?.stop()
     // Live keys never change attributes: core writes the ones that read them.
-    const unsubscribe = subscribe(bound, (liveOnly) => {
+    const stop = subscribe(current, (liveOnly) => {
       if (!liveOnly) {
         check()
       }
     })
+    watched = { part: current, stop }
+  }
+
+  const attach = () => {
+    if (!part || !node) {
+      return
+    }
+    watch(part)
+    if (mode.absent) {
+      // Like a custom element's part, it stays in the page while absent.
+      disconnect ??= connectPart(part, node)
+      if (!isPresent(part, slotProps)) {
+        check()
+        return
+      }
+    }
+    if (unbind) {
+      return
+    }
+    const bound = part
+    const element = node
+    const bindTo = partRef(bound, host)
+    bindTo(element)
+    registerElement(bound, element)
     unbind = () => {
-      unsubscribe()
+      unregisterElement(bound, element)
       bindTo(null)
     }
     flushBindWrites()
@@ -298,6 +462,24 @@ export function createPartMixin(merge: MergeAttrs) {
     unbind = undefined
   }
 
+  const release = () => {
+    detach()
+    watched?.stop()
+    watched = undefined
+    disconnect?.()
+    disconnect = undefined
+  }
+
+  // After this render commits. Not `handle.queueTask`: Remix asserts the mixin
+  // is still bound when its task runs, and an element removed in the same
+  // flush, like a toast leaving with its part, isn't.
+  const afterCommit = (task: () => void) =>
+    queueMicrotask(() => {
+      if (!signal.aborted && node) {
+        task()
+      }
+    })
+
   handle.addEventListener("insert", (event) => {
     node = event.node
     attach()
@@ -307,7 +489,7 @@ export function createPartMixin(merge: MergeAttrs) {
     attach()
   })
   handle.addEventListener("remove", () => {
-    detach()
+    release()
     node = undefined
   })
 
@@ -316,10 +498,10 @@ export function createPartMixin(merge: MergeAttrs) {
     const props = rest[rest.length - 1] as ElementProps
     slotProps = rest.length > 1 ? (rest[0] as object | undefined) : undefined
     if (next !== part) {
-      detach()
+      release()
       part = next
       if (node) {
-        handle.queueTask(() => attach())
+        afterCommit(attach)
       }
     }
     takeOwnId(next, props.id)
@@ -333,14 +515,37 @@ export function createPartMixin(merge: MergeAttrs) {
       patch.defaultValue = patch.value
       delete patch.value
     }
+    if (mode.absent) {
+      const present = isPresent(next, slotProps)
+      if (present !== showing && node) {
+        // Bind as it comes, unbind as it goes, once the element shows it.
+        afterCommit(() => (present ? attach() : detach()))
+      }
+      showing = present
+      if (!present) {
+        // Hidden, and without the part's handlers, until core shows it again.
+        return createElement(handle.element, { ...patch, hidden: patch.hidden === "until-found" ? patch.hidden : true })
+      }
+    }
     return createElement(handle.element, { ...patch, mix: handlersOf(next) })
   }
   })
 }
 
+/**
+ * How a part mixin treats a part that isn't present. A component never
+ * renders one, so it needs nothing. A mixin can't remove its element, so
+ * `absent: "hidden"` keeps it in the page with `hidden`, unbound, as UI
+ * SDK's web components do.
+ */
+export type PartMixinMode = { absent?: "hidden" }
+
 const editable = new Set(["input", "textarea"])
 
 const partMixinFactory = createPartMixin((props, own) => hostPatch(props, own))
+
+/** The part mixin a slot mixin applies: absent parts stay, hidden. */
+const placedPartMixin = createPartMixin((props, own) => hostPatch(props, own), { absent: "hidden" })
 
 /**
  * Makes the element it's mixed into a part: renders the part's attributes,
@@ -368,12 +573,18 @@ type Fn = (...args: unknown[]) => unknown
  * that passes a new arrow function on every render doesn't hand the instance
  * new options every render.
  */
-function optionsReader(primitive: Primitive, read: () => object): () => Record<string, unknown> {
+function optionsReader(
+  primitive: Primitive,
+  read: () => object,
+  changed?: (callback: string, args: unknown[]) => void,
+): () => Record<string, unknown> {
   const schema = schemaOf(primitive).options
   const fnKeys = Object.keys(schema).filter((key) => {
     const kind = kindOf(schema[key])
     return kind === "callback" || kind === "action"
   })
+  // Change callbacks are always passed, so every change reaches `changed` as an event.
+  const changeKeys = changed ? fnKeys.filter((key) => kindOf(schema[key]) === "callback" && changeCallback.test(key)) : []
   let latest: Record<string, unknown> = {}
   const stable: Record<string, Fn> = {}
   return () => {
@@ -384,7 +595,13 @@ function optionsReader(primitive: Primitive, read: () => object): () => Record<s
     }
     const result = { ...given }
     for (const key of fnKeys) {
-      if (typeof given[key] === "function") {
+      if (changeKeys.includes(key)) {
+        result[key] = stable[key] ??= (...args: unknown[]) => {
+          const returned = (latest[key] as Fn | undefined)?.(...args)
+          changed!(key, args)
+          return returned
+        }
+      } else if (typeof given[key] === "function") {
         result[key] = stable[key] ??= (...args: unknown[]) => (latest[key] as Fn | undefined)?.(...args)
       }
     }
@@ -464,7 +681,7 @@ export function usePrimitive<P extends Primitive>(
   options: () => OptionsOf<P>,
 ): PrimitiveHandle<P> {
   const id = `ui-sdk-${handle.id}`
-  const read = optionsReader(primitive, options)
+  const read = optionsReader(primitive, options, (callback, args) => dispatchChange(primitive, id, callback, args))
   // Remix has no reactive memo, so a data list is handed over once per array
   // given: pass a new array to change it, as with React. Recomputing on every
   // read would hand core a copy each render, and so new options each render.
@@ -494,7 +711,44 @@ export function usePrimitive<P extends Primitive>(
     instance.setOptions(next)
   }
 
-  // What this component's own render read, to render it again when that changes.
+  // A browser keeps the instance once the component committed; a server never runs tasks.
+  handle.queueTask(() => {
+    if (!handle.signal.aborted) {
+      keep(instance)
+    }
+  })
+  handle.signal.addEventListener("abort", () => instance.destroy(), { once: true })
+
+  const reads = trackReads<P>(handle, instance, sync)
+  const value: PrimitiveHandle<P> = {
+    primitive,
+    instance,
+    get state() {
+      return reads.state
+    },
+    // Read when used, since reading it wakes an asleep instance.
+    get api() {
+      sync()
+      return instance.api as TypesOf<P>["api"]
+    },
+    present: reads.present,
+    slotState: reads.slotState,
+    part(slot, props) {
+      sync()
+      return partMixinFactory(instance.part(slot, props ?? emptyProps), props ?? emptyProps)
+    },
+    sync,
+  }
+  return value
+}
+
+/**
+ * What a component reads of an instance in render, and renders it again when
+ * that changes: `state`, a slot's presence, or the keys of a slot's state.
+ */
+type Reads<P extends Primitive> = Pick<PrimitiveHandle<P>, "state" | "present" | "slotState">
+
+function trackReads<P extends Primitive>(handle: Handle<any, any>, instance: ReturnType<P>, sync: () => void): Reads<P> {
   let tracking = false
   let version = -1
   // Keyed by part, with the slot props read: parts with neither an id nor a
@@ -535,26 +789,11 @@ export function usePrimitive<P extends Primitive>(
     version = renderVersion(instance)
   }
 
-  // A browser keeps the instance once the component committed; a server never runs tasks.
-  handle.queueTask(() => {
-    if (!handle.signal.aborted) {
-      keep(instance)
-    }
-  })
-  handle.signal.addEventListener("abort", () => instance.destroy(), { once: true })
-
-  const value: PrimitiveHandle<P> = {
-    primitive,
-    instance,
+  return {
     get state() {
       sync()
       track()
       return instance.get() as TypesOf<P>["state"]
-    },
-    // Read when used, since reading it wakes an asleep instance.
-    get api() {
-      sync()
-      return instance.api as TypesOf<P>["api"]
     },
     present(slot, props) {
       sync()
@@ -582,13 +821,42 @@ export function usePrimitive<P extends Primitive>(
         },
       }) as StateOf<P, typeof slot>
     },
-    part(slot, props) {
-      sync()
-      return partMixinFactory(instance.part(slot, props ?? emptyProps), props ?? emptyProps)
-    },
-    sync,
   }
-  return value
+}
+
+/**
+ * An instance as one component reads it: its state, presence and slot state
+ * render that component again when they change.
+ * @stable
+ */
+export type PrimitiveView<P extends Primitive> = Pick<PrimitiveHandle<P>, "primitive" | "instance" | "api"> & Reads<P>
+
+const views = new WeakMap<Handle<any, any>, Map<PrimitiveHandle<any>, PrimitiveView<any>>>()
+
+/** `owner` read by the component `handle`, which renders again when what it read changes. */
+export function viewOf<P extends Primitive>(handle: Handle<any, any>, owner: PrimitiveHandle<P>): PrimitiveView<P> {
+  let byOwner = views.get(handle)
+  if (!byOwner) {
+    views.set(handle, (byOwner = new Map()))
+  }
+  let view = byOwner.get(owner) as PrimitiveView<P> | undefined
+  if (!view) {
+    const reads = trackReads<P>(handle, owner.instance, owner.sync)
+    view = {
+      primitive: owner.primitive,
+      instance: owner.instance,
+      get api() {
+        return owner.api
+      },
+      get state() {
+        return reads.state
+      },
+      present: reads.present,
+      slotState: reads.slotState,
+    }
+    byOwner.set(owner, view)
+  }
+  return view
 }
 
 // ---------------------------------------------------------------------------
@@ -599,6 +867,8 @@ type Scope = {
   handle: PrimitiveHandle<Primitive>
   /** The props of the parts around, by slot, for nested parts' `from` props. */
   around: Record<string, Record<string, unknown>>
+  /** The props a slot's Context gave, resolved, for the slot's own mixin inside it. */
+  own?: Record<string, Record<string, unknown>>
 }
 
 type ScopeProps = { value: Scope; children?: RemixNode }
@@ -757,13 +1027,17 @@ export function provideController(handle: Handle<any, any>, controller: object |
   )
 }
 
-const listening = new WeakMap<Handle<any, any>, Set<object>>()
+const listening = new WeakMap<object, Set<object>>()
 
 /**
  * The instance a root registered under `controller`, for a part rendered
  * outside it. The component renders again when the root comes or goes.
  */
-export function controllerTarget(handle: Handle<any, any>, controller: object): PrimitiveHandle<any> | undefined {
+export function controllerTarget(
+  handle: Handle<any, any> | MixinHandle<any, any>,
+  controller: object,
+  signal: AbortSignal = handle.signal,
+): PrimitiveHandle<any> | undefined {
   let heard = listening.get(handle)
   if (!heard) {
     listening.set(handle, (heard = new Set()))
@@ -771,9 +1045,9 @@ export function controllerTarget(handle: Handle<any, any>, controller: object): 
   if (!heard.has(controller)) {
     heard.add(controller)
     const entry = controllerEntry(controller)
-    const listener = () => safeUpdate(handle)
+    const listener = () => safeUpdate(handle, signal)
     entry.listeners.add(listener)
-    handle.signal.addEventListener("abort", () => entry.listeners.delete(listener), { once: true })
+    signal.addEventListener("abort", () => entry.listeners.delete(listener), { once: true })
   }
   return controlled.get(controller)?.value
 }
@@ -1123,7 +1397,7 @@ export function usePart<P extends Primitive, S extends SlotName<P>>(
       const element = view.render(found as PrimitiveHandle<Primitive>, slotProps as object, props, tag)
       // Like React's usePart: the parts inside find this instance, and the props
       // of a slot nested parts read with `from`.
-      const { Provider, provides, keyed } = scopeOf(primitive)
+      const { Provider, provides, keyed } = analysedScope(primitive)
       const inside: Scope =
         scope?.handle === found ? scope : { handle: found as PrimitiveHandle<Primitive>, around: {} }
       const shared = slotProps as Record<string, unknown>
@@ -1202,91 +1476,195 @@ function split(props: Record<string, any>, schema: Record<string, unknown>): [Re
   return [named, rest]
 }
 
+
+/** What a slot's props need from around it: generated ids, a key, and props `from` enclosing slots. */
+type SlotInfo = {
+  slot: string
+  ids: string[]
+  key: string | undefined
+  froms: { prop: string; slot: string; fromProp: string; required: boolean }[]
+}
+
+const slotInfos = new WeakMap<Primitive, Map<string, SlotInfo>>()
+
+function slotInfo(primitive: Primitive, slot: string): SlotInfo {
+  let bySlot = slotInfos.get(primitive)
+  if (!bySlot) {
+    slotInfos.set(primitive, (bySlot = new Map()))
+  }
+  let info = bySlot.get(slot)
+  if (!info) {
+    info = slotInfoOf(slot, (schemaOf(primitive).slots[slot] ?? {}) as Record<string, PropSpec>)
+    bySlot.set(slot, info)
+  }
+  return info
+}
+
+function slotInfoOf(slot: string, own: Record<string, PropSpec>): SlotInfo {
+  const ownKeys = Object.keys(own)
+  return {
+    slot,
+    ids: ownKeys.filter((key) => kindOf(own[key]) === "id"),
+    key: ownKeys.find((key) => kindOf(own[key]) === "key"),
+    froms: ownKeys.flatMap((prop) => {
+      const from = fromOf(own[prop], prop)
+      return from
+        ? [{ prop, slot: from.slot, fromProp: from.prop, required: !!(own[prop] as { required?: boolean }).required }]
+        : []
+    }),
+  }
+}
+
+/** The primitive's scope, with the slots whose props nested parts read, and the keyed slots, noted. */
+function analysedScope(primitive: Primitive): ScopeInfo {
+  const scope = scopeOf(primitive)
+  if (!analysed.has(primitive)) {
+    analysed.add(primitive)
+    for (const [slot, props] of Object.entries(schemaOf(primitive).slots)) {
+      for (const key in props) {
+        const from = fromOf((props as Record<string, PropSpec>)[key], key)
+        if (from) {
+          scope.provides.add(from.slot)
+        }
+        if (kindOf((props as Record<string, PropSpec>)[key]) === "key") {
+          scope.keyed.add(slot)
+        }
+      }
+    }
+  }
+  return scope
+}
+
+const analysed = new WeakSet<Primitive>()
+
 /**
- * Every part of a primitive as a Remix component, typed from it. `Root` makes
- * the instance from the primitive's options and shares it with the parts
- * inside it. Each slot named in `tags` becomes a component that renders that
- * tag, named in Pascal case, like `TabIcon` for `tab-icon`. Without a `root`
- * tag, `Root` renders only its children. Every part takes `mix`, `render`,
- * and a class, style and children that may be functions of its state.
+ * Fills in a slot's props in place: ids it generates from `idBase`, the id
+ * its key names, and props `from` the slots around it. `missing` reports a
+ * required one with nothing around to read it from.
+ */
+function resolveSlotProps(
+  info: SlotInfo,
+  slotProps: Record<string, any>,
+  scope: Scope,
+  idBase: string,
+  missing: (entry: SlotInfo["froms"][number]) => void,
+): Record<string, any> {
+  info.ids.forEach((idKey, index) => {
+    slotProps[idKey] ??= `${idBase}${index ? `-${index}` : ""}`
+  })
+  if (info.key) {
+    slotProps.id ??= (scope.handle.api as any)?.internal?.keyOf(slotProps[info.key])
+  }
+  for (const entry of info.froms) {
+    if (slotProps[entry.prop] !== undefined) {
+      continue
+    }
+    const around = scope.around[entry.slot]
+    if (!around && entry.required) {
+      missing(entry)
+    }
+    slotProps[entry.prop] = around?.[entry.fromProp]
+  }
+  return slotProps
+}
+
+/** The scope inside a part of `slot`: the parts there read its props. */
+function sharing(scope: Scope, slot: string, slotProps: Record<string, any>): Scope {
+  const keyed = scopeOf(scope.handle.primitive).keyed
+  const shared = keyed.has(slot) ? { ...slotProps, value: slotProps.id } : slotProps
+  return { ...scope, around: { ...scope.around, [slot]: shared } }
+}
+
+/**
+ * The component that owns a primitive's instance: it makes it from its props,
+ * the primitive's options, shares it with the parts inside, and renders only
+ * its children. It's every namespace's `Context`.
+ */
+function contextComponent<P extends Primitive>(primitive: P): RootComponent<P, undefined> {
+  const schema = schemaOf(primitive)
+  const { Provider } = analysedScope(primitive)
+  const containable = "container" in schema.options
+
+  function Context(handle: Handle<Record<string, any>>) {
+    const owner = usePrimitive(handle, primitive, () => split(handle.props, schema.options)[0] as OptionsOf<P>)
+    const scope = scopeFor(owner as PrimitiveHandle<Primitive>)
+    return () => {
+      owner.sync()
+      provideController(handle, (handle.props as { controller?: object }).controller, owner)
+      const inside = <Provider value={scope}>{handle.props.children}</Provider>
+      const container = (handle.props as { container?: Element | null }).container
+      return containable && container !== undefined ? (
+        <ContainerContext.Provider value={container}>{inside}</ContainerContext.Provider>
+      ) : (
+        inside
+      )
+    }
+  }
+  Object.defineProperty(Context, "name", { value: `${pascal(primitive.name ?? "")}Context` })
+  return Context as unknown as RootComponent<P, undefined>
+}
+
+/**
+ * What a component made by `createParts` renders: its primitive, slot and
+ * tag. Tools read it, like the preview's docs, to write a component's markup
+ * with mixins.
+ */
+export type PartInfo = { primitive: Primitive; slot: string; tag: Tag | undefined }
+
+/** The part a component made by `createParts` renders, or undefined for any other component. */
+export function partInfo(component: unknown): PartInfo | undefined {
+  return typeof component === "function" ? (component as { uiSdkPart?: PartInfo }).uiSdkPart : undefined
+}
+
+/** Marks `component`, which renders `of`, as the same part, for `partInfo`. */
+export function samePart<C>(component: C, of: unknown): C {
+  const info = partInfo(of)
+  if (info) {
+    Object.defineProperty(component, "uiSdkPart", { value: info })
+  }
+  return component
+}
+
+const isMixins = (value: unknown): value is Mixins<any> =>
+  typeof value === "object" && value !== null && "primitive" in value && "Context" in value
+
+/**
+ * Components over a primitive's mixins, for parts that come with an element:
+ * sugar on the Remix way. `Root` is the namespace's `Context`, around the
+ * root's element when `tags` names one. Each other slot named in `tags`
+ * becomes a component that renders that tag, named in Pascal case, like
+ * `TabIcon` for `tab-icon`, and made a part by the same part mixin as
+ * `createMixins`' mixins. Every part takes `mix`, `render`, and a class, style
+ * and children that may be functions of its state. Unlike a mixin, a part
+ * component renders nothing while its part isn't present.
+ *
+ * Pass the namespace `createMixins` made, or the primitive, whose namespace
+ * it makes.
  *
  * @example
+ * export const tabs = createMixins(tabsPrimitive)
  * const { Root: Tabs, List: TabsList, Tab: TabsTab, Panel: TabsPanel } = createParts(tabs, {
  *   root: "div", list: "div", tab: "button", panel: "div",
  * })
  * @stable
  */
 export function createParts<P extends Primitive, const Tags extends { [S in SlotName<P>]?: Tag }>(
-  primitive: P,
+  source: P | Mixins<P>,
   tags: Tags,
 ): Parts<P, Tags> {
+  const mixins = isMixins(source) ? source : createMixins(source)
+  const primitive = mixins.primitive as P
   const schema = schemaOf(primitive)
-  const { Provider, provides, keyed } = scopeOf(primitive)
-  for (const [slot, props] of Object.entries(schema.slots)) {
-    for (const key in props) {
-      const from = fromOf(props[key], key)
-      if (from) {
-        provides.add(from.slot)
-      }
-      if (kindOf(props[key]) === "key") {
-        keyed.add(slot)
-      }
-    }
-  }
+  const { Provider, provides } = analysedScope(primitive)
   const name = pascal(primitive.name ?? "")
   const controllable = "controller" in schema.options
-  const containable = "container" in schema.options
   const rootTag = (tags as Record<string, Tag | undefined>).root
-  const rootOwn = schema.slots.root ?? {}
   const parts: Record<string, unknown> = {}
 
-  function Root(handle: Handle<Record<string, any>>) {
-    const owner = usePrimitive(handle, primitive, () => split(handle.props, schema.options)[0] as OptionsOf<P>)
-    const scope = scopeFor(owner as PrimitiveHandle<Primitive>)
-    const view = rootTag ? new PartView(handle, "root") : undefined
-    return () => {
-      owner.sync()
-      provideController(handle, (handle.props as { controller?: object }).controller, owner)
-      if (containable && (handle.props as { container?: unknown }).container !== undefined) {
-        return (
-          <ContainerContext.Provider value={(handle.props as { container?: Element | null }).container}>
-            {renderRoot()}
-          </ContainerContext.Provider>
-        )
-      }
-      return renderRoot()
-    }
-    function renderRoot() {
-      if (!view || !rootTag) {
-        return <Provider value={scope}>{handle.props.children}</Provider>
-      }
-      const [, rest] = split(handle.props, schema.options)
-      const [slotProps, elementProps] = split(rest, rootOwn)
-      return (
-        <Provider value={scope}>
-          {view.render(owner as PrimitiveHandle<Primitive>, slotProps, elementProps, rootTag)}
-        </Provider>
-      )
-    }
-  }
-  Object.defineProperty(Root, "name", { value: name })
-  parts.Root = Root
-
-  for (const [slot, tag] of Object.entries(tags as Record<string, Tag>)) {
-    if (slot === "root") {
-      continue
-    }
+  const partComponent = (slot: string, tag: Tag) => {
     const own = schema.slots[slot] ?? {}
-    const ownKeys = Object.keys(own)
-    const ids = ownKeys.filter((key) => kindOf(own[key]) === "id")
-    const key = ownKeys.find((key) => kindOf(own[key]) === "key")
-    const froms = ownKeys.flatMap((prop) => {
-      const from = fromOf(own[prop], prop)
-      return from
-        ? [{ prop, slot: from.slot, fromProp: from.prop, required: !!(own[prop] as { required?: boolean }).required }]
-        : []
-    })
-    const partName = name + pascal(slot)
+    const info = slotInfo(primitive, slot)
+    const partName = slot === "root" ? name : name + pascal(slot)
 
     function PartComponent(handle: Handle<Record<string, any>>) {
       const view = new PartView(handle, slot)
@@ -1315,36 +1693,361 @@ export function createParts<P extends Primitive, const Tags extends { [S in Slot
         if (props.id !== undefined) {
           rest.id = props.id
         }
-        ids.forEach((idKey, index) => {
-          slotProps[idKey] ??= `ui-sdk-${handle.id}${index ? `-${index}` : ""}`
+        resolveSlotProps(info, slotProps, scope, `ui-sdk-${handle.id}`, (entry) => {
+          throw new Error(`<${partName}> must be used inside <${name}${pascal(entry.slot)}>.`)
         })
-        if (key) {
-          slotProps.id ??= (scope.handle.api as any)?.internal?.keyOf(slotProps[key])
-        }
-        for (const entry of froms) {
-          if (slotProps[entry.prop] !== undefined) {
-            continue
-          }
-          const around = scope.around[entry.slot]
-          if (!around && entry.required) {
-            throw new Error(`<${partName}> must be used inside <${name}${pascal(entry.slot)}>.`)
-          }
-          slotProps[entry.prop] = around?.[entry.fromProp]
-        }
         const element = view.render(scope.handle, slotProps, rest, tag)
         if (!provides.has(slot)) {
           return connected ? <Provider value={scope}>{element}</Provider> : element
         }
-        const shared = keyed.has(slot) ? { ...slotProps, value: slotProps.id } : slotProps
+        return <Provider value={sharing(scope, slot, slotProps)}>{element}</Provider>
+      }
+    }
+    Object.defineProperty(PartComponent, "name", { value: slot === "root" ? `${name}Root` : partName })
+    Object.defineProperty(PartComponent, "uiSdkPart", { value: { primitive, slot, tag } satisfies PartInfo })
+    return PartComponent
+  }
+
+  if (rootTag) {
+    // The Context, around the root's own element.
+    const Context = mixins.Context as unknown as (handle: Handle<Record<string, any>>) => () => RemixNode
+    const RootPart = partComponent("root", rootTag) as (handle: Handle<Record<string, any>>) => () => RemixNode
+    function Root(handle: Handle<Record<string, any>>) {
+      return () => {
+        const [options, rest] = split(handle.props, schema.options)
         return (
-          <Provider value={{ handle: scope.handle, around: { ...scope.around, [slot]: shared } }}>
-            {element}
-          </Provider>
+          <Context {...options}>
+            <RootPart {...rest} />
+          </Context>
         )
       }
     }
-    Object.defineProperty(PartComponent, "name", { value: partName })
-    parts[pascal(slot)] = PartComponent
+    Object.defineProperty(Root, "name", { value: name })
+    Object.defineProperty(Root, "uiSdkPart", { value: { primitive, slot: "root", tag: rootTag } satisfies PartInfo })
+    parts.Root = Root
+  } else {
+    parts.Root = mixins.Context
+  }
+
+  for (const [slot, tag] of Object.entries(tags as Record<string, Tag>)) {
+    if (slot !== "root") {
+      parts[pascal(slot)] = partComponent(slot, tag)
+    }
   }
   return parts as Parts<P, Tags>
+}
+
+// ---------------------------------------------------------------------------
+// createMixins: the Remix way, as `@remix-run/ui` does it
+// ---------------------------------------------------------------------------
+
+type Camel<Name extends string> = Name extends `${infer Head}-${infer Tail}` ? `${Head}${Capitalize<Camel<Tail>>}` : Name
+
+/** The callbacks of a primitive's options that report a change, and dispatch an event for it. */
+export type ChangeCallback<P extends Primitive> = {
+  [K in keyof OptionsOf<P>]-?: K extends `on${string}Change` | `on${string}ChangeComplete` | `on${string}Commit` ? K : never
+}[keyof OptionsOf<P>] &
+  string
+
+/** The event a change callback's call dispatches, typed by the callback's value and details. */
+export type ChangeEventOf<Callback> =
+  NonNullable<Callback> extends (value: infer Value, details: infer Details, ...rest: any[]) => any
+    ? UiSdkChangeEvent<Value, Details>
+    : NonNullable<Callback> extends (value: infer Value) => any
+      ? UiSdkChangeEvent<Value, undefined>
+      : UiSdkChangeEvent
+
+/** An `on()` mixin for one of a primitive's change events. */
+export type ChangeListener<Event extends UiSdkChangeEvent<any, any>> = <Target extends HTMLElement = HTMLElement>(
+  handler: (event: Dispatched<Event, Target>, signal: AbortSignal) => void | Promise<void>,
+  capture?: boolean,
+) => MixinDescriptor<Target, any, ElementProps>
+
+/**
+ * A slot's mixin: its argument is the slot's props, which its Context, or the
+ * parts around, can supply. `id` tells apart the parts of a slot used more
+ * than once that nothing else tells apart, like two scrollbars.
+ */
+export type SlotMixin<P extends Primitive, S extends SlotName<P>> = (
+  props?: Partial<Named<P, S>> & Connectable<P> & { id?: string },
+) => MixinDescriptor<HTMLElement, any, ElementProps>
+
+/** A slot's Context: the slot's props, shared with its own mixin and the parts inside. */
+export type SlotContext<P extends Primitive, S extends SlotName<P>> = (
+  handle: Handle<Partial<Named<P, S>> & { children?: RemixNode }>,
+) => () => RemixNode
+
+/**
+ * What `createMixins` makes from a primitive: a `Context` that owns the
+ * instance, a mixin per slot, a Context per slot, and an `on()` mixin per
+ * change it reports.
+ * @stable
+ */
+export type Mixins<P extends Primitive> = {
+  /** The primitive. */
+  readonly primitive: P
+  /**
+   * Makes the instance from its props, the primitive's options, and shares it
+   * with the parts inside. Renders only its children.
+   */
+  Context: RootComponent<P, undefined>
+  /** The nearest instance, as this component reads it in render: it renders again when what it read changes. */
+  read(handle: Handle<any, any>): PrimitiveView<P>
+  /** The DOM event type a change callback dispatches, for `on()` and `addEventListener`. */
+  eventType(callback: ChangeCallback<P>): `ui-sdk:${string}`
+} & { [S in SlotName<P> as Camel<S>]: SlotMixin<P, S> } & {
+  [S in SlotName<P> as `${Pascal<S>}Context`]: SlotContext<P, S>
+} & { [K in ChangeCallback<P>]: ChangeListener<ChangeEventOf<OptionsOf<P>[K]>> }
+
+const camel = (name: string) => name.replace(/-(\w)/g, (_, char: string) => char.toUpperCase())
+
+/**
+ * A primitive the Remix way, like `@remix-run/ui`'s primitives: a `Context`
+ * component owns the instance, and every part is a mixin on an element you
+ * write. Each part renders its attributes into server HTML, binds core's
+ * behavior once it's in the page, and stays in the page with `hidden` while
+ * the part isn't present. Changes are DOM events: `onValueChange` becomes a
+ * bubbling, cancelable `ui-sdk:<name>-value-change`, which the namespace's
+ * `onValueChange(handler)` mixin listens for.
+ *
+ * It shares its scope with the components `createParts` makes, so a mixin
+ * works inside a component root, and a component inside a `Context`.
+ *
+ * @example
+ * const tabs = createMixins(tabsPrimitive)
+ *
+ * <tabs.Context defaultValue="a">
+ *   <div mix={[tabs.root(), tabs.onValueChange((event) => console.log(event.value))]}>
+ *     <div mix={tabs.list()} aria-label="Sections">
+ *       <button mix={tabs.tab({ value: "a" })}>A</button>
+ *       <button mix={tabs.tab({ value: "b" })}>B</button>
+ *     </div>
+ *     <div mix={tabs.panel({ value: "a" })}>…</div>
+ *     <div mix={tabs.panel({ value: "b" })}>…</div>
+ *   </div>
+ * </tabs.Context>
+ * @stable
+ */
+export function createMixins<P extends Primitive, const E extends readonly Extension[] = []>(
+  primitive: P,
+  extensions?: E,
+): Mixins<P> & ExtensionMixins<E> {
+  let made = namespaces.get(primitive)
+  if (!made) {
+    namespaces.set(primitive, (made = makeMixins(primitive)))
+  }
+  for (const extension of extensions ?? []) {
+    addExtension(made, extension)
+  }
+  return made as Mixins<P> & ExtensionMixins<E>
+}
+
+/**
+ * A core extension: slots a primitive gains once it's installed, like a
+ * menu's checkbox and radio items. Pass a primitive's extensions to
+ * `createMixins`, and each of their slots gets a mixin and a Context, which
+ * install the extension on the instance as they're used, as the components do.
+ */
+export type Extension = { readonly slots: Readonly<Record<string, { readonly props?: Readonly<Record<string, unknown>> }>> }
+
+/** The mixins and Contexts of extensions' slots. Their props aren't typed: pass what core's slot takes. */
+export type ExtensionMixins<E extends readonly Extension[]> = {
+  [S in Extract<keyof E[number]["slots"], string> as Camel<S>]: (
+    props?: Record<string, unknown> & { controller?: object },
+  ) => MixinDescriptor<HTMLElement, any, ElementProps>
+} & {
+  [S in Extract<keyof E[number]["slots"], string> as `${Pascal<S>}Context`]: (
+    handle: Handle<Record<string, unknown> & { children?: RemixNode }>,
+  ) => () => RemixNode
+}
+
+/** One namespace per primitive, so `createParts(primitive)` and `createMixins(primitive)` share theirs. */
+const namespaces = new WeakMap<Primitive, Mixins<any>>()
+
+/** What a namespace's slot mixins are made from. */
+type NamespaceKit = {
+  primitive: Primitive
+  Provider: ScopeInfo["Provider"]
+  name: string
+  label: string
+  controllable: boolean
+}
+const kits = new WeakMap<object, NamespaceKit>()
+const installed = new WeakMap<object, Set<Extension>>()
+
+function addExtension(mixins: Mixins<any>, extension: Extension) {
+  let done = installed.get(mixins)
+  if (!done) {
+    installed.set(mixins, (done = new Set()))
+  }
+  if (done.has(extension)) {
+    return
+  }
+  done.add(extension)
+  const kit = kits.get(mixins)!
+  for (const [slot, definition] of Object.entries(extension.slots)) {
+    addSlot(mixins as unknown as Record<string, unknown>, kit, slot, (definition.props ?? {}) as Record<string, PropSpec>, extension)
+  }
+}
+
+function makeMixins<P extends Primitive>(primitive: P): Mixins<P> {
+  const schema = schemaOf(primitive)
+  const { Provider } = analysedScope(primitive)
+  const name = pascal(primitive.name ?? "")
+  const label = camel(primitive.name ?? "")
+  const controllable = "controller" in schema.options
+  const mixins: Record<string, unknown> = { primitive }
+  const kit: NamespaceKit = { primitive, Provider, name, label, controllable }
+  kits.set(mixins, kit)
+
+  mixins.Context = contextComponent(primitive)
+
+  mixins.read = (handle: Handle<any, any>) => {
+    const owner = readScope(handle, primitive)?.handle
+    if (!owner) {
+      throw new Error(`${label}.read() must be called inside <${label}.Context>.`)
+    }
+    return viewOf(handle, owner)
+  }
+  mixins.eventType = (callback: string) => changeEventType(primitive, callback)
+
+  for (const slot of Object.keys(schema.slots)) {
+    addSlot(mixins, kit, slot, (schema.slots[slot] ?? {}) as Record<string, PropSpec>)
+  }
+
+  for (const callback of Object.keys(schema.options)) {
+    if (kindOf(schema.options[callback]) === "callback" && changeCallback.test(callback)) {
+      const type = changeEventType(primitive, callback)
+      mixins[callback] = (handler: (event: never, signal: AbortSignal) => void, capture?: boolean) =>
+        on(type as never, handler as never, capture)
+    }
+  }
+  return mixins as Mixins<P>
+}
+
+/** A slot's mixin and Context. An extension's slot installs its extension on the instance first. */
+function addSlot(
+  mixins: Record<string, unknown>,
+  kit: NamespaceKit,
+  slot: string,
+  own: Record<string, PropSpec>,
+  extension?: Extension,
+) {
+  const { primitive, Provider, name, label, controllable } = kit
+  const info = extension ? slotInfoOf(slot, own) : slotInfo(primitive, slot)
+  const mixinName = camel(slot)
+  const missing = (entry: SlotInfo["froms"][number]) => {
+    throw new Error(
+      `${label}.${mixinName}() needs its ${entry.prop}: pass it, or put the element inside <${label}.${pascal(entry.slot)}Context>.`,
+    )
+  }
+  const install = (scope: Scope) => {
+    if (extension) {
+      ;(scope.handle.instance as { use(extension: unknown): void }).use(extension)
+    }
+  }
+
+  mixins[mixinName] = createMixin<HTMLElement, [props?: Record<string, any>], ElementProps>((handle) => {
+    // A mixin's signal is only readable in setup.
+    const signal = handle.signal
+    return (...rest: unknown[]) => {
+      // Remix passes the host's props last; `tabs.tab()` has no props of its own.
+      const given = (rest.length > 1 ? rest[0] : undefined) as Record<string, any> | undefined
+      let scope = handle.context.get(Provider as never) as Scope | undefined
+      const { controller, ...args } = given ?? {}
+      if (controllable && controller) {
+        // A part outside its Context, like a trigger elsewhere on the page,
+        // connects through the Context's controller, and stays plain until it's there.
+        const target = controllerTarget(handle, controller, signal)
+        if (!target) {
+          return handle.element
+        }
+        scope = scopeFor(target)
+      }
+      if (!scope) {
+        throw new Error(`${label}.${mixinName}() must be used inside <${label}.Context>.`)
+      }
+      install(scope)
+      const fromContext = scope.own?.[slot]
+      const slotProps = identified(
+        own,
+        fromContext
+          ? { ...fromContext, ...pick(args, own, true) }
+          : resolveSlotProps(info, pick(args, own, true), scope, `ui-sdk-${handle.id}`, missing),
+        info,
+        scope,
+      )
+      scope.handle.sync()
+      return placedPartMixin(scope.handle.instance.part(slot as never, slotProps as never), slotProps)
+    }
+  })
+
+  // Every slot, the root too: a radio group's radios are its `root` slot, whose
+  // value each radio's indicator and input read.
+  const SlotContextComponent = (handle: Handle<Record<string, any>>) => () => {
+    const scope = readScope(handle, primitive)
+    if (!scope) {
+      throw new Error(`<${label}.${pascal(slot)}Context> must be used inside <${label}.Context>.`)
+    }
+    install(scope)
+    const { children, ...props } = handle.props
+    const slotProps = identified(
+      own,
+      resolveSlotProps(info, pick(props, own, true), scope, `ui-sdk-${handle.id}`, missing),
+      info,
+      scope,
+    )
+    const inside = sharing(scope, slot, slotProps)
+    return <Provider value={{ ...inside, own: { ...scope.own, [slot]: slotProps } }}>{children}</Provider>
+  }
+  Object.defineProperty(SlotContextComponent, "name", { value: `${name}${pascal(slot)}Context` })
+  mixins[`${pascal(slot)}Context`] = SlotContextComponent
+}
+
+/**
+ * Core tells the parts of one slot apart by their `id`, or else their
+ * `value`. A slot repeated by position, like a slider's thumbs, has only an
+ * `index`, so that becomes its id, as the components pass it. A slot repeated
+ * once per enclosing part, like a command item's shortcut, takes the key of
+ * the part around it, given through its Context. A slot whose id prop has
+ * another name, like a menu radio group's `name`, is known by that.
+ */
+function identified(
+  own: Record<string, unknown>,
+  props: Record<string, any>,
+  info?: SlotInfo,
+  scope?: Scope,
+): Record<string, any> {
+  if ("id" in own || props.id != null || props.value != null) {
+    return props
+  }
+  // An id prop by another name, like a menu radio group's `name`, which its items find it by.
+  const named = info?.ids.find((key) => props[key] != null)
+  if (named) {
+    return { ...props, id: String(props[named]) }
+  }
+  if (typeof props.index === "number") {
+    return { ...props, id: String(props.index) }
+  }
+  for (const entry of info?.froms ?? []) {
+    const around = scope?.around[entry.slot]
+    const key = around?.id ?? around?.value
+    if (key != null) {
+      return { ...props, id: `${entry.slot}:${String(key)}` }
+    }
+  }
+  return props
+}
+
+/** The keys of `props` the slot names, which become its props; the rest isn't the slot's. With `identity`, `id` too. */
+function pick(props: Record<string, any>, own: Record<string, unknown>, identity = false): Record<string, any> {
+  const picked: Record<string, any> = {}
+  for (const key in props) {
+    // A mixin's `id` argument is the part's identity in core, like a toast's
+    // id, even when the slot doesn't name it: the element's id is its own prop.
+    if ((key in own || (identity && key === "id")) && props[key] !== undefined) {
+      picked[key] = props[key]
+    }
+  }
+  return picked
 }

@@ -21,7 +21,7 @@ import {
   around,
   controllerTarget,
   createContext,
-  createParts,
+  createMixins, createParts,
   HandleScope,
   nearest,
   PartView,
@@ -38,7 +38,16 @@ import {
 type MenuHandle = PrimitiveHandle<typeof menuPrimitive>
 type Extension = Parameters<MenuHandle["instance"]["use"]>[0]
 
-const parts = createParts(menuPrimitive, {
+/**
+ * The menu, the Remix way: `menu.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. Its checkbox and
+ * radio items, item icons and context trigger come from core's extensions,
+ * installed when their mixins are used. The components below are made from
+ * it. @stable
+ */
+export const menu = createMixins(menuPrimitive, [menuCheckable, menuItemIcons, menuContextTrigger])
+
+const parts = createParts(menu, {
   trigger: "button",
   content: "div",
   shortcut: "span",

@@ -1,7 +1,7 @@
 import {
   createToaster as createCoreToaster,
   toast as coreToast,
-  toastRegion,
+  toastRegion as toastRegionPrimitive,
   type Toast as ToastData,
   type ToastActionProps,
   type ToastButtonState,
@@ -13,9 +13,16 @@ import {
   type Toaster,
 } from "@ui-sdk/core/toast"
 import type { Handle, RemixNode } from "remix/component"
-import { createContext, usePart, usePrimitive, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
+import { createMixins, createContext, usePart, usePrimitive, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
 
-type ToastScope = { region: PrimitiveHandle<typeof toastRegion>; toast: ToastData<any> }
+/**
+ * The toast region, the Remix way: `toastRegion.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below render the same behavior. @stable
+ */
+export const toastRegion = createMixins(toastRegionPrimitive)
+
+type ToastScope = { region: PrimitiveHandle<typeof toastRegionPrimitive>; toast: ToastData<any> }
 
 const ToastContext = createContext<ToastScope>("UiSdkToast")
 
@@ -40,7 +47,7 @@ export type ToastRegionProps = Omit<PartProps<"section", ToastRegionState>, "chi
  * @internal Used by `ToastRegion` and `OverlayHost`.
  */
 export function Region(handle: Handle<ToastRegionProps & { placed?: boolean }>) {
-  const region = usePrimitive(handle, toastRegion, () => {
+  const region = usePrimitive(handle, toastRegionPrimitive, () => {
     const { toaster, side, align, maxVisible, expanded, shortcut, pendingAnnouncement, debug, placed } = handle.props
     return {
       toaster,
@@ -111,7 +118,7 @@ function DataToast(handle: Handle) {
 
 /** One toast, in a region's list. @stable */
 export function Toast(handle: Handle<PartProps<"li", ToastState>>) {
-  const root = usePart(handle, toastRegion, "root", "li")
+  const root = usePart(handle, toastRegionPrimitive, "root", "li")
   return () => {
     const { toast } = useToast(handle, "Toast")
     return root.render({ id: toast.id }, handle.props as never)
@@ -119,8 +126,8 @@ export function Toast(handle: Handle<PartProps<"li", ToastState>>) {
 }
 
 function TextPart(handle: Handle<PartProps<"div"> & { text: "title" | "description" }>) {
-  const title = usePart(handle, toastRegion, "title", "div")
-  const description = usePart(handle, toastRegion, "description", "div")
+  const title = usePart(handle, toastRegionPrimitive, "title", "div")
+  const description = usePart(handle, toastRegionPrimitive, "description", "div")
   return () => {
     const { toast } = useToast(handle, "ToastTitle")
     const { text, ...props } = handle.props
@@ -149,8 +156,8 @@ export function ToastDescription(handle: Handle<PartProps<"div">>) {
 type ToastActionPropsOf = Omit<PartProps<"button", ToastButtonState>, "onAction"> & ToastActionProps
 
 function ActionPart(handle: Handle<ToastActionPropsOf>) {
-  const button = usePart(handle, toastRegion, "action", "button")
-  const link = usePart(handle, toastRegion, "action", "a")
+  const button = usePart(handle, toastRegionPrimitive, "action", "button")
+  const link = usePart(handle, toastRegionPrimitive, "action", "a")
   const made = `ui-sdk-${handle.id}`
   return () => {
     const { toast } = useToast(handle, "ToastAction")
@@ -180,7 +187,7 @@ export function ToastAction(handle: Handle<ToastActionPropsOf>) {
 
 /** A button that dismisses the toast, after its `action` if given. @stable */
 export function ToastClose(handle: Handle<Omit<PartProps<"button", ToastButtonState>, "action"> & ToastCloseProps>) {
-  const close = usePart(handle, toastRegion, "close", "button")
+  const close = usePart(handle, toastRegionPrimitive, "close", "button")
   const made = `ui-sdk-${handle.id}`
   return () => {
     const { toast } = useToast(handle, "ToastClose")

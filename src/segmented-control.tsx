@@ -1,14 +1,21 @@
 import type { StateOf } from "@ui-sdk/core"
-import { segmentedControl, type SegmentedControlOptions } from "@ui-sdk/core/segmented-control"
+import { segmentedControl as segmentedControlPrimitive, type SegmentedControlOptions } from "@ui-sdk/core/segmented-control"
 import type { ElementProps, Handle, RemixNode } from "remix/component"
 import { FieldContext, joinField, withMix } from "./internal/field-context.ts"
 import { renderWith } from "./internal/form-controls-shared.tsx"
-import { createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+
+/**
+ * The segmented control, the Remix way: `segmentedControl.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const segmentedControl = createMixins(segmentedControlPrimitive)
 
 const parts = createParts(segmentedControl, { indicator: "span" })
 
 export type SegmentedControlProps = SegmentedControlOptions &
-  PartProps<"div", StateOf<typeof segmentedControl, "root">>
+  PartProps<"div", StateOf<typeof segmentedControlPrimitive, "root">>
 
 /**
  * A row of buttons where one is selected, like a compact radio group, with
@@ -17,7 +24,7 @@ export type SegmentedControlProps = SegmentedControlOptions &
  * @stable
  */
 export function SegmentedControl(handle: Handle<SegmentedControlProps>) {
-  const control = usePrimitive(handle, segmentedControl, () => {
+  const control = usePrimitive(handle, segmentedControlPrimitive, () => {
     const field = FieldContext.get(handle) ?? null
     const p = handle.props
     return {
@@ -59,18 +66,18 @@ export function SegmentedControl(handle: Handle<SegmentedControlProps>) {
 }
 
 function SegmentedControlInput(handle: Handle<{ value: string; disabled?: boolean }>) {
-  const input = usePart(handle, segmentedControl, "input", "input")
+  const input = usePart(handle, segmentedControlPrimitive, "input", "input")
   return () => input.render({ value: handle.props.value, disabled: handle.props.disabled })
 }
 
 export type SegmentedControlItemProps = { value: string; disabled?: boolean } & Omit<
-  PartProps<"button", StateOf<typeof segmentedControl, "item">>,
+  PartProps<"button", StateOf<typeof segmentedControlPrimitive, "item">>,
   "value" | "disabled"
 >
 
 /** One segment, with a visually hidden native radio after it for forms. @stable */
 export function SegmentedControlItem(handle: Handle<SegmentedControlItemProps>) {
-  const item = usePart(handle, segmentedControl, "item", "button")
+  const item = usePart(handle, segmentedControlPrimitive, "item", "button")
   return () => {
     const { value, disabled, render, ...props } = handle.props
     return item.render(

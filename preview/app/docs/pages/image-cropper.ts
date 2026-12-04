@@ -1,3 +1,4 @@
+import { ImageCropperMixins } from "../../demos/public/image-cropper/mixins.tsx"
 import { ImageCropperDemo } from "../../demos/public/image-cropper/basic.tsx"
 import { ImageCropperProfile } from "../../demos/public/image-cropper/profile.tsx"
 import { inline } from "../../ui/inline.tsx"
@@ -20,6 +21,13 @@ export default defineDoc({
       ),
       component: ImageCropperProfile,
       file: "image-cropper/profile.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "Every part is a mixin on your own markup: eight `imageCropper.handle({ position })` divs, a `rotate()` button and two `flip({ direction })` buttons. The aspect ratio buttons change `aspectRatio` on `imageCropper.Context`, and `imageCropper.onCropCommit()` describes the crop once a drag or a key press ends.",
+      component: ImageCropperMixins,
+      file: "image-cropper/mixins.tsx",
     },
   ],
   composition: `<ImageCropper src="…">

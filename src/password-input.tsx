@@ -1,8 +1,15 @@
 import type { StateOf } from "@ui-sdk/core"
-import { passwordInput } from "@ui-sdk/core/password-input"
+import { passwordInput as passwordInputPrimitive } from "@ui-sdk/core/password-input"
 import type { Handle } from "remix/component"
 import { fieldControlIdOf, useFieldControl, withMix, type FieldJoin } from "./internal/field-context.ts"
-import { createContext, createParts, usePart, type PartProps } from "./primitive.tsx"
+import { createContext, createMixins, createParts, usePart, type PartProps } from "./primitive.tsx"
+
+/**
+ * The password input, the Remix way: `passwordInput.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const passwordInput = createMixins(passwordInputPrimitive)
 
 const parts = createParts(passwordInput, { root: "div", toggle: "button" })
 
@@ -38,8 +45,8 @@ export function PasswordInput(handle: Handle<PasswordInputProps>) {
 }
 
 /** The password's `input`. @stable */
-export function PasswordInputControl(handle: Handle<PartProps<"input", StateOf<typeof passwordInput, "control">>>) {
-  const control = usePart(handle, passwordInput, "control", "input")
+export function PasswordInputControl(handle: Handle<PartProps<"input", StateOf<typeof passwordInputPrimitive, "control">>>) {
+  const control = usePart(handle, passwordInputPrimitive, "control", "input")
   return () => {
     const { field, value, defaultValue } = ControlContext.get(handle) ?? { field: null }
     const { id, mix, ...props } = handle.props

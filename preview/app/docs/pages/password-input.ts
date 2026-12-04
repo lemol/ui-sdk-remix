@@ -1,3 +1,4 @@
+import { PasswordInputMixins } from "../../demos/public/password-input/mixins.tsx"
 import { PasswordInputDemo } from "../../demos/public/password-input/basic.tsx"
 import { PasswordInputRequirements } from "../../demos/public/password-input/requirements.tsx"
 import { defineDoc } from "../types.ts"
@@ -17,6 +18,13 @@ export default defineDoc({
         "With autoComplete=\"new-password\", password managers offer to generate one. The value is controlled to check it against the rules as it's typed.",
       component: PasswordInputRequirements,
       file: "password-input/requirements.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A root, input and toggle made by `passwordInput.root()`, `passwordInput.control()` and `passwordInput.toggle()`. `passwordInput.onVisibleChange()` relabels the toggle and the note under it.",
+      component: PasswordInputMixins,
+      file: "password-input/mixins.tsx",
     },
   ],
   composition: `<PasswordInput>

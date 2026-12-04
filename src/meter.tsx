@@ -1,6 +1,13 @@
-import { meter, type MeterValueState } from "@ui-sdk/core/meter"
+import { meter as meterPrimitive, type MeterValueState } from "@ui-sdk/core/meter"
 import type { Handle } from "remix/component"
-import { createParts } from "./primitive.tsx"
+import { createMixins, createParts } from "./primitive.tsx"
+
+/**
+ * The meter, the Remix way: `meter.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const meter = createMixins(meterPrimitive)
 
 const parts = createParts(meter, { root: "div", track: "div", indicator: "div", label: "span", value: "span" })
 

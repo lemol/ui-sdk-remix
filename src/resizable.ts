@@ -1,5 +1,12 @@
-import { resizable } from "@ui-sdk/core/resizable"
-import { createParts } from "./primitive.tsx"
+import { resizable as resizablePrimitive } from "@ui-sdk/core/resizable"
+import { createMixins, createParts } from "./primitive.tsx"
+
+/**
+ * The resizable, the Remix way: `resizable.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const resizable = createMixins(resizablePrimitive)
 
 const parts = createParts(resizable, { root: "div", panel: "div", handle: "div" })
 

@@ -1,6 +1,13 @@
-import { progress, type ProgressValueState } from "@ui-sdk/core/progress"
+import { progress as progressPrimitive, type ProgressValueState } from "@ui-sdk/core/progress"
 import type { Handle } from "remix/component"
-import { createParts } from "./primitive.tsx"
+import { createMixins, createParts } from "./primitive.tsx"
+
+/**
+ * The progress, the Remix way: `progress.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const progress = createMixins(progressPrimitive)
 
 const parts = createParts(progress, { root: "div", track: "div", indicator: "div", label: "span", value: "span" })
 

@@ -1,5 +1,5 @@
 import {
-  colorPicker,
+  colorPicker as colorPickerPrimitive,
   type ColorPickerChannelInputProps,
   type ColorPickerOptions,
   type ColorPickerState,
@@ -8,9 +8,16 @@ import { schemaOf } from "@ui-sdk/core/renderer"
 import type { Handle, RemixNode } from "remix/component"
 import { FieldContext, useFieldControl, withMix } from "./internal/field-context.ts"
 import { defaultValueMixin, splitOptions } from "./internal/inputs-shared.tsx"
-import { createParts, nearest, PartView, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createMixins, createParts, nearest, PartView, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
-const optionKeys = [...Object.keys(schemaOf(colorPicker).options), "gamut"]
+const optionKeys = [...Object.keys(schemaOf(colorPickerPrimitive).options), "gamut"]
+
+/**
+ * The color picker, the Remix way: `colorPicker.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const colorPicker = createMixins(colorPickerPrimitive)
 
 const parts = createParts(colorPicker, {
   area: "div",
@@ -38,7 +45,7 @@ export type ColorPickerProps = ColorPickerOptions & DivProps<ColorPickerState>
  * @stable
  */
 export function ColorPicker(handle: Handle<ColorPickerProps>) {
-  const picker = usePrimitive(handle, colorPicker, () => {
+  const picker = usePrimitive(handle, colorPickerPrimitive, () => {
     const [options] = splitOptions(handle.props, optionKeys)
     const field = FieldContext.get(handle)
     return {
@@ -74,7 +81,7 @@ export const ColorPickerSlider = parts.Slider
 export const ColorPickerSliderThumb = parts.SliderThumb
 
 function picker(handle: Handle<any, any>, part: string) {
-  const owner = nearest(handle, colorPicker)
+  const owner = nearest(handle, colorPickerPrimitive)
   if (!owner) {
     throw new Error(`<${part}> must be used inside <ColorPicker>.`)
   }

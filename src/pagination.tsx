@@ -1,6 +1,13 @@
-import { pagination } from "@ui-sdk/core/pagination"
+import { pagination as paginationPrimitive } from "@ui-sdk/core/pagination"
 import type { Handle, RemixNode } from "remix/component"
-import { createParts, nearest, PartView, type PartProps } from "./primitive.tsx"
+import { createMixins, createParts, nearest, PartView, type PartProps } from "./primitive.tsx"
+
+/**
+ * The pagination, the Remix way: `pagination.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const pagination = createMixins(paginationPrimitive)
 
 const parts = createParts(pagination, {
   root: "nav",
@@ -11,7 +18,7 @@ const parts = createParts(pagination, {
 
 /** Links render as `<a>` when the pagination has `getHref`, and as buttons otherwise. */
 function tagOf(handle: Handle<any, any>): "a" | "button" {
-  const owner = nearest(handle, pagination)
+  const owner = nearest(handle, paginationPrimitive)
   if (!owner) {
     throw new Error("Pagination parts must be used inside <Pagination>.")
   }
@@ -21,7 +28,7 @@ function tagOf(handle: Handle<any, any>): "a" | "button" {
 
 function render(handle: Handle<any, any>, view: PartView, slotProps: object, props: Record<string, unknown>) {
   const tag = tagOf(handle)
-  return view.render(nearest(handle, pagination)!, slotProps, props, tag)
+  return view.render(nearest(handle, paginationPrimitive)!, slotProps, props, tag)
 }
 
 /**

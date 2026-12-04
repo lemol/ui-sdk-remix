@@ -1,9 +1,16 @@
 import { waterfall as waterfallPrimitive, type WaterfallAxisState, type WaterfallDataItem, type WaterfallOptions, type WaterfallTimeState } from "@ui-sdk/core/waterfall"
 import { schemaOf } from "@ui-sdk/core/renderer"
 import type { Handle, RemixNode } from "remix/component"
-import { createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createMixins, createParts, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
 
-const parts = createParts(waterfallPrimitive, {
+/**
+ * The waterfall, the Remix way: `waterfall.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const waterfall = createMixins(waterfallPrimitive)
+
+const parts = createParts(waterfall, {
   "header-row": "div",
   "column-header": "div",
   axis: "div",

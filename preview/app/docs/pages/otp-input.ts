@@ -1,3 +1,4 @@
+import { OTPInputMixins } from "../../demos/public/otp-input/mixins.tsx"
 import { OTPInputDemo } from "../../demos/public/otp-input/basic.tsx"
 import { OTPInputLetters } from "../../demos/public/otp-input/letters.tsx"
 import { defineDoc } from "../types.ts"
@@ -15,6 +16,13 @@ export default defineDoc({
       description: "pattern takes \"digits\", \"letters\", \"alphanumeric\" or a regular expression. A slot's children are a function of its state, here to show capitals.",
       component: OTPInputLetters,
       file: "otp-input/letters.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A PIN whose slots, made by `otpInput.slot({ index })`, show a dot read through `otpInput.read()`, over the native input made by `otpInput.control()`. `otpInput.onValueCommit()` hears the full code.",
+      component: OTPInputMixins,
+      file: "otp-input/mixins.tsx",
     },
   ],
   composition: `<OTPInput maxLength={6}>

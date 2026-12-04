@@ -1,5 +1,5 @@
 import {
-  tokenInput,
+  tokenInput as tokenInputPrimitive,
   type Token,
   type TokenInputEditorState,
   type TokenInputOptions,
@@ -10,7 +10,7 @@ import { createRoot, unsafeHTML, type Handle, type RemixNode } from "remix/compo
 import { FieldContext, useFieldControl, withMix } from "./internal/field-context.ts"
 import { EditorContext } from "./internal/inputs-editor.ts"
 import { defaultValueMixin } from "./internal/inputs-shared.tsx"
-import {
+import { createMixins,
   createContext,
   HandleScope,
   nearest,
@@ -19,6 +19,13 @@ import {
   type PartProps,
   type PrimitiveHandle,
 } from "./primitive.tsx"
+
+/**
+ * The token input, the Remix way: `tokenInput.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below render the same behavior. @stable
+ */
+export const tokenInput = createMixins(tokenInputPrimitive)
 
 const TokenContext = createContext<string | null>("UiSdkToken")
 
@@ -48,7 +55,7 @@ type Host = { id: string; token: Token; host: HTMLElement }
  */
 function syncTokenRoots(
   handle: Handle<any, any>,
-  owner: PrimitiveHandle<typeof tokenInput>,
+  owner: PrimitiveHandle<typeof tokenInputPrimitive>,
   roots: Map<HTMLElement, ReturnType<typeof createRoot>>,
   renderToken: ((token: Token) => RemixNode) | undefined,
 ) {
@@ -82,7 +89,7 @@ function syncTokenRoots(
  * @stable
  */
 export function TokenInput(handle: Handle<TokenInputProps>) {
-  const owner = usePrimitive(handle, tokenInput, () => {
+  const owner = usePrimitive(handle, tokenInputPrimitive, () => {
     const { children: _children, renderToken: _render, ...options } = handle.props
     const field = FieldContext.get(handle)
     return {
@@ -145,7 +152,7 @@ export function TokenInputEditor(handle: Handle<PartProps<"div", TokenInputEdito
   const view = new PartView(handle, "editor")
   let html: ReturnType<typeof unsafeHTML> | undefined
   return () => {
-    const owner = nearest(handle, tokenInput)
+    const owner = nearest(handle, tokenInputPrimitive)
     if (!owner) {
       throw new Error("<TokenInputEditor> must be used inside <TokenInput>.")
     }
@@ -167,7 +174,7 @@ export function TokenInputToken(handle: Handle<PartProps<"span", TokenInputToken
   const view = new PartView(handle, "token")
   return () => {
     const id = useTokenId(handle, "TokenInputToken")
-    return view.render(nearest(handle, tokenInput)!, { id, token: id }, handle.props, "span")
+    return view.render(nearest(handle, tokenInputPrimitive)!, { id, token: id }, handle.props, "span")
   }
 }
 
@@ -176,7 +183,7 @@ export function TokenInputTokenRemove(handle: Handle<PartProps<"span", TokenInpu
   const view = new PartView(handle, "token-remove")
   return () => {
     const id = useTokenId(handle, "TokenInputTokenRemove")
-    return view.render(nearest(handle, tokenInput)!, { id, token: id }, handle.props, "span")
+    return view.render(nearest(handle, tokenInputPrimitive)!, { id, token: id }, handle.props, "span")
   }
 }
 

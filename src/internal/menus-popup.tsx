@@ -1,6 +1,6 @@
 import type { Primitive } from "@ui-sdk/core"
 import type { ElementProps, Handle, RemixNode } from "remix/component"
-import { createContext, nearest, PartView, renderElement, type PrimitiveHandle } from "../primitive.tsx"
+import { createContext, nearest, PartView, renderElement, samePart, type PrimitiveHandle } from "../primitive.tsx"
 
 type Render = ((props: ElementProps, state: any) => RemixNode) | undefined
 
@@ -59,7 +59,7 @@ export function shortcutParts<P extends Primitive>(
     }
   }
 
-  return { Trigger: ShortcutTrigger, Shortcut }
+  return { Trigger: samePart(ShortcutTrigger, Trigger), Shortcut }
 }
 
 /** A popup's content part, wrapped in its viewport while it has one. */
@@ -67,10 +67,11 @@ export function sheetContent<P extends Primitive>(
   primitive: P,
   Content: (handle: Handle<any>) => () => RemixNode,
 ) {
-  return function SheetContent(handle: Handle<Record<string, any>>) {
+  function SheetContent(handle: Handle<Record<string, any>>) {
     return () => {
       const owner = nearest(handle, primitive) as PrimitiveHandle<any> | undefined
       return <Content {...handle.props} render={sheetViewport(owner, handle.props.render)} />
     }
   }
+  return samePart(SheetContent, Content)
 }

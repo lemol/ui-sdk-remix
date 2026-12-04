@@ -1,3 +1,4 @@
+import { CommandMixins } from "../../demos/public/command/mixins.tsx"
 import { CommandDemo } from "../../demos/public/command/basic.tsx"
 import { CommandDialog } from "../../demos/public/command/dialog.tsx"
 import { defineDoc } from "../types.ts"
@@ -16,6 +17,13 @@ export default defineDoc({
       description: "A Dialog around the Command makes a palette that opens from a button or a keyboard shortcut.",
       component: CommandDialog,
       file: "command/dialog.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A command palette of your own elements under `command.Context`: each command in a `command.ItemContext`, and its shortcut in a `command.shortcut()` element, which writes the keys as this platform shows them. `command.onValueChange` follows the highlighted command, and `onAction` runs the chosen one.",
+      component: CommandMixins,
+      file: "command/mixins.tsx",
     },
   ],
   composition: `<Command>

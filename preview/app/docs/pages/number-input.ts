@@ -1,3 +1,4 @@
+import { NumberInputMixins } from "../../demos/public/number-input/mixins.tsx"
 import { NumberInputDemo } from "../../demos/public/number-input/basic.tsx"
 import { NumberInputCurrency } from "../../demos/public/number-input/currency.tsx"
 import { defineDoc } from "../types.ts"
@@ -15,6 +16,13 @@ export default defineDoc({
       description: "format takes Intl.NumberFormat options and locale the locale to format and parse in. The value stays a plain number.",
       component: NumberInputCurrency,
       file: "number-input/currency.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A ticket stepper made by `numberInput.group()`, `numberInput.control()`, `numberInput.increment()` and `numberInput.decrement()`, with a label made a scrub area by `numberInput.scrubArea()`. `numberInput.onValueChange()` keeps the total, and the form submits the hidden input made by `numberInput.hiddenInput()`.",
+      component: NumberInputMixins,
+      file: "number-input/mixins.tsx",
     },
   ],
   composition: `<NumberInput>

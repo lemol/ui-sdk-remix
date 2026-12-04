@@ -1,6 +1,13 @@
-import { carousel } from "@ui-sdk/core/carousel"
+import { carousel as carouselPrimitive } from "@ui-sdk/core/carousel"
 import type { Handle, RemixNode } from "remix/component"
-import { controllerTarget, createParts, nearest, renderElement } from "./primitive.tsx"
+import { controllerTarget, createMixins, createParts, nearest, renderElement } from "./primitive.tsx"
+
+/**
+ * The carousel, the Remix way: `carousel.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const carousel = createMixins(carouselPrimitive)
 
 const parts = createParts(carousel, {
   root: "div",
@@ -70,7 +77,7 @@ export const CarouselPlayToggle = connected(
 /** Scrolls to its `page`. Outside a carousel it renders a plain, unselected button. @stable */
 export function CarouselIndicator(handle: Handle<Parameters<typeof parts.Indicator>[0]["props"]>) {
   return () => {
-    if (!nearest(handle, carousel)) {
+    if (!nearest(handle, carouselPrimitive)) {
       const { page, render, ...rest } = handle.props as Connectable
       return renderElement("button", { type: "button", ...rest }, render, { page: page ?? 0, selected: false })
     }

@@ -1,4 +1,5 @@
 import { schemaOf } from "@ui-sdk/core/renderer"
+import { partInfo } from "../../../src/primitive.tsx"
 
 /**
  * A component's API reference, read from what the code already says: the
@@ -40,7 +41,28 @@ export type ApiReference = {
   primitives: PrimitiveDoc[]
   /** Components no primitive's slot accounts for, like helpers that render items from data. */
   extra: { name: string; description: string }[]
+  /** The entry's mixin namespaces, like `tabs`, with the change listeners each has. */
+  namespaces: { name: string; mixins: string[]; providers: string[]; listeners: { name: string; type: string }[] }[]
+  /** What each component made by `createParts` is in mixins: its namespace, slot, tag and the slot's props. */
+  mixinParts: Record<string, MixinPart>
 }
+
+export type MixinPart = {
+  namespace: string
+  slot: string
+  tag: string | undefined
+  /** The slot's own props, which go in the mixin's argument. */
+  props: string[]
+  /** For a root: its options, which go on the Context. */
+  options?: string[]
+  /** Whether parts inside read this slot's props, so it renders as its slot Context. */
+  provided?: boolean
+}
+
+type Namespace = { primitive: unknown; Context: unknown; eventType(callback: string): string }
+
+const isNamespace = (value: unknown): value is Namespace =>
+  typeof value === "object" && value !== null && "primitive" in value && "Context" in value
 
 const pascal = (name: string) => name.replace(/(^|-)(\w)/g, (_, __, char: string) => char.toUpperCase())
 
@@ -189,7 +211,58 @@ export async function apiReference(slug: string): Promise<ApiReference | undefin
   const entry: Record<string, unknown> = await import(`${root}${file}`)
   const names = Object.keys(entry)
   const components = names.filter((name) => /^[A-Z]/.test(name) && typeof entry[name] === "function")
-  const other = names.filter((name) => !components.includes(name))
+  const namespaceNames = names.filter((name) => isNamespace(entry[name]))
+  const other = names.filter((name) => !components.includes(name) && !namespaceNames.includes(name))
+  const namespaces = namespaceNames.map((name) => {
+    const namespace = entry[name] as Namespace
+    const listeners = Object.keys(namespace)
+      .filter((key) => /^on[A-Z]/.test(key))
+      .map((key) => ({ name: key, type: namespace.eventType(key) }))
+    const mixins = Object.keys(namespace).filter(
+      (key) => /^[a-z]/.test(key) && !/^on[A-Z]/.test(key) && !["primitive", "read", "eventType"].includes(key),
+    )
+    // Only the providers a part inside needs: slots whose props another slot reads.
+    const slots = (schemaOf(namespace.primitive as never) as { slots: Record<string, Record<string, unknown>> }).slots
+    const read = new Set(
+      Object.values(slots).flatMap((props) =>
+        Object.values(props).flatMap((spec) =>
+          typeof spec === "object" && spec !== null && "from" in spec ? [String((spec as { from: string }).from).split(".")[0]!] : [],
+        ),
+      ),
+    )
+    const pascalSlot = (slot: string) => slot.replace(/(^|-)(\w)/g, (_, __, char: string) => char.toUpperCase())
+    const providers = [...read].map((slot) => `${pascalSlot(slot)}Context`)
+    return { name, mixins, providers, listeners }
+  })
+  const mixinParts: Record<string, MixinPart> = {}
+  for (const name of components) {
+    const info = partInfo(entry[name])
+    const namespace = namespaceNames.find((ns) => (entry[ns] as Namespace).primitive === info?.primitive)
+    if (!info || !namespace) continue
+    const schema = schemaOf(info.primitive as never) as { options: object; slots: Record<string, object> }
+    const provided = Object.values(schema.slots).some((props) =>
+      Object.values(props as Record<string, unknown>).some(
+        (spec) => typeof spec === "object" && spec !== null && "from" in spec && String((spec as { from: string }).from).split(".")[0] === info.slot,
+      ),
+    )
+    mixinParts[name] = { namespace, slot: info.slot, tag: info.tag, props: Object.keys(schema.slots[info.slot] ?? {}), provided }
+  }
+  // A root that renders no element is the namespace's Context itself.
+  for (const ns of namespaceNames) {
+    const namespace = entry[ns] as Namespace
+    for (const name of components) {
+      if (entry[name] === namespace.Context) {
+        const schema = schemaOf(namespace.primitive as never) as { options: object }
+        mixinParts[name] = { namespace: ns, slot: "root", tag: undefined, props: [], options: Object.keys(schema.options) }
+      }
+    }
+  }
+  for (const part of Object.values(mixinParts)) {
+    if (part.slot === "root" && !part.options) {
+      const primitive = (entry[part.namespace] as Namespace).primitive
+      part.options = Object.keys((schemaOf(primitive as never) as { options: object }).options)
+    }
+  }
   const comments = await exportComments(slug, file)
 
   let primitives: PrimitiveDoc[] = []
@@ -255,5 +328,74 @@ export async function apiReference(slug: string): Promise<ApiReference | undefin
   primitives = primitives.filter((primitive) => components.includes(primitive.name) || primitive.parts.length > 0)
   const covered = new Set(primitives.flatMap((primitive) => [primitive.name, ...primitive.parts.map((part) => part.name)]))
   const extra = components.filter((name) => !covered.has(name)).map((name) => ({ name, description: comments.get(name) ?? "" }))
-  return { components, other, primitives, extra }
+  return { components, other, primitives, extra, namespaces, mixinParts }
+}
+
+/**
+ * A composition written with components, like `<Tabs><TabsTab value="…" /></Tabs>`,
+ * written with mixins instead, or undefined when it uses a component that
+ * isn't a part, like a helper that renders items from data.
+ *
+ * A root becomes the namespace's Context, around the root's element when it
+ * has one. A slot whose props the parts inside read, like an accordion's
+ * item, becomes its slot Context around its element, so they find them.
+ */
+export function mixinComposition(composition: string, parts: Record<string, MixinPart>): string | undefined {
+  const out: string[] = []
+  const open: { closers: string[]; extra: number }[] = []
+  let extra = 0
+  const camel = (slot: string) => slot.replace(/-(\w)/g, (_, char: string) => char.toUpperCase())
+  const pascal = (slot: string) => slot.replace(/(^|-)(\w)/g, (_, __, char: string) => char.toUpperCase())
+  for (const line of composition.split("\n")) {
+    const match = line.match(/^(\s*)<(\/?)([A-Z]\w*)([^>]*?)(\/?)>\s*$/)
+    if (!match) {
+      if (/<[A-Z]/.test(line)) return undefined
+      out.push(" ".repeat(extra) + line)
+      continue
+    }
+    const [, indent, closing, name, rawAttrs, selfClosing] = match
+    const part = parts[name!]
+    if (!part) return undefined
+    if (closing) {
+      const frame = open.pop()
+      if (!frame) return undefined
+      extra = frame.extra
+      frame.closers.forEach((closer, depth) => out.push(`${" ".repeat(extra)}${indent}${"  ".repeat(frame.closers.length - 1 - depth)}${closer}`))
+      continue
+    }
+    const attrs = [...rawAttrs!.matchAll(/(\w+)=("[^"]*"|\{[^}]*\})/g)].map(([, key, value]) => ({ key: key!, value: value! }))
+    const written = (keys: string[], keep: boolean) =>
+      attrs.filter((attr) => keys.includes(attr.key) === keep).map((attr) => ` ${attr.key}=${attr.value}`).join("")
+    const args = (keys: string[]) => {
+      const given = attrs.filter((attr) => keys.includes(attr.key))
+      return given.length
+        ? `{ ${given.map((attr) => `${attr.key}: ${attr.value.startsWith("{") ? attr.value.slice(1, -1) : attr.value}`).join(", ")} }`
+        : ""
+    }
+    const isRoot = part.slot === "root"
+    const wrapper = isRoot
+      ? { tag: `${part.namespace}.Context`, attrs: written(part.options ?? [], true) }
+      : part.provided && !selfClosing
+        ? { tag: `${part.namespace}.${pascal(part.slot)}Context`, attrs: written(part.props, true) }
+        : undefined
+    const own = [...(isRoot ? (part.options ?? []) : []), ...part.props]
+    const element = part.tag
+      ? `<${part.tag} mix={${part.namespace}.${camel(part.slot)}(${wrapper && !isRoot ? "" : args(part.props)})}${written(own, false)}`
+      : undefined
+    const pad = " ".repeat(extra) + indent
+    const lines = [wrapper && `<${wrapper.tag}${wrapper.attrs}>`, element && `${element}${selfClosing && !wrapper ? " />" : ">"}`].filter(
+      (opened): opened is string => !!opened,
+    )
+    const closers = [element && `</${part.tag}>`, wrapper && `</${wrapper.tag}>`].filter((closer): closer is string => !!closer)
+    lines.forEach((opened, depth) => out.push(`${pad}${"  ".repeat(depth)}${opened}`))
+    if (selfClosing) {
+      if (wrapper) {
+        closers.forEach((closer, depth) => out.push(`${pad}${"  ".repeat(closers.length - 1 - depth)}${closer}`))
+      }
+      continue
+    }
+    open.push({ closers, extra })
+    extra += 2 * (lines.length - 1)
+  }
+  return out.join("\n")
 }

@@ -1,3 +1,4 @@
+import { AutocompleteMixins } from "../../demos/public/autocomplete/mixins.tsx"
 import { AutocompleteDemo } from "../../demos/public/autocomplete/basic.tsx"
 import { AutocompleteInline } from "../../demos/public/autocomplete/inline.tsx"
 import { defineDoc } from "../types.ts"
@@ -17,6 +18,13 @@ export default defineDoc({
         "Given items as data, the autocomplete renders and filters them. With inlineComplete, typing fills in the rest of the first match, selected after the caret; ArrowRight accepts it.",
       component: AutocompleteInline,
       file: "autocomplete/inline.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "Grouped suggestions written as your own elements under `autocomplete.Context`, with `autocomplete.GroupContext`, `autocomplete.itemIcon()` and `autocomplete.itemText({ text, write: true })`. `autocomplete.onValueChange` follows the text as it's typed, and `onSubmit` takes the search.",
+      component: AutocompleteMixins,
+      file: "autocomplete/mixins.tsx",
     },
   ],
   composition: `<Autocomplete>

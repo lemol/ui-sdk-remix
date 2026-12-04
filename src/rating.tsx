@@ -1,12 +1,19 @@
 import type { StateOf } from "@ui-sdk/core"
-import { rating, ratingItemValues, type RatingOptions } from "@ui-sdk/core/rating"
+import { rating as ratingPrimitive, ratingItemValues, type RatingOptions } from "@ui-sdk/core/rating"
 import type { Handle, RemixNode } from "remix/component"
 import { FieldContext, joinField, withMix } from "./internal/field-context.ts"
-import { createContext, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createMixins, createContext, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+
+/**
+ * The rating, the Remix way: `rating.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below render the same behavior. @stable
+ */
+export const rating = createMixins(ratingPrimitive)
 
 const ItemContext = createContext<{ index: number; step: number } | null>("UiSdkRatingItem")
 
-export type RatingProps = RatingOptions & PartProps<"div", StateOf<typeof rating, "root">>
+export type RatingProps = RatingOptions & PartProps<"div", StateOf<typeof ratingPrimitive, "root">>
 
 /**
  * A star rating: `max` items, each a set of visually hidden radios, so the
@@ -17,7 +24,7 @@ export type RatingProps = RatingOptions & PartProps<"div", StateOf<typeof rating
  * @stable
  */
 export function Rating(handle: Handle<RatingProps>) {
-  const control = usePrimitive(handle, rating, () => {
+  const control = usePrimitive(handle, ratingPrimitive, () => {
     const field = FieldContext.get(handle) ?? null
     const p = handle.props
     return {
@@ -71,8 +78,8 @@ export function Rating(handle: Handle<RatingProps>) {
 }
 
 function RatingRadio(handle: Handle<{ value: string }>) {
-  const radio = usePart(handle, rating, "radio", "button")
-  const input = usePart(handle, rating, "input", "input")
+  const radio = usePart(handle, ratingPrimitive, "radio", "button")
+  const input = usePart(handle, ratingPrimitive, "input", "input")
   return () => (
     <>
       {radio.render({ value: handle.props.value })}
@@ -81,7 +88,7 @@ function RatingRadio(handle: Handle<{ value: string }>) {
   )
 }
 
-export type RatingItemProps = PartProps<"span", StateOf<typeof rating, "item">>
+export type RatingItemProps = PartProps<"span", StateOf<typeof ratingPrimitive, "item">>
 
 /**
  * One item of a rating, like a star, with the radios that choose it after
@@ -89,7 +96,7 @@ export type RatingItemProps = PartProps<"span", StateOf<typeof rating, "item">>
  * @stable
  */
 export function RatingItem(handle: Handle<RatingItemProps>) {
-  const item = usePart(handle, rating, "item", "span")
+  const item = usePart(handle, ratingPrimitive, "item", "span")
   return () => {
     const position = ItemContext.get(handle)
     if (!position) {
@@ -103,7 +110,7 @@ export function RatingItem(handle: Handle<RatingItemProps>) {
       { index: position.index },
       {
         ...props,
-        children: (state: StateOf<typeof rating, "item">) => (
+        children: (state: StateOf<typeof ratingPrimitive, "item">) => (
           <>
             {typeof children === "function" ? children(state) : children}
             {radios}

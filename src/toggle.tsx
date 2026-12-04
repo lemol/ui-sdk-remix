@@ -1,7 +1,21 @@
-import { toggle, toggleGroup } from "@ui-sdk/core/toggle"
+import { toggle as togglePrimitive, toggleGroup as toggleGroupPrimitive } from "@ui-sdk/core/toggle"
 import type { Handle } from "remix/component"
 import { useToolbarScope } from "./internal/menus-context.ts"
-import { createParts, nearest, type PrimitiveHandle } from "./primitive.tsx"
+import { createMixins, createParts, nearest, type PrimitiveHandle } from "./primitive.tsx"
+
+/**
+ * The toggle, the Remix way: `toggle.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const toggle = createMixins(togglePrimitive)
+
+/**
+ * The toggle group, the Remix way: `toggleGroup.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const toggleGroup = createMixins(toggleGroupPrimitive)
 
 const parts = createParts(toggle, { root: "button", icon: "span" })
 const groupParts = createParts(toggleGroup, { group: "div" })
@@ -15,9 +29,9 @@ type ToggleProps = Parameters<typeof parts.Root>[0]["props"]
  * @stable
  */
 export function Toggle(handle: Handle<ToggleProps>) {
-  const groups = new WeakMap<PrimitiveHandle<typeof toggleGroup>, () => unknown>()
+  const groups = new WeakMap<PrimitiveHandle<typeof toggleGroupPrimitive>, () => unknown>()
   return () => {
-    const group = nearest(handle, toggleGroup)
+    const group = nearest(handle, toggleGroupPrimitive)
     let read: (() => unknown) | undefined
     if (group) {
       read = groups.get(group)

@@ -2,7 +2,14 @@ import { textarea as textareaPrimitive, type TextareaOptions } from "@ui-sdk/cor
 import type { Handle } from "remix/component"
 import { useFieldControl } from "./internal/field-context.ts"
 import { controlProps, elementProps } from "./internal/text-control.ts"
-import { usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+import { createMixins, usePart, usePrimitive, type PartProps } from "./primitive.tsx"
+
+/**
+ * The textarea, the Remix way: `textarea.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below render the same behavior. @stable
+ */
+export const textarea = createMixins(textareaPrimitive)
 
 export type TextareaProps = TextareaOptions & PartProps<"textarea">
 

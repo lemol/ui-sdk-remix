@@ -1,10 +1,17 @@
-import { tooltip } from "@ui-sdk/core/tooltip"
+import { tooltip as tooltipPrimitive } from "@ui-sdk/core/tooltip"
 import { shortcutParts } from "./internal/menus-popup.tsx"
-import { createParts } from "./primitive.tsx"
+import { createMixins, createParts } from "./primitive.tsx"
+
+/**
+ * The tooltip, the Remix way: `tooltip.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const tooltip = createMixins(tooltipPrimitive)
 
 const parts = createParts(tooltip, { trigger: "button", content: "div", arrow: "div", shortcut: "span" })
 
-const shortcuts = shortcutParts(tooltip, "Tooltip", parts.Trigger, { inherits: false })
+const shortcuts = shortcutParts(tooltipPrimitive, "Tooltip", parts.Trigger, { inherits: false })
 
 /**
  * A short label shown on hover and focus. The root renders no element, and

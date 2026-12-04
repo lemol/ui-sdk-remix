@@ -1,8 +1,18 @@
+import { AlertDialogMixins } from "../../demos/public/alert-dialog/mixins.tsx"
 import { AlertDialogDemo } from "../../demos/public/alert-dialog/basic.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
-  examples: [{ title: "Basic", component: AlertDialogDemo, file: "alert-dialog/basic.tsx" }],
+  examples: [
+    { title: "Basic", component: AlertDialogDemo, file: "alert-dialog/basic.tsx" },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "The alert dialog's parts as mixins. Each `alertDialog.close()` carries a `value`, and `alertDialog.onOpenChange()` on an ancestor reads it back as `event.details.returnValue` to report the answer.",
+      component: AlertDialogMixins,
+      file: "alert-dialog/mixins.tsx",
+    },
+  ],
   composition: `<AlertDialog>
   <AlertDialogTrigger />
   <AlertDialogBackdrop />

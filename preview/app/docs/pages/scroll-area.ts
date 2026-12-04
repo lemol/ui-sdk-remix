@@ -1,3 +1,4 @@
+import { ScrollAreaMixins } from "../../demos/public/scroll-area/mixins.tsx"
 import { ScrollAreaDemo } from "../../demos/public/scroll-area/basic.tsx"
 import { ScrollAreaChat } from "../../demos/public/scroll-area/chat.tsx"
 import { ScrollAreaHorizontal } from "../../demos/public/scroll-area/horizontal.tsx"
@@ -28,6 +29,13 @@ export default defineDoc({
       ),
       component: ScrollAreaChat,
       file: "scroll-area/chat.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "A table of build times in a scroll area with `type=\"always\"`, and two scrollbars, each a `scrollArea.scrollbar({ orientation, id })` around its `scrollArea.thumb()`, with a `scrollArea.corner()` where they meet. A reader shows `atStart` and `atEnd` from `scrollArea.read()`, and its button calls a controller's `scrollToStart()`.",
+      component: ScrollAreaMixins,
+      file: "scroll-area/mixins.tsx",
     },
   ],
   composition: `<ScrollArea>

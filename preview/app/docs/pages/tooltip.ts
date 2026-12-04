@@ -1,3 +1,4 @@
+import { TooltipMixins } from "../../demos/public/tooltip/mixins.tsx"
 import { TooltipDemo } from "../../demos/public/tooltip/basic.tsx"
 import { TooltipDescription } from "../../demos/public/tooltip/description.tsx"
 import { defineDoc } from "../types.ts"
@@ -15,6 +16,13 @@ export default defineDoc({
       description: "A button that already has a name gets the tooltip as its description instead.",
       component: TooltipDescription,
       file: "tooltip/description.tsx",
+    },
+    {
+      title: "The Remix way: mixins",
+      description:
+        "An icon button's tooltip with a keyboard hint: `tooltip.Context shortcut=\"mod+s\"` gives the trigger `aria-keyshortcuts`, and a small reader shows `tooltip.read(handle).slotState(\"shortcut\").text` inside `tooltip.shortcut()`.",
+      component: TooltipMixins,
+      file: "tooltip/mixins.tsx",
     },
   ],
   composition: `<Tooltip>

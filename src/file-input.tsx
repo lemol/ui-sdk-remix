@@ -1,5 +1,5 @@
 import {
-  fileInput,
+  fileInput as fileInputPrimitive,
   type FileInputItemProps,
   type FileInputItemRemoveState,
   type FileInputItemState,
@@ -14,14 +14,21 @@ import { FieldContext, useFieldControl, withMix } from "./internal/field-context
 import { splitOptions } from "./internal/inputs-shared.tsx"
 import {
   createContext,
-  createParts,
+  createMixins, createParts,
   provideController,
   usePart,
   usePrimitive,
   type PartProps,
 } from "./primitive.tsx"
 
-const optionKeys = [...Object.keys(schemaOf(fileInput).options), "capture"]
+const optionKeys = [...Object.keys(schemaOf(fileInputPrimitive).options), "capture"]
+/**
+ * The file input, the Remix way: `fileInput.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const fileInput = createMixins(fileInputPrimitive)
+
 const parts = createParts(fileInput, { trigger: "button", dropzone: "div" })
 
 const FileContext = createContext<FileLike | null>("UiSdkFile")
@@ -47,7 +54,7 @@ export type FileInputProps = FileInputOptions & DivProps<FileInputState>
  * @stable
  */
 export function FileInput(handle: Handle<FileInputProps>) {
-  const owner = usePrimitive(handle, fileInput, () => {
+  const owner = usePrimitive(handle, fileInputPrimitive, () => {
     const [options] = splitOptions(handle.props, optionKeys)
     const field = FieldContext.get(handle)
     return {
@@ -89,7 +96,7 @@ export const FileInputDropzone = parts.Dropzone
 
 /** The picked files: renders its children once per file, which its items and remove buttons read. @stable */
 export function FileInputList(handle: Handle<Omit<DivProps<FileInputState>, "children"> & { children?: RemixNode }>) {
-  const list = usePart(handle, fileInput, "list", "div")
+  const list = usePart(handle, fileInputPrimitive, "list", "div")
   return () => {
     const { children, ...props } = handle.props
     const items = (state: FileInputState) =>
@@ -104,7 +111,7 @@ export function FileInputList(handle: Handle<Omit<DivProps<FileInputState>, "chi
 
 /** A picked file, from its list or given as `file`. @stable */
 export function FileInputItem(handle: Handle<DivProps<FileInputItemState> & Partial<FileInputItemProps>>) {
-  const item = usePart(handle, fileInput, "item", "div")
+  const item = usePart(handle, fileInputPrimitive, "item", "div")
   return () => {
     const { file: own, ...props } = handle.props
     const file = useItemFile(handle, "FileInputItem", own)
@@ -120,7 +127,7 @@ export function FileInputItem(handle: Handle<DivProps<FileInputItemState> & Part
 export function FileInputItemRemove(
   handle: Handle<ButtonProps<FileInputItemRemoveState> & Partial<FileInputItemProps>>,
 ) {
-  const remove = usePart(handle, fileInput, "item-remove", "button")
+  const remove = usePart(handle, fileInputPrimitive, "item-remove", "button")
   return () => {
     const { file: own, ...props } = handle.props
     const file = useItemFile(handle, "FileInputItemRemove", own)
@@ -129,4 +136,6 @@ export function FileInputItemRemove(
 }
 
 export { createFileInputController, formatFileSize, relativePath } from "@ui-sdk/core/file-input"
+/** A file's key: an item's `value`, for `fileInput.item()` or `fileInput.ItemContext`. @stable */
+export { fileKey } from "@ui-sdk/core/renderer"
 export type * from "@ui-sdk/core/file-input"

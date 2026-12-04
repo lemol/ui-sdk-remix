@@ -7,11 +7,18 @@ import {
   type TreeState,
 } from "@ui-sdk/core/tree"
 import type { Handle, RemixNode } from "remix/component"
-import { createContext, createParts, around, nearest, provideController, usePart, usePrimitive, watchInstance, type PartProps } from "./primitive.tsx"
+import { createContext, createMixins, createParts, around, nearest, provideController, usePart, usePrimitive, watchInstance, type PartProps } from "./primitive.tsx"
 import { hasChild, usePlaceContent, usePlacedContent } from "./internal/lists.tsx"
 import { optionsOf } from "./internal/lists-parts.tsx"
 
-const parts = createParts(treePrimitive, {
+/**
+ * The tree, the Remix way: `tree.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const tree = createMixins(treePrimitive)
+
+const parts = createParts(tree, {
   label: "span",
   indicator: "span",
   checkbox: "span",

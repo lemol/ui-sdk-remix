@@ -1,5 +1,5 @@
 import type { StateOf } from "@ui-sdk/core"
-import { numberInput, type NumberInputOptions } from "@ui-sdk/core/number-input"
+import { numberInput as numberInputPrimitive, type NumberInputOptions } from "@ui-sdk/core/number-input"
 import type { Handle, RemixNode } from "remix/component"
 import { FieldContext, fieldControlIdOf, joinField, type FieldJoin } from "./internal/field-context.ts"
 import { useEditableInput } from "./internal/form-controls-input.tsx"
@@ -7,7 +7,7 @@ import { withAfter } from "./internal/form-controls-shared.tsx"
 import {
   controllerTarget,
   createContext,
-  createParts,
+  createMixins, createParts,
   PartView,
   provideController,
   renderElement,
@@ -18,9 +18,16 @@ import {
   Portal,
 } from "./primitive.tsx"
 
+/**
+ * The number input, the Remix way: `numberInput.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const numberInput = createMixins(numberInputPrimitive)
+
 const parts = createParts(numberInput, { group: "div", increment: "button", decrement: "button" })
 
-type Context = { owner: PrimitiveHandle<typeof numberInput>; field: FieldJoin | null }
+type Context = { owner: PrimitiveHandle<typeof numberInputPrimitive>; field: FieldJoin | null }
 
 const NumberInputContext = createContext<Context | null>("UiSdkNumberInput")
 
@@ -32,10 +39,10 @@ function useNumberInput(handle: Handle<any, any>, part: string): Context {
   return context
 }
 
-export type NumberInputProps = NumberInputOptions & PartProps<"div", StateOf<typeof numberInput, "root">>
+export type NumberInputProps = NumberInputOptions & PartProps<"div", StateOf<typeof numberInputPrimitive, "root">>
 
 function HiddenInput(handle: Handle) {
-  const input = usePart(handle, numberInput, "hidden-input", "input")
+  const input = usePart(handle, numberInputPrimitive, "hidden-input", "input")
   return () => input.render({})
 }
 
@@ -47,7 +54,7 @@ function HiddenInput(handle: Handle) {
  * @stable
  */
 export function NumberInput(handle: Handle<NumberInputProps>) {
-  const owner = usePrimitive(handle, numberInput, () => {
+  const owner = usePrimitive(handle, numberInputPrimitive, () => {
     const field = FieldContext.get(handle) ?? null
     const p = handle.props
     return {
@@ -112,8 +119,8 @@ export function NumberInput(handle: Handle<NumberInputProps>) {
 export const NumberInputGroup = parts.Group
 
 /** The text `input` the number is typed in. @stable */
-export function NumberInputControl(handle: Handle<PartProps<"input", StateOf<typeof numberInput, "control">>>) {
-  const control = useEditableInput(handle, numberInput, "control", "NumberInputControl")
+export function NumberInputControl(handle: Handle<PartProps<"input", StateOf<typeof numberInputPrimitive, "control">>>) {
+  const control = useEditableInput(handle, numberInputPrimitive, "control", "NumberInputControl")
   return () => {
     const { owner, field } = useNumberInput(handle, "NumberInputControl")
     return control.render({}, handle.props, [field?.mix(handle.props)], owner)
@@ -131,7 +138,7 @@ type ScrubAreaProps = {
   orientation?: "horizontal" | "vertical"
   pixelsPerStep?: number
   controller?: object
-} & PartProps<"span", StateOf<typeof numberInput, "scrub-area">>
+} & PartProps<"span", StateOf<typeof numberInputPrimitive, "scrub-area">>
 
 /**
  * An area, like the field's label, that changes the value as the pointer
@@ -164,7 +171,7 @@ export function NumberInputScrubArea(handle: Handle<ScrubAreaProps>) {
  * has no portals.
  * @stable
  */
-export function NumberInputScrubAreaCursor(handle: Handle<PartProps<"span", StateOf<typeof numberInput, "scrub-area-cursor">>>) {
+export function NumberInputScrubAreaCursor(handle: Handle<PartProps<"span", StateOf<typeof numberInputPrimitive, "scrub-area-cursor">>>) {
   const cursor = new PartView(handle, "scrub-area-cursor")
   return (): RemixNode => {
     const context = NumberInputContext.get(handle)

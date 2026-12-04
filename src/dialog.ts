@@ -1,6 +1,6 @@
-import { alertDialog, dialog } from "@ui-sdk/core/dialog"
+import { alertDialog as alertDialogPrimitive, dialog as dialogPrimitive } from "@ui-sdk/core/dialog"
 import { sheetContent, shortcutParts } from "./internal/menus-popup.tsx"
-import { createParts } from "./primitive.tsx"
+import { createMixins, createParts } from "./primitive.tsx"
 
 const tags = {
   trigger: "button",
@@ -12,8 +12,22 @@ const tags = {
   shortcut: "span",
 } as const
 
+/**
+ * The dialog, the Remix way: `dialog.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const dialog = createMixins(dialogPrimitive)
+
+/**
+ * The alert dialog, the Remix way: `alertDialog.Context` owns the behavior, each part is a
+ * mixin on an element you write, and changes are DOM events. The components
+ * below are made from it. @stable
+ */
+export const alertDialog = createMixins(alertDialogPrimitive)
+
 const parts = createParts(dialog, tags)
-const shortcuts = shortcutParts(dialog, "Dialog", parts.Trigger)
+const shortcuts = shortcutParts(dialogPrimitive, "Dialog", parts.Trigger)
 
 /**
  * A window over the page, modal unless told otherwise. The root renders no
@@ -31,7 +45,7 @@ export const DialogTrigger = shortcuts.Trigger as typeof parts.Trigger
 /** The layer behind the dialog. @stable */
 export const DialogBackdrop = parts.Backdrop
 /** The dialog itself. Shown as a sheet, it scrolls in a viewport of its own. @stable */
-export const DialogContent = sheetContent(dialog, parts.Content) as typeof parts.Content
+export const DialogContent = sheetContent(dialogPrimitive, parts.Content) as typeof parts.Content
 /** The dialog's title, which names it. @stable */
 export const DialogTitle = parts.Title
 /** The dialog's description. @stable */
@@ -42,7 +56,7 @@ export const DialogClose = parts.Close
 export const DialogShortcut = shortcuts.Shortcut as typeof parts.Shortcut
 
 const alertParts = createParts(alertDialog, tags)
-const alertShortcuts = shortcutParts(alertDialog, "AlertDialog", alertParts.Trigger)
+const alertShortcuts = shortcutParts(alertDialogPrimitive, "AlertDialog", alertParts.Trigger)
 
 /** A dialog that asks for a decision and can't be dismissed by an outside press. @stable */
 export const AlertDialog = alertParts.Root
