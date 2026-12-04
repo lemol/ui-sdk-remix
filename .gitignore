@@ -36,6 +36,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 # editor and agent tooling
 .cursor
 .vscode
+.impeccable
 
 # preview screenshots (scripts/preview-shot.ts)
 *.png
