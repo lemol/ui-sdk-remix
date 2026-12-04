@@ -169,11 +169,6 @@ kbd + kbd {
   text-decoration: none;
 }
 
-.brand-mark {
-  width: 18px;
-  height: 18px;
-}
-
 .brand-framework {
   padding: 1px 8px;
   border: 1px solid var(--border-strong);

@@ -30,9 +30,6 @@ export function Layout(handle: Handle<LayoutProps>) {
         </a>
         <header class="site-header">
           <a class="brand" href={routes.components.index.href()}>
-            <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 2 22 20H2Z" fill="currentColor" />
-            </svg>
             <span class="brand-name">UI SDK</span>
             <span class="brand-framework">Remix</span>
           </a>
