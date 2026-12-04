@@ -5,6 +5,7 @@ import type { ComponentDoc } from "../../docs/types.ts"
 import { routes } from "../../routes.ts"
 import { Layout } from "../../ui/layout.tsx"
 import { Document, documentAssets } from "../document.tsx"
+import { NotFoundPage } from "../not-found.tsx"
 import { ComponentPage, loadExamples, tocFor } from "./component-page.tsx"
 import { IndexPage } from "./index-page.tsx"
 
@@ -31,17 +32,7 @@ export default createController(routes.components, {
       const slug = context.params.name
       const entry = findEntry(slug)
       if (!entry) {
-        return context.render(
-          <Document title="Not found · UI SDK for Remix" {...await documentAssets()}>
-            <Layout current="">
-              <h1>Not found</h1>
-              <p>
-                There's no component called “{slug}”. <a href={routes.components.index.href()}>See all components</a>.
-              </p>
-            </Layout>
-          </Document>,
-          { status: 404 },
-        )
+        return context.render(await NotFoundPage({ message: <>There's no component called “{slug}”.</> }), { status: 404 })
       }
       const doc = await loadDoc(slug)
       const [api, examples] = await Promise.all([apiReference(slug), loadExamples(doc)])

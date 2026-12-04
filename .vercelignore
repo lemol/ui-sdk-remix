@@ -1,0 +1,11 @@
+# What `vercel` uploads: the build needs src/, preview/, scripts/ and the manifests.
+node_modules
+dist
+coverage
+.impeccable
+.cursor
+.vscode
+*.png
+!preview/app/demos/public/**/*.png
+.vercel
+.env*

@@ -8,6 +8,8 @@ API reference. It is a Remix 3 app, run by Bun.
 bun run preview          # http://localhost:44100/components
 bun test test/preview    # every page renders, hydrates, and its demos work
 bun scripts/preview-shot.ts /components/select shot.png [--dark] [--full] [--click="text=Open"]
+bun run build:preview    # the static site, in dist/preview
+PREVIEW_URL=https://ui-sdk-remix.vercel.app bun test test/preview   # test a deployed preview
 ```
 
 ## How it's built
@@ -44,6 +46,19 @@ preview/
   primitive's options and parts from its schema, their descriptions and
   types from `@ui-sdk/core`'s `.d.ts` files, and the parts' summaries from
   this package's documentation comments.
+
+## Static build
+
+The preview is deployed as static files, to https://ui-sdk-remix.vercel.app:
+Vercel runs `bun run build:preview` on every push to `main`, as `vercel.json`
+says. `scripts/build-preview.ts` renders every page with the app's own
+router, then writes every asset the pages load, and every asset those
+load, from the asset server, which minifies and fingerprints them in
+production. `vercel.json` serves the pages without `.html`, redirects `/`
+to `/components`, and serves `.ts` and `.tsx` modules as JavaScript.
+
+Nothing on a page needs the server once it's loaded. Keep it that way: a
+page that fetched from the app at runtime would fail once deployed.
 
 ## Adding a component's page
 

@@ -102,7 +102,8 @@
     "exports": "bun scripts/exports.ts",
     "docs": "bun scripts/docs.ts",
     "check": "bun scripts/exports.ts --check && bun scripts/docs.ts --check && bun run typecheck && bun run test",
-    "preview": "bun --watch preview/server.ts"
+    "preview": "bun --watch preview/server.ts",
+    "build:preview": "NODE_ENV=production bun scripts/build-preview.ts"
   },
   "peerDependencies": {
     "@ui-sdk/core": "0.1.0-beta.23",

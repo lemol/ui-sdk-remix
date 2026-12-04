@@ -5,11 +5,16 @@ import { router } from "../../preview/app/router.ts"
  * The preview app, served in this process on a free port, and one browser.
  * `withPreviewPage` collects console errors, warnings and uncaught
  * exceptions, and waits for `run()` to hydrate every client entry.
+ *
+ * `PREVIEW_URL=https://… bun test test/preview` tests a preview served
+ * elsewhere instead, like the static build once it's deployed.
  */
 let server: ReturnType<typeof Bun.serve> | undefined
 let browser: Browser | undefined
 
 export function previewUrl(path: string) {
+  const base = process.env.PREVIEW_URL?.replace(/\/$/, "")
+  if (base) return `${base}${path}`
   server ??= Bun.serve({ port: 0, idleTimeout: 120, fetch: (request) => router.fetch(request) })
   return `http://localhost:${server.port}${path}`
 }
