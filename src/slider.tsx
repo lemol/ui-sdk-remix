@@ -110,9 +110,9 @@ export const SliderIndicator = parts.Indicator
 type ThumbInputProps = {
   index: number
   id: string
-  "aria-label"?: string
-  "aria-labelledby"?: string
-  "aria-describedby"?: string
+  "aria-label"?: string | undefined
+  "aria-labelledby"?: string | undefined
+  "aria-describedby"?: string | undefined
 }
 
 function ThumbInput(handle: Handle<ThumbInputProps>) {

@@ -15,6 +15,7 @@ import {
 import type { OptionsOf } from "@ui-sdk/core"
 import type { Handle, RemixNode } from "remix/component"
 import { createMixins, createContext, usePart, usePrimitive, type PartProps, type PrimitiveHandle } from "./primitive.tsx"
+import type { Optional } from "./internal/forwardable.ts"
 
 /**
  * The toast region: `toastRegion.Context` owns the behavior, each part is a
@@ -206,7 +207,9 @@ export function ToastAction(handle: Handle<ToastActionPropsOf>) {
 }
 
 /** A button that dismisses the toast, after its `action` if given. @stable */
-export function ToastClose(handle: Handle<Omit<PartProps<"button", ToastButtonState>, "action"> & ToastCloseProps>) {
+export function ToastClose(
+  handle: Handle<Omit<PartProps<"button", ToastButtonState>, "action"> & Optional<ToastCloseProps>>,
+) {
   const close = usePart(handle, toastRegionPrimitive, "close", "button")
   const made = `ui-sdk-${handle.id}`
   return () => {

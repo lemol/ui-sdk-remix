@@ -65,7 +65,7 @@ export function SegmentedControl(handle: Handle<SegmentedControlProps>) {
   }
 }
 
-function SegmentedControlInput(handle: Handle<{ value: string; disabled?: boolean }>) {
+function SegmentedControlInput(handle: Handle<{ value: string; disabled?: boolean | undefined }>) {
   const input = usePart(handle, segmentedControlPrimitive, "input", "input")
   return () => input.render({ value: handle.props.value, disabled: handle.props.disabled })
 }

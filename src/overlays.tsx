@@ -70,7 +70,9 @@ export function OverlayHost(handle: Handle<OverlayHostProps>) {
   }
 }
 
-function HostedToaster(handle: Handle<{ toaster: Toaster<any>; props?: Omit<ToastRegionProps, "toaster"> }>) {
+function HostedToaster(
+  handle: Handle<{ toaster: Toaster<any>; props?: Omit<ToastRegionProps, "toaster"> | undefined }>,
+) {
   let watched: Toaster<any> | undefined
   let unsubscribe: (() => void) | undefined
   handle.signal.addEventListener("abort", () => unsubscribe?.(), { once: true })

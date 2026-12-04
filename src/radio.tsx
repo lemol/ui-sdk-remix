@@ -69,7 +69,7 @@ export function RadioGroup(handle: Handle<RadioGroupProps>) {
   }
 }
 
-function RadioInput(handle: Handle<{ value: string; disabled?: boolean }>) {
+function RadioInput(handle: Handle<{ value: string; disabled?: boolean | undefined }>) {
   const input = usePart(handle, radioGroupPrimitive, "input", "input")
   return () => input.render({ value: handle.props.value, disabled: handle.props.disabled })
 }

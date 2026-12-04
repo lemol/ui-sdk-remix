@@ -172,7 +172,7 @@ type ComponentPageProps = {
   /** The composition written with the entry's mixins, when every part in it has one. */
   mixins: string | undefined
   examples: LoadedExample[]
-  pager: { previous?: CatalogEntry; next?: CatalogEntry }
+  pager: { previous?: CatalogEntry | undefined; next?: CatalogEntry | undefined }
 }
 
 export function ComponentPage(handle: Handle<ComponentPageProps>) {

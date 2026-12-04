@@ -45,9 +45,11 @@ export function joinField(field: FieldScope | null): FieldJoin | null {
     disabled: field.disabled,
     mix: (props) => {
       field.handle.sync()
+      const id = props.id as string | undefined
+      const describedBy = props["aria-describedby"] as string | undefined
       const part = field.handle.instance.part("control", {
-        id: props.id as string | undefined,
-        describedBy: props["aria-describedby"] as string | undefined,
+        ...(id !== undefined && { id }),
+        ...(describedBy !== undefined && { describedBy }),
       })
       return controlMixin(part)
     },

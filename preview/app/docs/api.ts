@@ -10,7 +10,7 @@ import { partInfo } from "../../../src/primitive.tsx"
 const root = new URL("../../../", import.meta.url).pathname
 const core = `${root}node_modules/@ui-sdk/core/dist/`
 
-export type Field = { name: string; type: string; description: string; defaultValue?: string }
+export type Field = { name: string; type: string; description: string; defaultValue?: string | undefined }
 
 export type PartDoc = {
   /** The component's export name, like `SelectItem`. */
@@ -67,7 +67,7 @@ const isNamespace = (value: unknown): value is Namespace =>
 const pascal = (name: string) => name.replace(/(^|-)(\w)/g, (_, __, char: string) => char.toUpperCase())
 
 /** Cleans a `/** … *\/` comment's text: one paragraph, and its `@defaultValue`. */
-function readComment(raw: string): { text: string; defaultValue?: string } {
+function readComment(raw: string): { text: string; defaultValue?: string | undefined } {
   const lines = raw
     .split("\n")
     .map((line) => line.replace(/^\s*\*\s?/, "").trim())

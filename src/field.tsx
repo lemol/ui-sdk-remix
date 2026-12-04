@@ -114,14 +114,16 @@ const message = (state: FieldErrorState) => state.message
  * problem `match` names. Its children default to the browser's message.
  * @stable
  */
-export function FieldError(handle: Handle<PartProps<"div", FieldErrorState> & { match?: boolean | ValidityKey }>) {
+export function FieldError(
+  handle: Handle<PartProps<"div", FieldErrorState> & { match?: boolean | ValidityKey | undefined }>,
+) {
   const view = new PartView(handle, "error")
   const made = `ui-sdk-${handle.id}`
   return () => {
     const { match, children = message, ...props } = handle.props
     const field = FieldContext.get(handle)
     if (!field) {
-      return fieldOutsideErrorShown({ match }) ? outside("error", "div", { ...props, children }) : null
+      return fieldOutsideErrorShown(match === undefined ? {} : { match }) ? outside("error", "div", { ...props, children }) : null
     }
     return view.render(field.handle, { id: props.id, value: made, match }, { ...props, children }, "div")
   }

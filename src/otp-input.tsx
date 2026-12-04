@@ -16,11 +16,11 @@ export const otpInput = createMixins(otpInputPrimitive)
 const parts = createParts(otpInput, { root: "div", group: "div", separator: "div" })
 
 type ControlProps = {
-  id?: string
-  autofocus?: boolean
-  "aria-label"?: string
-  "aria-labelledby"?: string
-  "aria-describedby"?: string
+  id?: string | undefined
+  autofocus?: boolean | undefined
+  "aria-label"?: string | undefined
+  "aria-labelledby"?: string | undefined
+  "aria-describedby"?: string | undefined
   "aria-invalid"?: unknown
 }
 

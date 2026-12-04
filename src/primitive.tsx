@@ -70,6 +70,7 @@ import {
 import { createRangeRoot } from "remix/component"
 import { portalTarget } from "@ui-sdk/core/renderer"
 import { jsx } from "remix/component/jsx-runtime"
+import type { Forwardable, Optional } from "./internal/forwardable.ts"
 
 // ---------------------------------------------------------------------------
 // Attributes: what core's `attrs()` hands over, as Remix host props.
@@ -642,9 +643,9 @@ export type PrimitiveHandle<P extends Primitive> = {
   /** The methods the primitive's definition declares, like Tabs' `setValue`. */
   readonly api: TypesOf<P>["api"]
   /** Whether a slot's element should exist. Reading it in render renders the component again when it changes. */
-  present<S extends SlotName<P>>(slot: S, props?: PropsOf<P, S>): boolean
+  present<S extends SlotName<P>>(slot: S, props?: Forwardable<PropsOf<P, S>>): boolean
   /** The state a slot hands its render functions. Reading it in render renders the component again when it changes. */
-  slotState<S extends SlotName<P>>(slot: S, props?: PropsOf<P, S>): StateOf<P, S>
+  slotState<S extends SlotName<P>>(slot: S, props?: Forwardable<PropsOf<P, S>>): StateOf<P, S>
   /**
    * The mixin that makes an element the slot's part: `<button mix={tabs.part("tab", { value: "a" })}>`.
    * It renders its own attributes again when they change; read `present`
@@ -652,7 +653,7 @@ export type PrimitiveHandle<P extends Primitive> = {
    */
   part<S extends SlotName<P>>(
     slot: S,
-    props?: PropsOf<P, S>,
+    props?: Forwardable<PropsOf<P, S>>,
   ): MixinDescriptor<HTMLElement, [part: Part, slotProps?: object], ElementProps>
   /** Hands the options' newest values to the instance. Every member above does it first. */
   sync(): void
@@ -682,7 +683,7 @@ const emptyProps = Object.freeze({}) as Record<string, never>
 export function usePrimitive<P extends Primitive>(
   handle: Handle<any, any>,
   primitive: P,
-  options: () => OptionsOf<P>,
+  options: () => Forwardable<OptionsOf<P>>,
 ): PrimitiveHandle<P> {
   const id = `ui-sdk-${handle.id}`
   const read = optionsReader(primitive, options, (callback, args) => dispatchChange(primitive, id, callback, args))
@@ -1090,7 +1091,7 @@ export const ContainerContext = createContext<Element | null | undefined>("UiSdk
  * server, where there's no container, they render in place.
  * @stable
  */
-export function Portal(handle: Handle<{ container?: Element | null; children?: RemixNode }>) {
+export function Portal(handle: Handle<{ container?: Element | null | undefined; children?: RemixNode }>) {
   let root: ReturnType<typeof createRangeRoot> | undefined
   let markers: [Comment, Comment] | undefined
   let target: Element | DocumentFragment | null = null
@@ -1160,16 +1161,16 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
  */
 export type PartProps<T extends Tag, State = {}> = DistributiveOmit<HostProps<T>, "class" | "style" | "children"> & {
   /** Classes, or a function of the part's state that returns them. */
-  class?: string | ((state: State) => string | undefined)
+  class?: string | ((state: State) => string | undefined) | undefined
   /** Styles, or a function of the part's state that returns them. */
-  style?: HostProps<T>["style"] | ((state: State) => HostProps<T>["style"])
+  style?: HostProps<T>["style"] | ((state: State) => HostProps<T>["style"]) | undefined
   /** Content, or a function of the part's state that returns it. */
-  children?: RemixNode | ((state: State) => RemixNode)
+  children?: RemixNode | ((state: State) => RemixNode) | undefined
   /**
    * Renders your own element instead of the part's tag. Spread `props` on
    * it: they carry the part's attributes, handlers and behavior in `mix`.
    */
-  render?: (props: ElementProps, state: State) => RemixNode
+  render?: ((props: ElementProps, state: State) => RemixNode) | undefined
 }
 
 const emptyState = Object.freeze({})
@@ -1386,7 +1387,10 @@ export function usePart<P extends Primitive, S extends SlotName<P>>(
   tag: Tag = "div",
 ): {
   /** Renders the part with these slot props and element props, or nothing while it isn't present. */
-  render(slotProps: PropsOf<P, S>, props?: PartProps<any, StateOf<P, S>> & Record<string, unknown>): RemixNode
+  render(
+    slotProps: Forwardable<PropsOf<P, S>>,
+    props?: PartProps<any, StateOf<P, S>> & Record<string, unknown>,
+  ): RemixNode
 } {
   const view = new PartView(handle, slot)
   const primitive = (typeof owner === "function" ? owner : owner.primitive) as Primitive
@@ -1429,21 +1433,23 @@ type Named<P extends Primitive, S extends SlotName<P>> = PropsOf<P, S> extends o
 
 /** A part's component, from `createParts`: the props of slot `S` of primitive `P` rendered as a `T`. */
 export type PartComponent<P extends Primitive, S extends SlotName<P>, T extends Tag> = (
-  handle: Handle<Named<P, S> & DistributiveOmit<PartProps<T, PartState<P, S>>, keyof Named<P, S>> & Connectable<P>>,
+  handle: Handle<
+    Forwardable<Named<P, S>> & DistributiveOmit<PartProps<T, PartState<P, S>>, keyof Named<P, S>> & Connectable<P>
+  >,
 ) => () => RemixNode
 
 /** A part of a primitive with a `controller` option can be rendered outside its root, given the root's controller. */
 type Connectable<P extends Primitive> = "controller" extends keyof OptionsOf<P>
-  ? { controller?: OptionsOf<P>["controller"] }
+  ? { controller?: OptionsOf<P>["controller"] | undefined }
   : {}
 
 type RootSlot<P extends Primitive> = "root" & SlotName<P>
 
 type RootProps<P extends Primitive, T extends Tag | undefined> = T extends Tag
-  ? OptionsOf<P> &
-      Named<P, RootSlot<P>> &
+  ? Forwardable<OptionsOf<P>> &
+      Forwardable<Named<P, RootSlot<P>>> &
       DistributiveOmit<PartProps<T, PartState<P, RootSlot<P>>>, keyof OptionsOf<P> | keyof Named<P, RootSlot<P>>>
-  : OptionsOf<P> & { children?: RemixNode }
+  : Forwardable<OptionsOf<P>> & { children?: RemixNode }
 
 /** `Root`'s component, from `createParts`. */
 export type RootComponent<P extends Primitive, T extends Tag | undefined> = (
@@ -1858,12 +1864,12 @@ export type ChangeListener<Event extends UiSdkChangeEvent<any, any>> = <Target e
  * than once that nothing else tells apart, like two scrollbars.
  */
 export type SlotMixin<P extends Primitive, S extends SlotName<P>, T = DefaultTypeOf<P>> = (
-  props?: Partial<TypedProps<P, S, T>> & Connectable<P> & { id?: string },
+  props?: Optional<TypedProps<P, S, T>> & Connectable<P> & { id?: string | undefined },
 ) => MixinDescriptor<HTMLElement, any, ElementProps>
 
 /** A slot's Context: the slot's props, shared with its own mixin and the parts inside. */
 export type SlotContext<P extends Primitive, S extends SlotName<P>, T = DefaultTypeOf<P>> = (
-  handle: Handle<Partial<TypedProps<P, S, T>> & { children?: RemixNode }>,
+  handle: Handle<Optional<TypedProps<P, S, T>> & { children?: RemixNode }>,
 ) => () => RemixNode
 
 /**
@@ -1873,15 +1879,15 @@ export type SlotContext<P extends Primitive, S extends SlotName<P>, T = DefaultT
  * them.
  */
 export type ContextComponent<P extends Primitive, T = DefaultTypeOf<P>> = [GenericOf<P>] extends [never]
-  ? (handle: Handle<OptionsOf<P> & { children?: RemixNode }>) => () => RemixNode
-  : <U = T>(handle: Handle<TypedOptions<P, U> & { children?: RemixNode }>) => () => RemixNode
+  ? (handle: Handle<Forwardable<OptionsOf<P>> & { children?: RemixNode }>) => () => RemixNode
+  : <U = T>(handle: Handle<Forwardable<TypedOptions<P, U>> & { children?: RemixNode }>) => () => RemixNode
 
 /** The nearest instance as `read(handle)` gives it, typed with the namespace's `T`. */
 export type NamespaceView<P extends Primitive, T = DefaultTypeOf<P>> = Omit<PrimitiveView<P>, "state" | "slotState"> & {
   /** The instance's state. Reading it in render renders the component again when it changes. */
   readonly state: TypedState<P, T>
   /** The state a slot hands its render functions. Reading it in render renders the component again when it changes. */
-  slotState<S extends SlotName<P>>(slot: S, props?: Partial<TypedProps<P, S, T>>): TypedSlotState<P, S, T>
+  slotState<S extends SlotName<P>>(slot: S, props?: Optional<TypedProps<P, S, T>>): TypedSlotState<P, S, T>
 }
 
 /**
