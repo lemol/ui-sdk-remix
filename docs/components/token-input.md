@@ -250,7 +250,7 @@ export const TokenInputMixins = clientEntry(import.meta.url, function TokenInput
 
 ## Notes
 
-Remix has no portals, so renderToken renders each token in a Remix root of its own inside the editor's token host, passing the surrounding context through; its parts still find their TokenInput.
+renderToken renders each token into the element the editor keeps for it, through a portal, so it stays in the component tree: its parts find their TokenInput and read the context around it.
 
 ## API Reference
 

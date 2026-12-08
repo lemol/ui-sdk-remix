@@ -6,7 +6,7 @@ import {
   type TokenInputTokenState,
 } from "@ui-sdk/core/token-input"
 import { renderStaticHtml, renderVersion } from "@ui-sdk/core/renderer"
-import { createRoot, unsafeHTML, type Handle, type RemixNode } from "remix/component"
+import { Portal, unsafeHTML, type Handle, type RemixNode } from "remix/component"
 import { FieldContext, useFieldControl, withMix } from "./internal/field-context.ts"
 import { EditorContext } from "./internal/inputs-editor.ts"
 import { defaultValueMixin } from "./internal/inputs-shared.tsx"
@@ -17,7 +17,6 @@ import { createMixins,
   PartView,
   usePrimitive,
   type PartProps,
-  type PrimitiveHandle,
 } from "./primitive.tsx"
 
 /**
@@ -48,36 +47,48 @@ export type TokenInputProps = TokenInputOptions & {
 
 type Host = { id: string; token: Token; host: HTMLElement }
 
+const sameHosts = (a: Host[], b: Host[]) =>
+  a.length === b.length && a.every((host, index) => host.host === b[index]!.host && host.token === b[index]!.token)
+
 /**
- * Keeps a Remix root in each element the editor made for a token, rendering
- * `renderToken` there, as a portal would. The roots read the
- * token input through the context the component around them gives.
+ * Renders `renderToken` into the element the editor keeps for each token,
+ * through a portal, and again when the tokens change.
  */
-function syncTokenRoots(
-  handle: Handle<any, any>,
-  owner: PrimitiveHandle<typeof tokenInputPrimitive>,
-  roots: Map<HTMLElement, ReturnType<typeof createRoot>>,
-  renderToken: ((token: Token) => RemixNode) | undefined,
-) {
-  const hosts: Host[] = renderToken ? owner.api.internal.hosts() : []
-  const live = new Set(hosts.map(({ host }) => host))
-  for (const [host, root] of roots) {
-    if (!live.has(host)) {
-      root.dispose()
-      roots.delete(host)
-    }
-  }
-  for (const { id, token, host } of hosts) {
-    let root = roots.get(host)
-    if (!root) {
-      root = createRoot(host, { getContext: (type) => handle.context.get(type as never) })
-      roots.set(host, root)
-    }
-    root.render(
-      <HandleScope handle={owner}>
-        <TokenContext.Provider value={id}>{renderToken!(token)}</TokenContext.Provider>
-      </HandleScope>,
-    )
+function Tokens(handle: Handle<{ renderToken: (token: Token) => RemixNode }>) {
+  let hosts: Host[] = []
+  let version: unknown
+  let subscribed = false
+  const update = () => queueMicrotask(() => !handle.signal.aborted && void handle.update())
+  return () => {
+    const owner = nearest(handle, tokenInputPrimitive)!
+    const { renderToken } = handle.props
+    hosts = owner.api.internal.hosts()
+    handle.queueTask(() => {
+      if (handle.signal.aborted) {
+        return
+      }
+      if (!subscribed) {
+        subscribed = true
+        const unsubscribe = owner.instance.subscribe(() => {
+          const next = renderVersion(owner.instance)
+          if (next !== version) {
+            version = next
+            update()
+          }
+        })
+        handle.signal.addEventListener("abort", unsubscribe, { once: true })
+      }
+      version = renderVersion(owner.instance)
+      // The editor makes its tokens' elements as it joins the page, after this render.
+      if (!sameHosts(hosts, owner.api.internal.hosts())) {
+        update()
+      }
+    })
+    return hosts.map(({ id, token, host }) => (
+      <Portal key={id} container={host}>
+        <TokenContext.Provider value={id}>{renderToken(token)}</TokenContext.Provider>
+      </Portal>
+    ))
   }
 }
 
@@ -98,45 +109,17 @@ export function TokenInput(handle: Handle<TokenInputProps>) {
       disabled: options.disabled || field?.disabled,
     } as never
   })
-  const roots = new Map<HTMLElement, ReturnType<typeof createRoot>>()
-  let version: unknown
-  let subscribed = false
-  handle.signal.addEventListener(
-    "abort",
-    () => {
-      roots.forEach((root) => root.dispose())
-      roots.clear()
-    },
-    { once: true },
-  )
   return () => {
     const { children, renderToken, name } = handle.props
     const field = FieldContext.get(handle)
-    handle.queueTask(() => {
-      if (handle.signal.aborted) {
-        return
-      }
-      owner.api.internal.setCustom(!!renderToken)
-      if (!subscribed) {
-        subscribed = true
-        const unsubscribe = owner.instance.subscribe(() => {
-          const next = renderVersion(owner.instance)
-          if (next !== version) {
-            version = next
-            syncTokenRoots(handle, owner, roots, handle.props.renderToken)
-          }
-        })
-        handle.signal.addEventListener("abort", unsubscribe, { once: true })
-      }
-      version = renderVersion(owner.instance)
-      syncTokenRoots(handle, owner, roots, renderToken)
-    })
+    handle.queueTask(() => !handle.signal.aborted && owner.api.internal.setCustom(!!renderToken))
     const submits = name ?? field?.name
     return (
       <HandleScope handle={owner}>
         <EditorContext.Provider value={owner.api.editor}>
           {children}
           {submits && <textarea mix={defaultValueMixin(owner.instance.part("form-input", {}))} />}
+          {renderToken && <Tokens renderToken={renderToken} />}
         </EditorContext.Provider>
       </HandleScope>
     )

@@ -22,6 +22,55 @@ describe("container", () => {
     }, path)
   })
 
+  test("a popover written with mixins works through a Portal around its content", async () => {
+    await withPage(async (page, errors) => {
+      const trigger = page.getByRole("button", { name: "Open mixin popover" })
+      const content = page.locator('#mixin-host [data-slot="popover-content"]')
+      expect(await content.isHidden()).toBe(true)
+      await trigger.click()
+      await page.getByRole("dialog", { name: "Mixed in" }).waitFor()
+      expect(await content.isVisible()).toBe(true)
+      expect(await trigger.getAttribute("aria-controls")).toBe(await content.getAttribute("id"))
+      await page.getByRole("button", { name: "Close mixin popover" }).click()
+      expect(await trigger.getAttribute("aria-expanded")).toBe("false")
+      expect(await content.isHidden()).toBe(true)
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Open mixin popover")
+      expect(errors).toEqual([])
+    }, path)
+  })
+
+  test("a shadow root as the container takes a Popover's content, which keeps working", async () => {
+    await withPage(async (page, errors) => {
+      const trigger = page.getByRole("button", { name: "Open shadow popover" })
+      await trigger.click()
+      const content = page.locator('#shadow-host [data-slot="popover-content"]')
+      await content.waitFor()
+      expect(await content.evaluate((el) => el.getRootNode() instanceof ShadowRoot)).toBe(true)
+      expect(await page.getByRole("dialog", { name: "In shadow" }).count()).toBe(1)
+      await page.getByRole("button", { name: "Close shadow popover" }).click()
+      expect(await trigger.getAttribute("aria-expanded")).toBe("false")
+      await content.waitFor({ state: "detached" })
+      expect(errors).toEqual([])
+    }, path)
+  })
+
+  test("an element of an iframe's document as the container takes a Popover's content", async () => {
+    await withPage(async (page, errors) => {
+      const trigger = page.getByRole("button", { name: "Open framed popover" })
+      await trigger.click()
+      const inside = page.frameLocator("#frame-host")
+      const content = inside.locator('[data-slot="popover-content"]')
+      await content.waitFor({ state: "attached" })
+      expect(await trigger.getAttribute("aria-expanded")).toBe("true")
+      expect(await inside.getByRole("dialog", { name: "Framed" }).count()).toBe(1)
+      // Closed from the page: a press or a key inside the frame doesn't reach its parts.
+      await trigger.click()
+      expect(await trigger.getAttribute("aria-expanded")).toBe("false")
+      await content.waitFor({ state: "detached" })
+      expect(errors).toEqual([])
+    }, path)
+  })
+
   test("a Menu and a Select render their content into the container and select from it", async () => {
     await withPage(async (page, errors) => {
       await page.getByRole("button", { name: "Actions" }).click()

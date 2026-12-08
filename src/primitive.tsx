@@ -58,7 +58,9 @@ import {
 import {
   createElement,
   createMixin,
+  createRangeRoot,
   on,
+  Portal as RemixPortal,
   type Dispatched,
   type ElementProps,
   type Handle,
@@ -67,7 +69,6 @@ import {
   type Props as HostProps,
   type RemixNode,
 } from "remix/component"
-import { createRangeRoot } from "remix/component"
 import { portalTarget } from "@ui-sdk/core/renderer"
 import { jsx } from "remix/component/jsx-runtime"
 import type { Forwardable, Optional } from "./internal/forwardable.ts"
@@ -1149,21 +1150,51 @@ export function nearest<P extends Primitive>(handle: Handle<any, any>, primitive
  * Where popups inside render: a root's `container`, or the container a portal
  * renders into, so nested popups follow it.
  */
-export const ContainerContext = createContext<Element | null | undefined>("UiSdkContainer")
+export const ContainerContext = createContext<Element | DocumentFragment | null | undefined>("UiSdkContainer")
+
+/** Whether Remix's `Portal` takes it as a container: an HTML element of this document. */
+const takenByRemix = (target: Element | DocumentFragment): target is HTMLElement =>
+  target.nodeType === 1 &&
+  (target as Element).namespaceURI === "http://www.w3.org/1999/xhtml" &&
+  target.ownerDocument === document
 
 /**
  * Renders its children into `container`, keeping the context around it.
  * Without a container they render in place, which suits popups: core puts
  * them in the top layer. In a browser without a top layer they go to
- * `document.body`. Remix has no portals, so the children render in a root of their own, between two markers at the end of
- * the container, and the portal renders them again whenever it renders. On a
- * server, where there's no container, they render in place.
+ * `document.body`. On a server, where there's no container, they render in
+ * place. An HTML element of this document takes them through Remix's
+ * `Portal`, in their own component tree. A shadow root, or an element of
+ * another document like an iframe's, which Remix's doesn't take, gets them in
+ * a root of their own. They mount again when the container changes.
  * @stable
  */
-export function Portal(handle: Handle<{ container?: Element | null | undefined; children?: RemixNode }>) {
+export function Portal(handle: Handle<{ container?: Element | DocumentFragment | null | undefined; children?: RemixNode }>) {
+  return () => {
+    const { container, children } = handle.props
+    const target = typeof document === "undefined" ? null : portalTarget(container ?? undefined)
+    if (!target) {
+      return children
+    }
+    // Popups inside follow a container that was given, not the fallback.
+    const content = withContainer(container ?? undefined, children)
+    return takenByRemix(target) ? (
+      <RemixPortal container={target}>{content}</RemixPortal>
+    ) : (
+      <RootPortal container={target}>{content}</RootPortal>
+    )
+  }
+}
+
+/**
+ * A portal into what Remix's `Portal` doesn't take. The children render in a
+ * root of their own, between two markers at the end of the container, with
+ * the context around the portal, and again whenever it renders.
+ */
+function RootPortal(handle: Handle<{ container: Element | DocumentFragment; children?: RemixNode }>) {
   let root: ReturnType<typeof createRangeRoot> | undefined
   let markers: [Comment, Comment] | undefined
-  let target: Element | DocumentFragment | null = null
+  let target: Element | DocumentFragment | undefined
   const close = () => {
     root?.dispose()
     markers?.forEach((marker) => marker.remove())
@@ -1172,33 +1203,20 @@ export function Portal(handle: Handle<{ container?: Element | null | undefined; 
   }
   handle.signal.addEventListener("abort", close, { once: true })
   return () => {
-    const container = handle.props.container
-    const next = typeof document === "undefined" ? null : portalTarget(container ?? undefined)
-    if (!next) {
-      if (root) {
-        handle.queueTask(close)
-      }
-      target = null
-      return handle.props.children
-    }
-    const children = handle.props.children
-    const inherited = container ?? undefined
+    const { container, children } = handle.props
     handle.queueTask(() => {
       if (handle.signal.aborted) {
         return
       }
-      if (target !== next || !root) {
+      if (target !== container || !root) {
         close()
-        target = next
-        const start = document.createComment("ui-sdk-portal")
-        const end = document.createComment("/ui-sdk-portal")
-        next.append(start, end)
-        markers = [start, end]
-        root = createRangeRoot([start, end], { getContext: (type) => handle.context.get(type as never) })
+        target = container
+        const owner = container.ownerDocument ?? document
+        markers = [owner.createComment("ui-sdk-portal"), owner.createComment("/ui-sdk-portal")]
+        container.append(...markers)
+        root = createRangeRoot(markers, { getContext: (type) => handle.context.get(type as never) })
       }
-      root.render(
-        inherited === undefined ? children : <ContainerContext.Provider value={inherited}>{children}</ContainerContext.Provider>,
-      )
+      root.render(children)
       root.flush()
     })
     return null
@@ -1206,7 +1224,7 @@ export function Portal(handle: Handle<{ container?: Element | null | undefined; 
 }
 
 /** Sets the container popups inside render into, when one is given. */
-export function withContainer(container: Element | null | undefined, node: RemixNode): RemixNode {
+export function withContainer(container: Element | DocumentFragment | null | undefined, node: RemixNode): RemixNode {
   return container === undefined ? node : <ContainerContext.Provider value={container}>{node}</ContainerContext.Provider>
 }
 

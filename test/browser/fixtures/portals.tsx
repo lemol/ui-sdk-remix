@@ -1,4 +1,4 @@
-import type { Handle } from "remix/component"
+import { Portal, type Handle } from "remix/component"
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "../../../src/dialog.ts"
 import {
   NavigationMenu,
@@ -25,7 +25,7 @@ import {
   ComboboxTrigger,
 } from "../../../src/combobox.tsx"
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../../../src/menu.tsx"
-import { Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } from "../../../src/popover.ts"
+import { popover, Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } from "../../../src/popover.ts"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "../../../src/select.tsx"
 import { log, mount } from "./mount.tsx"
 
@@ -34,7 +34,16 @@ const host = document.createElement("div")
 host.id = "portal-host"
 const dialogHost = document.createElement("div")
 dialogHost.id = "dialog-host"
-document.body.append(host, dialogHost)
+const mixinHost = document.createElement("div")
+mixinHost.id = "mixin-host"
+// Containers Remix's `Portal` doesn't take: a shadow root, and another document's element.
+const shadowHost = document.createElement("div")
+shadowHost.id = "shadow-host"
+const shadow = shadowHost.attachShadow({ mode: "open" })
+const frame = document.createElement("iframe")
+frame.id = "frame-host"
+document.body.append(host, dialogHost, mixinHost, shadowHost, frame)
+const framed = frame.contentDocument!.body
 
 function App(handle: Handle) {
   let picked = ""
@@ -45,6 +54,33 @@ function App(handle: Handle) {
         <PopoverContent>
           <PopoverTitle>Ported</PopoverTitle>
           <PopoverClose>Close popover</PopoverClose>
+        </PopoverContent>
+      </Popover>
+
+      {/* With mixins, the app writes the portal around the content's element. */}
+      <popover.Context>
+        <button mix={popover.trigger()}>Open mixin popover</button>
+        <Portal container={mixinHost}>
+          <div mix={popover.content()}>
+            <h2 mix={popover.title()}>Mixed in</h2>
+            <button mix={popover.close()}>Close mixin popover</button>
+          </div>
+        </Portal>
+      </popover.Context>
+
+      <Popover container={shadow}>
+        <PopoverTrigger>Open shadow popover</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>In shadow</PopoverTitle>
+          <PopoverClose>Close shadow popover</PopoverClose>
+        </PopoverContent>
+      </Popover>
+
+      <Popover container={framed}>
+        <PopoverTrigger>Open framed popover</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Framed</PopoverTitle>
+          <PopoverClose>Close framed popover</PopoverClose>
         </PopoverContent>
       </Popover>
 

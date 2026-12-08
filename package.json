@@ -141,13 +141,13 @@
   },
   "peerDependencies": {
     "@ui-sdk/core": "0.1.0-beta.23",
-    "remix": "^3.3.0"
+    "remix": "^3.4.0"
   },
   "devDependencies": {
     "@types/bun": "1.4.4",
     "@ui-sdk/core": "0.1.0-beta.23",
     "playwright": "1.65.0",
-    "remix": "3.3.0",
+    "remix": "3.4.0",
     "typescript": "7.0.2"
   }
 }

@@ -1,6 +1,6 @@
 import type { StateOf } from "@ui-sdk/core"
 import { numberInput as numberInputPrimitive, type NumberInputOptions } from "@ui-sdk/core/number-input"
-import type { Handle, RemixNode } from "remix/component"
+import { Portal, type Handle, type RemixNode } from "remix/component"
 import { FieldContext, fieldControlIdOf, joinField, type FieldJoin } from "./internal/field-context.ts"
 import { useEditableInput } from "./internal/form-controls-input.tsx"
 import { withAfter } from "./internal/form-controls-shared.tsx"
@@ -15,7 +15,6 @@ import {
   usePrimitive,
   type PartProps,
   type PrimitiveHandle,
-  Portal,
 } from "./primitive.tsx"
 
 /**
@@ -167,8 +166,8 @@ export function NumberInputScrubArea(handle: Handle<ScrubAreaProps>) {
 
 /**
  * A cursor shown while scrubbing, in place of the pointer, which the browser
- * hides. It renders where it's written, with fixed positioning, since Remix
- * has no portals.
+ * hides. It renders on `document.body`, over everything, with fixed
+ * positioning.
  * @stable
  */
 export function NumberInputScrubAreaCursor(handle: Handle<PartProps<"span", StateOf<typeof numberInputPrimitive, "scrub-area-cursor">>>) {
@@ -178,9 +177,7 @@ export function NumberInputScrubAreaCursor(handle: Handle<PartProps<"span", Stat
     if (!context) {
       return null
     }
-    // Shown while scrubbing, at the pointer, over everything: on `document.body`.
-    const body = typeof document === "undefined" ? undefined : document.body
-    return <Portal container={body}>{cursor.render(context.owner, {}, handle.props, "span")}</Portal>
+    return <Portal>{cursor.render(context.owner, {}, handle.props, "span")}</Portal>
   }
 }
 

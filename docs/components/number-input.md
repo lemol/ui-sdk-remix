@@ -466,6 +466,6 @@ An area, like the field's label, that changes the value as the pointer drags acr
 
 `data-slot="number-input-scrub-area-cursor"`
 
-A cursor shown while scrubbing, in place of the pointer, which the browser hides. It renders where it's written, with fixed positioning, since Remix has no portals.
+A cursor shown while scrubbing, in place of the pointer, which the browser hides. It renders on `document.body`, over everything, with fixed positioning.
 
 Also exported: `createNumberInputController`.

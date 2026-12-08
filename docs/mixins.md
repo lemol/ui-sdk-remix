@@ -91,7 +91,7 @@ from the platform side: absent parts stay in the markup with `hidden`, and
 | `present(part)`                     | `hidden` on the element                               | Differs from components: see below   |
 | Slot state for render functions     | `data-*` attributes, or `ns.read(handle)` in render   | Prefer attributes                    |
 | `controller` option                 | `ns.Context controller={…}` and `ns.slot({ controller })` | Direct                           |
-| `container`, portals                | Render in place. The top layer handles popups         | Partial: see limitations             |
+| `container`, portals                | Render in place, or inside Remix's `Portal`           | Written by the app: see limitations  |
 
 ## Limitations and tradeoffs
 
@@ -184,10 +184,11 @@ changes behavior, like a combobox's `onCreate` that shows a create item, or
 ones that return a value, like `onLoadMore`, stay callback props only.
 Supplying them on every instance would change what the primitive does.
 
-**Portals.** Without a portal component, popups render where they're written.
-Core moves them into the browser's top layer as they open, which needs no
-portal in a current browser. `Portal` stays exported for content that must
-render into another container.
+**Portals.** A mixin can't move its element, so popups render where they're
+written. Core moves them into the browser's top layer as they open, which
+needs no portal in a current browser. A component part with a `container`
+renders into it through Remix's `Portal`; with mixins, wrap the element in
+one yourself.
 
 **Wiring between primitives is written, not automatic.** A component links
 primitives by itself: a `Toggle` inside a `ToggleGroup`, a control inside a

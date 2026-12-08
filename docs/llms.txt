@@ -404,16 +404,24 @@ layer (`popover="manual"`) as it opens, so no portal is needed.
 Give a root or a content part a `container` to render the content
 somewhere else: `<Popover container={el}>`, or `<DialogContent
 container={el}>`, whose own `container` wins. Popups inside it follow.
-Remix has no portal API, so `Portal` (from `ui-sdk-remix/primitive`)
-renders its children into the container through a root of their own,
-between two comment markers, and passes the context around it through, so
-the parts inside still find their root. It's also how:
+The content goes there through Remix's `Portal`, from `remix/component`,
+so it stays in its component tree: the parts inside still find their root
+and read the context around it. It's also how:
 
 - an open `NavigationMenuContent` renders into the `NavigationMenuViewport`;
 - a Combobox's or Autocomplete's input moves into the sheet's header in
   sheet presentation;
+- a TokenInput's `renderToken` renders into the element the editor keeps
+  for each token;
 - `NumberInputScrubAreaCursor` renders on `document.body` while scrubbing;
 - a browser without a top layer gets its popups on `document.body`.
+
+`Portal` from `ui-sdk-remix/primitive` is Remix's with a popup's rules: it
+renders in place while it has no container, and on a server, and tells the
+popups inside which container to follow. Remix's takes an HTML element of
+its own document, so a shadow root, or an element of another document like
+an iframe's, gets the content in a root of its own, with the same context.
+For anything else, use Remix's.
 
 ## Components
 

@@ -65,8 +65,8 @@ that tries it. Never import from `src/internal/`.
 - **Islands are your components.** Wrap your own component in `clientEntry`
   and start `run()` in the browser. The library's components aren't client
   entries.
-- **No portals.** Popups render where you write them and open in the top
-  layer. Pass `container` to render them elsewhere.
+- **Popups need no portal.** They render where you write them and open in
+  the top layer. Pass `container` to render them elsewhere.
 - **Key lists by value or id**, never by index.
 - **Don't hand-roll what the package ships.** Before you write a `role=`
   attribute, look for the component in the index in `llms.txt`. A `div` with
