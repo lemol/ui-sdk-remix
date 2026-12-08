@@ -120,7 +120,12 @@ function ComponentAccordions() {
     <section>
       <Accordion multiple defaultValue={["x"]}>
         {["x", "y"].map((value) => (
-          <AccordionItem key={value} value={value} data-testid={`multi-${value}`}>
+          <AccordionItem
+            key={value}
+            value={value}
+            data-testid={`multi-${value}`}
+            onOpenChange={(open, details) => log(`multi-item:${value}:${open}:${details.reason}:${details.source}`)}
+          >
             <AccordionTrigger>
               <AccordionHeader>Multi {value}</AccordionHeader>
             </AccordionTrigger>

@@ -131,6 +131,9 @@ export function nativeControl<Value, Reason extends string>(spec: Spec<Value, Re
             setTimeout(() => {
               if (!api.setValue(spec.read(el), { reason: "reset" })) {
                 write()
+              } else {
+                // Controlled and not followed, the element goes back a frame later.
+                settleLater(write)
               }
             })
           form?.addEventListener("reset", reset)

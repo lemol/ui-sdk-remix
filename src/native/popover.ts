@@ -12,7 +12,7 @@ import {
   sourceOf,
 } from "@ui-sdk/core"
 import { focusPressed, openState, reflect } from "../internal/native.ts"
-import { clickOn, lastInput, trackLastInput } from "../internal/native-input.ts"
+import { clickOn, lastInput, pressing, trackLastInput } from "../internal/native-input.ts"
 import {
   type Placement,
   anchorName,
@@ -92,9 +92,10 @@ type State = {
   described: boolean | null
 }
 
-type Cause = { reason?: PopoverOpenChangeReason; event?: Event | undefined }
+/** What asks a native popover to open or close: a controller's options, or a part's event. */
+type Cause = { reason?: PopoverOpenChangeReason; event?: Event | undefined; returnValue?: string | undefined }
 
-type Closed = { reason: PopoverOpenChangeReason; source: ChangeSource }
+type Closed = { reason: PopoverOpenChangeReason; source: ChangeSource; returnValue?: string }
 
 const popoverPrimitive = definePrimitive({
   name: "popover",
@@ -123,12 +124,13 @@ const popoverPrimitive = definePrimitive({
     const change = createChange(context)
     trackLastInput()
 
+    // How the next close ends, for whoever awaits `open()`.
     let closed: Closed | undefined
     // The trigger that opened it last: what it sits against and returns focus to.
     let opener: HTMLElement | undefined
     // While the platform shows or hides it, the element is its own: `apply` waits.
     let platform = false
-    const waiting = new Set<(result: PopupResult<PopoverOpenChangeReason>) => void>()
+    const waiting = new Set<(result: PopupResult<PopoverOpenChangeReason, string>) => void>()
 
     let previous = store.get().open
     store.subscribe(() => {
@@ -154,15 +156,23 @@ const popoverPrimitive = definePrimitive({
       waiting.clear()
     })
 
-    function setOpen(open: boolean, { reason = "imperative", event }: Cause = {}): boolean {
+    function setOpen(open: boolean, { reason = "imperative", event, returnValue }: Cause = {}): boolean {
       if (store.get().open === open) {
         return false
       }
       const before = closed
       if (!open) {
-        closed = { reason, source: event ? sourceOf(event) : "programmatic" }
+        closed = {
+          reason,
+          source: event ? sourceOf(event) : "programmatic",
+          ...(returnValue === undefined ? {} : { returnValue }),
+        }
       }
-      const changed = change("open", open, { reason, event })
+      const changed = change("open", open, {
+        reason,
+        event,
+        ...(open || returnValue === undefined ? {} : { returnValue }),
+      })
       if (!changed) {
         closed = before
       }
@@ -172,11 +182,35 @@ const popoverPrimitive = definePrimitive({
     const triggers = () => elements<{ disabled?: boolean; payload?: unknown }>(context, "trigger")
     const from = () => (opener?.isConnected ? opener : element("trigger"))
 
-    /** Only the trigger it opens from carries the anchor's name. */
+    // An opener that isn't one of its triggers, like a controller's `anchor`,
+    // with the `anchor-name` it had: it's named while the popover sits against it.
+    let borrowed: { el: HTMLElement; before: string } | undefined
+    function giveBack() {
+      if (borrowed) {
+        const { el, before } = borrowed
+        borrowed = undefined
+        if (before) {
+          el.style.setProperty("anchor-name", before)
+        } else {
+          el.style.removeProperty("anchor-name")
+        }
+      }
+    }
+    context.onDestroy(giveBack)
+
+    /** Only what it opens from carries the anchor's name. */
     function nameAnchor() {
       const anchor = from()
-      for (const { el } of triggers()) {
+      const parts = triggers()
+      for (const { el } of parts) {
         el.style.setProperty("anchor-name", el === anchor || !anchor ? anchorName(id) : "none")
+      }
+      if (borrowed && borrowed.el !== anchor) {
+        giveBack()
+      }
+      if (anchor && !parts.some(({ el }) => el === anchor)) {
+        borrowed ??= { el: anchor, before: anchor.style.getPropertyValue("anchor-name") }
+        anchor.style.setProperty("anchor-name", anchorName(id))
       }
     }
 
@@ -186,7 +220,7 @@ const popoverPrimitive = definePrimitive({
       setOpen,
       open(given: PopupOpenOptions<unknown, PopoverPayloadChangeReason> = {}) {
         const { payload, signal, anchor, ...cause } = given
-        return new Promise<PopupResult<PopoverOpenChangeReason>>((resolve) => {
+        return new Promise<PopupResult<PopoverOpenChangeReason, string>>((resolve) => {
           if (signal?.aborted) {
             return resolve({ reason: "imperative", source: "programmatic" })
           }
@@ -199,8 +233,13 @@ const popoverPrimitive = definePrimitive({
           if (!setOpen(true, cause) && !store.get().open) {
             return resolve({ reason: "imperative", source: "programmatic" })
           }
-          waiting.add(resolve)
-          signal?.addEventListener("abort", () => setOpen(false), { once: true })
+          // The signal is this opening's: once it has closed, an abort closes nothing.
+          const abort = () => setOpen(false)
+          waiting.add((result) => {
+            signal?.removeEventListener("abort", abort)
+            resolve(result)
+          })
+          signal?.addEventListener("abort", abort, { once: true })
         })
       },
       close: (cause?: Cause) => setOpen(false, cause),
@@ -242,6 +281,10 @@ const popoverPrimitive = definePrimitive({
                 opener = source
               }
               return setOpen(true, click ? { reason: "trigger-press", event: click } : {})
+            }
+            // A press on a trigger is the trigger's to answer, with its click.
+            if (!click && triggers().some(({ el }) => pressing(el))) {
+              return false
             }
             const input = lastInput()
             return setOpen(

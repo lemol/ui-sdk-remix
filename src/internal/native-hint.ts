@@ -258,7 +258,15 @@ export function nativeHint(name: string, defaults: { delay: number; closeDelay: 
             completed: api.internal.completed,
           })
           const unreflect = reflect(el, store, (state) => openState(state.open))
+          // Where `popover` has no `hint`, it's a manual popover, which the platform never dismisses.
+          const escape = (event: KeyboardEvent) => {
+            if (event.key === "Escape" && store.get().open && el.popover !== "hint") {
+              api.setOpen(false, { reason: "escape-key", event })
+            }
+          }
+          el.ownerDocument.addEventListener("keydown", escape)
           return () => {
+            el.ownerDocument.removeEventListener("keydown", escape)
             unfollow()
             unreflect()
           }

@@ -236,8 +236,13 @@ function nativeDialog<Name extends string>(name: Name, alert: boolean, side?: st
             if (!setOpen(true, cause) && !store.get().open) {
               return resolve({ reason: "imperative", source: "programmatic" })
             }
-            waiting.add(resolve)
-            signal?.addEventListener("abort", () => setOpen(false), { once: true })
+            // The signal is this opening's: once it has closed, an abort closes nothing.
+            const abort = () => setOpen(false)
+            waiting.add((result) => {
+              signal?.removeEventListener("abort", abort)
+              resolve(result)
+            })
+            signal?.addEventListener("abort", abort, { once: true })
           })
         },
         close: (cause?: Cause) => setOpen(false, cause),
@@ -435,6 +440,31 @@ function nativeDialog<Name extends string>(name: Name, alert: boolean, side?: st
           follow()
           const stop = store.subscribe(follow)
           const unreflect = reflect(el, store, (state) => openState(state.open))
+          // Without `closedby`, a dialog shown with `show()` is asked nothing: Escape
+          // sends it no `cancel`, and it has no backdrop to press. Both are read from the page.
+          const page = el.ownerDocument
+          const unasked = () => !supportsClosedBy() && dialog.open && !dialog.matches(":modal")
+          const within = (event: Event) => event.target instanceof Node && dialog.contains(event.target)
+          let outside = false
+          const escape = (event: KeyboardEvent) => {
+            if (event.key === "Escape" && unasked() && !dialog.querySelector(":popover-open")) {
+              api.internal.dismiss("escape-key", event)
+            }
+          }
+          const down = (event: Event) => {
+            outside = unasked() && !within(event)
+          }
+          // A press that starts and ends outside it.
+          const up = (event: Event) => {
+            const started = outside
+            outside = false
+            if (started && unasked() && !within(event)) {
+              api.internal.dismiss("outside-press", event)
+            }
+          }
+          page.addEventListener("keydown", escape)
+          page.addEventListener("pointerdown", down)
+          page.addEventListener("pointerup", up)
           // Titles and descriptions inside have bound by now.
           const frame = requestAnimationFrame(() => {
             const { titled, described } = store.get()
@@ -442,6 +472,9 @@ function nativeDialog<Name extends string>(name: Name, alert: boolean, side?: st
           })
           return () => {
             cancelAnimationFrame(frame)
+            page.removeEventListener("keydown", escape)
+            page.removeEventListener("pointerdown", down)
+            page.removeEventListener("pointerup", up)
             settle?.()
             stop()
             unreflect()

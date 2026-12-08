@@ -173,9 +173,31 @@ function ControlledControls(handle: Handle) {
   )
 }
 
+/** A controlled input in a form, whose app doesn't follow the form's reset. */
+function HeldInput(handle: Handle) {
+  let held = "a"
+  return () => (
+    <form>
+      <Input
+        aria-label="Held text"
+        value={held}
+        onValueChange={(next, details) => {
+          log(`held:${next}:${details.reason}`)
+          if (details.reason !== "reset") {
+            held = next
+            void handle.update()
+          }
+        }}
+      />
+      <button type="reset">Reset held</button>
+    </form>
+  )
+}
+
 mount(
   <main>
     <MixinControls />
     <ControlledControls />
+    <HeldInput />
   </main>,
 )

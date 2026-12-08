@@ -111,6 +111,11 @@ function ControlledDialog(handle: Handle) {
 
 const remote = createDialogController<{ name: string }>()
 
+declare global {
+  /** Aborts the signal the last "Open with a signal" press opened the remote dialog with. */
+  var abortRemote: (() => void) | undefined
+}
+
 /** A dialog opened from outside its Context, with a payload. */
 function RemoteDialog(handle: Handle) {
   return () => (
@@ -122,6 +127,16 @@ function RemoteDialog(handle: Handle) {
         })}
       >
         Open remote
+      </button>
+      <button
+        mix={on("click", async () => {
+          const aborter = new AbortController()
+          globalThis.abortRemote = () => aborter.abort()
+          const result = await remote.open({ payload: { name: "Signal" }, signal: aborter.signal })
+          log(`signal:${result.reason}`)
+        })}
+      >
+        Open with a signal
       </button>
       <button mix={dialog.trigger({ controller: remote, payload: { name: "Grace" } })}>Open for Grace</button>
       <dialog.Context controller={remote}>

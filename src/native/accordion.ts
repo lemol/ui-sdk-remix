@@ -6,6 +6,7 @@ import {
   createController,
   definePrimitive,
   elements,
+  sourceOf,
 } from "@ui-sdk/core"
 import {
   afterAnimations,
@@ -136,7 +137,7 @@ const accordionPrimitive = definePrimitive({
         const onOpenChange = itemOf(key)?.props.onOpenChange
         if (onOpenChange) {
           let canceled = false
-          onOpenChange(open, { ...details, source: "programmatic", cancel: () => (canceled = true) } as never)
+          onOpenChange(open, { ...details, source: event ? sourceOf(event) : "programmatic", cancel: () => (canceled = true) } as never)
           if (canceled) {
             return false
           }

@@ -118,6 +118,11 @@ function ControlledPopover(handle: Handle) {
 
 const remote = createPopoverController<{ row: string }>()
 
+declare global {
+  /** Aborts the signal the last "Row three" press opened the rows' popover with. */
+  var abortRow: (() => void) | undefined
+}
+
 /** One popover for many triggers, each with its payload, outside the Context. */
 function Rows() {
   return () => (
@@ -127,6 +132,22 @@ function Rows() {
       </button>
       <button mix={popover.trigger({ controller: remote, payload: { row: "two" } })} style={{ ...box, left: "420px", top: "400px" }}>
         Row two
+      </button>
+      {/* Not a trigger part: the controller opens the popover against it. */}
+      <button
+        mix={on("click", async (event) => {
+          const aborter = new AbortController()
+          globalThis.abortRow = () => aborter.abort()
+          const result = await remote.open({
+            anchor: event.target as HTMLElement,
+            payload: { row: "three" },
+            signal: aborter.signal,
+          })
+          log(`row:${result.reason}:${result.returnValue ?? ""}`)
+        })}
+        style={{ ...box, left: "820px", top: "400px" }}
+      >
+        Row three
       </button>
       <popover.Context controller={remote}>
         <RowContent />
@@ -141,6 +162,7 @@ function RowContent(handle: Handle) {
     return (
       <div aria-label="Row" mix={popover.content({ align: "start" })} style={panel}>
         <p data-testid="row-payload">{payload?.row ?? "none"}</p>
+        <button mix={on("click", () => void remote.close({ returnValue: "saved" }))}>Save row</button>
       </div>
     )
   }

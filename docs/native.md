@@ -125,9 +125,9 @@ without `/native` is the one to use.
   `action`, no `confirm()`. `defaultOpen` opens it once hydrated: HTML alone
   can't open a modal.
 - **Popover**: no `modal`, no `openOnHover`, no Arrow part, no
-  `collisionPadding` or custom `anchor`. A dismissal by Escape or an outside
-  press can't be stopped up front: canceled, the popover shows again a frame
-  later.
+  `collisionPadding` or `anchor` option: a controller's `open({ anchor })`
+  places it against any element. A dismissal by Escape or an outside press
+  can't be stopped up front: canceled, the popover shows again a frame later.
 - **Menu**: no submenus, checkbox or radio items, context trigger, typeahead
   or shortcuts. With no script an item can only be what HTML can do alone: a
   link, or a form's button.
@@ -159,10 +159,11 @@ missing, once hydrated. The suite runs in Chromium and in WebKit
 
 | Feature | Without it |
 | --- | --- |
-| Invoker commands (`command`, `commandfor`) | the trigger and Close parts call `showModal()` and `close()` on press |
-| `closedby` | Escape goes through `cancel`; a press that starts and ends on the backdrop closes the dialog |
+| Invoker commands (`command`, `commandfor`) | the trigger and Close parts call `showModal()` and `close()` on press; a menu's trigger opens and closes it, though the browser dismisses the menu for that press first |
+| `closedby` | Escape goes through `cancel`; a press that starts and ends on the backdrop closes the dialog; a non-modal dialog, which gets neither, closes on Escape and on a press that starts and ends outside it |
 | CSS anchor positioning | the popover is placed by script, with the same `side` and `align`; with no script it stays where the browser centers it |
 | `interestfor` | the trigger opens its tooltip or hover card on hover and keyboard focus, with the same delays, and the pointer can cross onto it |
+| `popover="hint"` | the tooltip or hover card is a manual popover, which Escape closes |
 | `focusgroup` | a menu's items get their roles from the parts, one Tab stop, and ArrowUp, ArrowDown, Home and End |
 | A click that focuses its button (Safari doesn't) | the trigger focuses itself as it's pressed, so focus returns to it on close |
 

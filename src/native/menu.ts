@@ -6,7 +6,7 @@ import {
   definePrimitive,
 } from "@ui-sdk/core"
 import { focusPressed, invokes, openState, reflect } from "../internal/native.ts"
-import { clickOn, lastInput, trackLastInput } from "../internal/native-input.ts"
+import { clickOn, lastInput, pressing, trackLastInput } from "../internal/native-input.ts"
 import {
   type Placement,
   anchorStyle,
@@ -147,6 +147,10 @@ const menuPrimitive = definePrimitive({
             const click = clickOn(source)
             if (open) {
               return setOpen(true, click ? { reason: "trigger-press", event: click } : {})
+            }
+            // A press on the trigger is the trigger's to answer, with its click.
+            if (!click && pressing(element("trigger"))) {
+              return false
             }
             const input = lastInput()
             return setOpen(

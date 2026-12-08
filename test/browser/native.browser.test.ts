@@ -151,6 +151,31 @@ describe("native dialog", () => {
     }, "/fixtures/native")
   })
 
+  test("a signal closes only the opening it was given for", async () => {
+    await withPage(async (page, errors) => {
+      await page.getByRole("button", { name: "Open with a signal" }).click()
+      expect(await isOpen(page, "Remote")).toBe(true)
+      await page.keyboard.press("Escape")
+      expect(await isOpen(page, "Remote")).toBe(false)
+      expect(await entries(page, "signal:")).toEqual(["signal:escape-key"])
+
+      // Someone else opens it: the signal of the opening that ended closes nothing.
+      await page.getByRole("button", { name: "Open for Grace" }).click()
+      await page.evaluate(() => globalThis.abortRemote?.())
+      await frame(page)
+      expect(await isOpen(page, "Remote")).toBe(true)
+
+      // While its own opening lasts, it closes it.
+      await page.keyboard.press("Escape")
+      await page.getByRole("button", { name: "Open with a signal" }).click()
+      await page.evaluate(() => globalThis.abortRemote?.())
+      await frame(page)
+      expect(await isOpen(page, "Remote")).toBe(false)
+      expect(await entries(page, "signal:")).toEqual(["signal:escape-key", "signal:imperative"])
+      expect(errors).toEqual([])
+    }, "/fixtures/native")
+  })
+
   test("an alert dialog ignores a press outside and reports the dismissals it refuses", async () => {
     await withPage(async (page, errors) => {
       await page.getByRole("button", { name: "Delete project" }).click()
@@ -192,6 +217,42 @@ describe("native dialog", () => {
       await trigger.click()
       expect(await isOpen(page, "Inline")).toBe(false)
       expect(await entries(page, "inline:")).toEqual(["inline:true:trigger-press", "inline:false:trigger-press"])
+      expect(errors).toEqual([])
+    }, "/fixtures/native")
+  })
+})
+
+describe("native dialog, where the browser has no `closedby`", () => {
+  test("Escape and a press outside close a non-modal dialog", async () => {
+    await withPage(async (page, errors) => {
+      // As in such a browser: no property to find, and no attribute for the platform to follow.
+      await page.evaluate(() => delete (HTMLDialogElement.prototype as { closedBy?: string }).closedBy)
+      await dialogOf(page, "Inline").evaluate((el) => el.removeAttribute("closedby"))
+      const trigger = page.getByRole("button", { name: "Open inline" })
+      await trigger.click()
+      expect(await isOpen(page, "Inline")).toBe(true)
+      await page.keyboard.press("Escape")
+      expect(await isOpen(page, "Inline")).toBe(false)
+
+      await trigger.click()
+      // A press inside it keeps it open.
+      await dialogOf(page, "Inline").click({ position: { x: 2, y: 2 } })
+      expect(await isOpen(page, "Inline")).toBe(true)
+      await page.mouse.click(5, 700)
+      expect(await isOpen(page, "Inline")).toBe(false)
+
+      // The trigger's press is its own: it isn't a press outside first.
+      await trigger.click()
+      await trigger.click()
+      expect(await isOpen(page, "Inline")).toBe(false)
+      expect(await entries(page, "inline:")).toEqual([
+        "inline:true:trigger-press",
+        "inline:false:escape-key",
+        "inline:true:trigger-press",
+        "inline:false:outside-press",
+        "inline:true:trigger-press",
+        "inline:false:trigger-press",
+      ])
       expect(errors).toEqual([])
     }, "/fixtures/native")
   })
@@ -327,6 +388,52 @@ describe("native popover", () => {
   })
 })
 
+describe("native popover, from what isn't its own button", () => {
+  test("a trigger the browser doesn't know as the popover's still closes it", async () => {
+    await withPage(async (page, errors) => {
+      // As on an element that takes no `popovertarget`: the platform dismisses the popover for the press.
+      const trigger = page.getByRole("button", { name: "Filters" })
+      await trigger.evaluate((el) => el.removeAttribute("popovertarget"))
+      await trigger.click()
+      expect(await isShown(page, "Filter by")).toBe(true)
+      await trigger.click()
+      await frame(page)
+      expect(await isShown(page, "Filter by")).toBe(false)
+      expect(await entries(page, "popover:")).toEqual([
+        "popover:true:trigger-press:mouse:click",
+        "popover:false:trigger-press:mouse:click",
+      ])
+      expect(errors).toEqual([])
+    }, "/fixtures/native-popover")
+  })
+
+  test("a controller opens it against any element, and hands its return value to whoever opened it", async () => {
+    await withPage(async (page, errors) => {
+      const anchorOf = (name: string) =>
+        page.getByRole("button", { name }).evaluate((el) => (el as HTMLElement).style.getPropertyValue("anchor-name"))
+      await page.getByRole("button", { name: "Row three" }).click()
+      expect(await isShown(page, "Row")).toBe(true)
+      expect(await page.getByTestId("row-payload").textContent()).toBe("three")
+      // Against the element it was opened from, which isn't one of its triggers.
+      expect((await rectOf(page, "Row")).left).toBe(820)
+      await page.getByRole("button", { name: "Save row" }).click()
+      expect(await isShown(page, "Row")).toBe(false)
+      expect(await entries(page, "row:")).toEqual(["row:imperative:saved"])
+
+      // A trigger opens it next: the element gives the anchor's name back.
+      await page.getByRole("button", { name: "Row one" }).click()
+      expect((await rectOf(page, "Row")).left).toBe(20)
+      expect(await anchorOf("Row three")).toBe("")
+      expect(await anchorOf("Row one")).not.toBe("none")
+      // The signal of the opening that ended closes nothing.
+      await page.evaluate(() => globalThis.abortRow?.())
+      await frame(page)
+      expect(await isShown(page, "Row")).toBe(true)
+      expect(errors).toEqual([])
+    }, "/fixtures/native-popover")
+  })
+})
+
 const detailsOpen = (page: Page, testId: string) =>
   page.getByTestId(testId).evaluate((el) => (el as HTMLDetailsElement).open)
 
@@ -433,6 +540,9 @@ describe("native collapsible and accordion", () => {
       expect(await detailsOpen(page, "multi-y")).toBe(true)
       expect(await page.getByTestId("multi-x").getAttribute("name")).toBe(null)
 
+      // An item's own change says who made it, as the accordion's does.
+      expect(await entries(page, "multi-item:")).toEqual(["multi-item:y:true:trigger-press:mouse"])
+
       await page.getByText("Fixed p", { exact: true }).click()
       expect(await detailsOpen(page, "fixed-p")).toBe(true)
       await page.getByText("Fixed q", { exact: true }).click()
@@ -501,6 +611,23 @@ describe("native tooltip", () => {
       const log = await entries(page, "tooltip:")
       expect(log.slice(0, 2)).toEqual(["tooltip:true:trigger-hover:pointerenter", "tooltip:false:trigger-hover:pointerleave"])
       expect(log.slice(2)).toEqual(["tooltip:true:trigger-focus:focusin", "tooltip:false:escape-key:keydown"])
+      expect(errors).toEqual([])
+    }, "/fixtures/native-popover")
+  })
+
+  test("where the browser has neither `interestfor` nor a hint popover, Escape still closes it", async () => {
+    await withPage(async (page, errors) => {
+      // As in such a browser: the parts show interest themselves, and `popover="hint"` is a manual popover.
+      await page.evaluate(() => delete (HTMLButtonElement.prototype as { interestForElement?: Element }).interestForElement)
+      const trigger = page.getByRole("button", { name: "Save", exact: true })
+      await trigger.evaluate((el) => el.removeAttribute("interestfor"))
+      await page.getByText("Saves it", { exact: true }).evaluate((el) => el.setAttribute("popover", "manual"))
+      await page.keyboard.press("Shift")
+      await trigger.evaluate((el) => el.focus())
+      await untilTip(page, "Saves it", true)
+      await page.keyboard.press("Escape")
+      await untilTip(page, "Saves it", false)
+      expect(await entries(page, "tooltip:")).toEqual(["tooltip:true:trigger-focus:focusin", "tooltip:false:escape-key:keydown"])
       expect(errors).toEqual([])
     }, "/fixtures/native-popover")
   })
@@ -606,6 +733,20 @@ describe("native form controls", () => {
       expect(await text.inputValue()).toBe("TWO")
       expect(await page.getByRole("radio", { name: "Letter x" }).isChecked()).toBe(true)
       expect(await page.getByRole("combobox", { name: "Controlled plan" }).inputValue()).toBe("b")
+      expect(errors).toEqual([])
+    }, "/fixtures/native-controls")
+  })
+
+  test("controlled, a control goes back to what the app holds after a reset it doesn't follow", async () => {
+    await withPage(async (page, errors) => {
+      const held = page.getByRole("textbox", { name: "Held text" })
+      await held.fill("b")
+      expect(await held.inputValue()).toBe("b")
+      await page.getByRole("button", { name: "Reset held" }).click()
+      await frame(page)
+      await frame(page)
+      expect(await entries(page, "held:")).toEqual(["held:b:input-change", "held:a:reset"])
+      expect(await held.inputValue()).toBe("b")
       expect(errors).toEqual([])
     }, "/fixtures/native-controls")
   })
@@ -731,6 +872,27 @@ describe("native menu", () => {
       await page.waitForURL(/quantity=2&action=rename|action=rename&quantity=2/)
       expect(errors).toEqual([])
     }, "/static/native")
+  })
+
+  test("where the browser has no invoker commands, the trigger still closes the menu it opened", async () => {
+    await withPage(async (page, errors) => {
+      // As in such a browser: the button isn't the menu's to the platform, which dismisses the menu for the press.
+      const trigger = page.getByRole("button", { name: "Actions" })
+      await trigger.evaluate((el) => {
+        el.removeAttribute("commandfor")
+        el.removeAttribute("command")
+      })
+      await trigger.click()
+      expect(await menuShown(page)).toBe(true)
+      await trigger.click()
+      await frame(page)
+      expect(await menuShown(page)).toBe(false)
+      expect(await entries(page, "menu:")).toEqual([
+        "menu:true:trigger-press:mouse:click",
+        "menu:false:trigger-press:mouse:click",
+      ])
+      expect(errors).toEqual([])
+    }, "/fixtures/native-menu")
   })
 
   test("a controlled menu follows the app", async () => {
