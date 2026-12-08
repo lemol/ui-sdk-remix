@@ -1,0 +1,60 @@
+/*
+ * The look core's stylesheet gives a rating, on a <fieldset> of
+ * <input type="radio">. Its rule for [data-slot="rating"] already lines the
+ * stars up: each star is a label, filled when its radio or a later one is
+ * checked.
+ */
+fieldset[data-slot="rating"] {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset[data-slot="rating"] > label {
+  position: relative;
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+}
+
+fieldset[data-slot="rating"] > label::before {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-input);
+  content: "";
+  mask: var(--ui-icon-star) center / contain no-repeat;
+  pointer-events: none;
+}
+
+fieldset[data-slot="rating"] > label:is(:has(:checked), :has(~ label :checked))::before {
+  background: var(--ui-primary);
+}
+
+/* Under the pointer, the stars up to it show what a press would give. */
+fieldset[data-slot="rating"]:has(> label:hover) > label::before {
+  background: var(--ui-input);
+}
+
+fieldset[data-slot="rating"] > label:is(:hover, :has(~ label:hover))::before {
+  background: var(--ui-muted-foreground);
+}
+
+fieldset[data-slot="rating"] > label:has(:focus-visible) {
+  outline: 4px solid var(--ui-ring);
+}
+
+fieldset[data-slot="rating"]:disabled {
+  opacity: 0.5;
+}
+
+fieldset[data-slot="rating"] input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}

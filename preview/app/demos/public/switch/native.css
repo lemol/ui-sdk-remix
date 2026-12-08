@@ -1,0 +1,32 @@
+/*
+ * The look core's stylesheet gives a switch, on an <input type="checkbox">.
+ * Its rule for [data-slot="switch"] already draws the track: this takes the
+ * browser's checkbox away and draws the thumb.
+ */
+input[data-slot="switch"] {
+  appearance: none;
+  margin: 0;
+}
+
+input[data-slot="switch"]::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: calc(var(--ui-radius) * 999);
+  background: var(--ui-muted-foreground);
+}
+
+input[data-slot="switch"]:checked {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary);
+}
+
+input[data-slot="switch"]:checked::before {
+  margin-inline-start: auto;
+  background: var(--ui-primary-foreground);
+}
+
+input[data-slot="switch"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -150,6 +150,71 @@ export const TextareaComposer = clientEntry(import.meta.url, function TextareaCo
 | `Shift+Enter` | With submitShortcut="enter", adds a line. |
 | `Mod+Enter` | With submitShortcut="mod+enter", runs onSubmit, or submits the form. |
 
+## Native entry
+
+`ui-sdk-remix/textarea/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+The textarea grows with its text through `field-sizing: content` in the stylesheet, so it needs no option for it. `textarea.onValueChange()` hears each change for the counter.
+
+```tsx title="textarea/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { field } from "ui-sdk-remix/field/native"
+import { textarea } from "ui-sdk-remix/textarea/native"
+
+const limit = 280
+
+export const NativeTextareaDemo = clientEntry(import.meta.url, function NativeTextareaDemo(handle: Handle) {
+  let bio = "Mathematician and writer, chiefly known for work on the Analytical Engine."
+  return () => (
+    <field.Context>
+      <div mix={field.root()} style={{ width: "min(100%, 22rem)" }}>
+        <label mix={field.label()}>Bio</label>
+        <textarea.Context value={bio}>
+          <textarea
+            name="bio"
+            maxLength={limit}
+            mix={[
+              field.control(),
+              textarea.root(),
+              textarea.onValueChange((event) => {
+                bio = event.value
+                handle.update()
+              }),
+            ]}
+          />
+        </textarea.Context>
+        <p mix={field.description()} style={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}>
+          <span>Grows as you type.</span>
+          <span>
+            {bio.length}/{limit}
+          </span>
+        </p>
+      </div>
+    </field.Context>
+  )
+})
+```
+
+```css title="textarea/native.css"
+/*
+ * A native textarea takes core's look from [data-slot="textarea"] as it is.
+ * It grows with its text in CSS, where the browser sizes a field to its content.
+ */
+textarea[data-slot="textarea"] {
+  field-sizing: content;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Textarea />
+```
+
+Where the browser has no `field-sizing`, the textarea keeps its height and its resize handle.
+
 ## API Reference
 
 ### `Textarea`

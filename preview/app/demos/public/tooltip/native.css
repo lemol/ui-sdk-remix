@@ -1,0 +1,12 @@
+/*
+ * The look core's stylesheet gives a tooltip, on an element with
+ * `popover="hint"`. Its rule for [data-slot="tooltip-content"] already draws
+ * it. Next to its trigger the popover has to take its own size, and this
+ * only where anchors exist: elsewhere the browser keeps it in the middle of
+ * the viewport.
+ */
+@supports (position-area: block-end) {
+  [data-slot="tooltip-content"][popover] {
+    inset: auto;
+  }
+}

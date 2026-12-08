@@ -1,6 +1,7 @@
 import { RadioMixins } from "../../demos/public/radio/mixins.tsx"
 import { RadioDemo } from "../../demos/public/radio/basic.tsx"
 import { RadioCards } from "../../demos/public/radio/cards.tsx"
+import { NativeRadioDemo } from "../../demos/public/radio/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -38,4 +39,23 @@ export default defineDoc({
     ["Space", "Checks the focused radio."],
     ["Tab", "Moves into the group, to the checked radio, and out of it."],
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "A `<fieldset>` of radios that share a `name`: the browser checks one at a time and moves between them with the arrow keys. The legend names the group, so it needs no field.",
+        component: NativeRadioDemo,
+        file: "radio/native.tsx",
+      },
+    ],
+    styles: "radio/native.css",
+    composition: `<RadioGroup>
+  <legend />
+  <label>
+    <input type="radio" />
+  </label>
+</RadioGroup>`,
+    notes: "The radios are plain `<input type=\"radio\">` elements, not parts: the group reads its value from the one that is checked.",
+  },
 })

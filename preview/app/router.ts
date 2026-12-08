@@ -1,6 +1,6 @@
 import { render } from "remix/middleware/render"
 import { createRouter, type RouterContext } from "remix/router"
-import componentsController from "./actions/components/controller.tsx"
+import componentsController, { nativeController } from "./actions/components/controller.tsx"
 import controller from "./actions/controller.tsx"
 import { NotFoundPage } from "./actions/not-found.tsx"
 import { assets } from "./assets.ts"
@@ -23,3 +23,4 @@ declare module "remix" {
 
 router.map(routes, controller)
 router.map(routes.components, componentsController)
+router.map(routes.native, nativeController)

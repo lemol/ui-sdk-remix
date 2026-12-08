@@ -315,6 +315,214 @@ export const SelectMixins = clientEntry(import.meta.url, function SelectMixins(h
 | `A–Z` | Highlights the next item starting with the typed text. |
 | `Escape` | Closes the list and returns focus to the trigger. |
 
+## Native entry
+
+`ui-sdk-remix/select/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<select>` the stylesheet opts into `appearance: base-select`, so its button, its picker and its options are drawn in CSS, and an option holds a name and a hint. The browser opens it, moves through it and submits it.
+
+```tsx title="select/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { select } from "ui-sdk-remix/select/native"
+
+const roles = [
+  { value: "viewer", label: "Viewer", hint: "Can read everything" },
+  { value: "editor", label: "Editor", hint: "Can change content" },
+  { value: "admin", label: "Admin", hint: "Can manage members" },
+  { value: "owner", label: "Owner", hint: "Full access, billing included", disabled: true },
+]
+
+/** `<selectedcontent>`, which the JSX types don't know yet: the browser copies the chosen option's content into it. */
+const SelectedContent = "selectedcontent" as "span"
+
+export const NativeSelectDemo = clientEntry(import.meta.url, function NativeSelectDemo(handle: Handle) {
+  let role = "viewer"
+
+  return () => (
+    <div>
+      <label class="select-label" for="native-select-role">
+        Role
+      </label>
+      <select.Context value={role}>
+        <select
+          id="native-select-role"
+          name="role"
+          mix={[
+            select.root(),
+            select.onValueChange((event) => {
+              role = event.value as string
+              handle.update()
+            }),
+          ]}
+        >
+          <button>
+            <SelectedContent />
+          </button>
+          {roles.map((item) => (
+            <option key={item.value} value={item.value} disabled={item.disabled} selected={item.value === role}>
+              <span>
+                <span class="option-text">{item.label}</span>
+                <br />
+                <small>{item.hint}</small>
+              </span>
+            </option>
+          ))}
+        </select>
+      </select.Context>
+      <p>
+        Selected: <code>{role}</code>
+      </p>
+    </div>
+  )
+})
+```
+
+```css title="select/native.css"
+/*
+ * The look core's stylesheet gives a select, on a <select>. With
+ * appearance: base-select the browser lets CSS draw its button, its picker
+ * and its options, and options hold more than text. A browser without it
+ * keeps its own picker, with each option's text.
+ */
+.select-label {
+  display: block;
+  color: var(--ui-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-weight: 500;
+}
+
+select[data-slot="select"] {
+  box-sizing: border-box;
+  min-width: 12rem;
+  height: calc(var(--ui-spacing) * 8);
+  padding-block: 0;
+  padding-inline: calc(var(--ui-spacing) * 2.5);
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius);
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  font: inherit;
+  font-size: var(--ui-font-size);
+  text-align: start;
+  cursor: pointer;
+}
+
+select[data-slot="select"]:focus-visible {
+  border-color: var(--ui-ring-border);
+  outline: 4px solid var(--ui-ring);
+}
+
+select[data-slot="select"]:user-invalid {
+  border-color: var(--ui-destructive);
+}
+
+select[data-slot="select"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@supports (appearance: base-select) {
+  select[data-slot="select"],
+  select[data-slot="select"]::picker(select) {
+    appearance: base-select;
+  }
+
+  select[data-slot="select"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--ui-spacing) * 2);
+  }
+
+  select[data-slot="select"]:open {
+    border-color: var(--ui-ring-border);
+  }
+
+  /* In the button, only the option's name. */
+  select[data-slot="select"] selectedcontent :is(br, small) {
+    display: none;
+  }
+
+  select[data-slot="select"]::picker-icon {
+    content: "";
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    background: var(--ui-muted-foreground);
+    mask: var(--ui-icon-chevron) center / contain no-repeat;
+  }
+
+  select[data-slot="select"]:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  select[data-slot="select"]::picker(select) {
+    box-sizing: border-box;
+    min-width: anchor-size(width);
+    margin-block: 6px;
+    padding: calc(var(--ui-spacing) * 1);
+    border: 1px solid var(--ui-border);
+    border-radius: calc(var(--ui-radius) * 1.5);
+    background: var(--ui-background);
+    box-shadow: var(--ui-shadow);
+    color: var(--ui-foreground);
+    font-size: var(--ui-font-size);
+  }
+
+  select[data-slot="select"] option {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--ui-spacing) * 2);
+    min-height: calc(var(--ui-spacing) * 7.5);
+    padding-block: 0;
+    padding-inline: calc(var(--ui-spacing) * 2);
+    border-radius: max(0px, calc(var(--ui-radius) * 1.5 - var(--ui-spacing)));
+    background: none;
+    color: inherit;
+    outline: none;
+    cursor: default;
+    user-select: none;
+  }
+
+  select[data-slot="select"] option:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--ui-muted);
+  }
+
+  select[data-slot="select"] option:disabled {
+    opacity: 0.5;
+  }
+
+  /* The mark of the chosen option, at the end of its row. */
+  select[data-slot="select"] option::checkmark {
+    content: "";
+    order: 1;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-inline-start: auto;
+    background: currentColor;
+    mask: var(--ui-icon-check) center / contain no-repeat;
+  }
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Select>
+  <button>
+    <selectedcontent />
+  </button>
+  <option />
+</Select>
+```
+
+The options are plain `<option>` elements, not parts, and the picker is the browser's: there's no Content, List or Item part to listen on.
+
+A browser without `appearance: base-select`, like Firefox, shows its own picker with each option's text.
+
 ## API Reference
 
 ### `Select`

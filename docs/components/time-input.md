@@ -285,6 +285,140 @@ export const TimeInputMixins = clientEntry(import.meta.url, function TimeInputMi
 
 Pass a `locale` when the page renders on the server, so the clock doesn't change as it hydrates. The input mixed with `timeInput.hiddenInput()` submits the value under the Context's `name`.
 
+## Native entry
+
+`ui-sdk-remix/time-input/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+An `<input type="time">`: the browser splits the time into parts, each typed or stepped with the arrow keys, with AM and PM where the user's locale has them. The value is `HH:MM`, or `""` while the time isn't whole.
+
+```tsx title="time-input/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { timeInput } from "ui-sdk-remix/time-input/native"
+import { field } from "ui-sdk-remix/field/native"
+
+export const NativeTimeInputDemo = clientEntry(import.meta.url, function NativeTimeInputDemo(handle: Handle) {
+  let value = "09:30"
+
+  return () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+      <field.Context>
+        <div mix={field.root()}>
+          <label mix={field.label()}>Wake-up alarm</label>
+          <timeInput.Context defaultValue="09:30">
+            {/* The browser splits the time into parts, with or without AM and PM as in the habits of the user's locale. */}
+            <input
+              name="alarm"
+              mix={[
+                field.control(),
+                timeInput.root(),
+                timeInput.onValueChange((event) => {
+                  value = event.value
+                  handle.update()
+                }),
+              ]}
+            />
+          </timeInput.Context>
+        </div>
+      </field.Context>
+      <output>
+        Value: <code>{value || "null"}</code>
+      </output>
+    </div>
+  )
+})
+```
+
+```css title="time-input/native.css"
+/*
+ * The look core's stylesheet gives a time input, on an <input type="time">.
+ * Its rule for [data-slot="time-input"] already draws the frame. The parts of
+ * the time are the browser's, reached through its pseudo-elements, and its
+ * clock button is taken away: delete that rule to have the browser's picker
+ * back.
+ */
+input[data-slot="time-input"] {
+  padding-block: 0;
+  font: inherit;
+  font-size: var(--ui-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+input[data-slot="time-input"]:focus-visible {
+  border-color: var(--ui-ring-border);
+  outline: 4px solid var(--ui-ring);
+}
+
+input[data-slot="time-input"]:user-invalid {
+  border-color: var(--ui-destructive);
+}
+
+input[data-slot="time-input"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[data-slot="time-input"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+input[data-slot="time-input"]::-webkit-datetime-edit,
+input[data-slot="time-input"]::-webkit-datetime-edit-fields-wrapper {
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+/* As wide as its parts: the browser sizes it for parts of its own width. */
+input[data-slot="time-input"]::-webkit-datetime-edit {
+  min-width: max-content;
+  max-width: max-content;
+}
+
+/* The text between the parts. */
+input[data-slot="time-input"]::-webkit-datetime-edit-text {
+  padding: 0 1px;
+  color: var(--ui-muted-foreground);
+  white-space: pre;
+}
+
+input[data-slot="time-input"]::-webkit-datetime-edit-hour-field,
+input[data-slot="time-input"]::-webkit-datetime-edit-minute-field,
+input[data-slot="time-input"]::-webkit-datetime-edit-second-field,
+input[data-slot="time-input"]::-webkit-datetime-edit-ampm-field {
+  box-sizing: border-box;
+  width: calc(2ch + 4px);
+  height: calc(var(--ui-spacing) * 5.5);
+  padding: 0 2px;
+  border-radius: calc(var(--ui-radius) / 2);
+  /* The digits in the middle of the part's height, whatever the line height around it. */
+  align-content: center;
+  text-box: trim-both text;
+  text-align: center;
+}
+
+input[data-slot="time-input"]::-webkit-datetime-edit-ampm-field {
+  width: calc(2.6ch + 4px);
+}
+
+input[data-slot="time-input"]::-webkit-datetime-edit-hour-field:focus,
+input[data-slot="time-input"]::-webkit-datetime-edit-minute-field:focus,
+input[data-slot="time-input"]::-webkit-datetime-edit-second-field:focus,
+input[data-slot="time-input"]::-webkit-datetime-edit-ampm-field:focus {
+  background: var(--ui-primary);
+  color: var(--ui-primary-foreground);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<TimeInput />
+```
+
+One part only: the parts of the time are the browser's, styled through its pseudo-elements, and the 12 or 24 hour clock follows the browser's locale, not a `locale` or `hourCycle` option.
+
 ## API Reference
 
 ### `TimeInput`

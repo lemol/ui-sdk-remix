@@ -446,6 +446,44 @@ Page-level helpers take the component's `handle` and are called in setup:
 button stays pending (`aria-busy`, `data-pending`) and ignores presses until
 it settles.
 
+## Native parts
+
+Some components have a second entry, `ui-sdk-remix/<component>/native`, with
+the same names, where the browser's own element does the work: `<dialog>`,
+`popover`, `<details>`, `<input>`, with invoker commands and CSS anchor
+positioning. The part reports and controls it.
+
+```tsx
+import { dialog } from "ui-sdk-remix/dialog/native"
+
+<dialog.Context>
+  <button mix={dialog.trigger()}>Settings</button>
+  <dialog mix={dialog.content()}>
+    <h2 mix={dialog.title()}>Settings</h2>
+    <button mix={dialog.close()}>Done</button>
+  </dialog>
+</dialog.Context>
+```
+
+The server's HTML already works: it opens, traps focus and closes before
+hydration, and on a page with no script. Hydrated, it has `open`, change
+events with a reason that can be refused, and controllers, like every other
+entry.
+
+Native entries: `dialog`, `alert-dialog`, `drawer`, `popover`, `menu`,
+`tooltip`, `hover-card`, `collapsible`, `accordion`, `button`, `field`,
+`input`, `textarea`, `number-input`, `date-input`, `time-input`,
+`color-picker`, `otp-input`, `file-input`, `checkbox`, `switch`, `radio`,
+`segmented-control`, `rating`, `select`, `slider`, `progress`, `meter`. They
+offer what the element can do:
+`docs/native.md` lists what each adds, what only the entry without `/native`
+has, and what happens in a browser that lacks a feature.
+
+`@ui-sdk/core/web.css` styles a native part by the same `data-slot`. What the
+browser draws itself, like a checkbox's mark or a slider's track, takes a
+few more rules: each component's page in `docs/components/` has them, under
+"Native entry", for the same look as the entry without `/native`.
+
 ## Your own primitives
 
 `@ui-sdk/core`'s `definePrimitive` defines behavior. Render it with the
@@ -510,6 +548,10 @@ app, with routes, controllers, server-rendered pages, and demos hydrated as
 client entries, and it serves the library from `src/` through Remix's
 asset server. Every demo puts the namespaces' mixins on its own elements,
 and `@ui-sdk/core/web.css` gives them their look.
+
+The Native switch in its header shows each component's
+[native entry](#native-parts) in its place, at `/native/<component>`, with
+the stylesheet that makes the browser's element look the same.
 
 ```sh
 bun run preview   # http://localhost:44100/components

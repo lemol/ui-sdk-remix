@@ -342,6 +342,31 @@ kbd + kbd {
   height: 15px;
 }
 
+.engine-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.engine-badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  vertical-align: middle;
+}
+
+.sidebar a[data-core-only] {
+  color: var(--faint);
+}
+
 /* Layout */
 
 .site-body {

@@ -264,6 +264,142 @@ export const DateInputMixins = clientEntry(import.meta.url, function DateInputMi
 
 Pass a `locale` when the page renders on the server, so the segments' order doesn't change as it hydrates. The input mixed with `dateInput.hiddenInput()` carries the ISO date to the form, under the Context's `name`.
 
+## Native entry
+
+`ui-sdk-remix/date-input/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+An `<input type="date">`: the browser splits the date into parts, each typed or stepped with the arrow keys, in the user's locale. The value is `YYYY-MM-DD`, or `""` while the date isn't whole.
+
+```tsx title="date-input/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { dateInput } from "ui-sdk-remix/date-input/native"
+import { field } from "ui-sdk-remix/field/native"
+
+export const NativeDateInputDemo = clientEntry(import.meta.url, function NativeDateInputDemo(handle: Handle) {
+  let value = "1990-06-15"
+
+  return () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+      <field.Context>
+        <div mix={field.root()}>
+          <label mix={field.label()}>Date of birth</label>
+          <dateInput.Context defaultValue="1990-06-15">
+            {/* The browser splits the date into parts, in the order and the language of the user's locale. */}
+            <input
+              name="birthday"
+              max="2025-12-31"
+              mix={[
+                field.control(),
+                dateInput.root(),
+                dateInput.onValueChange((event) => {
+                  value = event.value
+                  handle.update()
+                }),
+              ]}
+            />
+          </dateInput.Context>
+          <p mix={field.description()}>Type it, or use the arrow keys on each part.</p>
+        </div>
+      </field.Context>
+      <output>
+        Value: <code>{value || "null"}</code>
+      </output>
+    </div>
+  )
+})
+```
+
+```css title="date-input/native.css"
+/*
+ * The look core's stylesheet gives a date input, on an <input type="date">.
+ * Its rule for [data-slot="date-input"] already draws the frame. The parts of
+ * the date are the browser's, reached through its pseudo-elements, and its
+ * calendar button is taken away: delete that rule to have the browser's
+ * calendar back.
+ */
+input[data-slot="date-input"] {
+  padding-block: 0;
+  font: inherit;
+  font-size: var(--ui-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+input[data-slot="date-input"]:focus-visible {
+  border-color: var(--ui-ring-border);
+  outline: 4px solid var(--ui-ring);
+}
+
+input[data-slot="date-input"]:user-invalid {
+  border-color: var(--ui-destructive);
+}
+
+input[data-slot="date-input"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[data-slot="date-input"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+input[data-slot="date-input"]::-webkit-datetime-edit,
+input[data-slot="date-input"]::-webkit-datetime-edit-fields-wrapper {
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+/* As wide as its parts: the browser sizes it for parts of its own width. */
+input[data-slot="date-input"]::-webkit-datetime-edit {
+  min-width: max-content;
+  max-width: max-content;
+}
+
+/* The text between the parts. */
+input[data-slot="date-input"]::-webkit-datetime-edit-text {
+  padding: 0 1px;
+  color: var(--ui-muted-foreground);
+  white-space: pre;
+}
+
+input[data-slot="date-input"]::-webkit-datetime-edit-month-field,
+input[data-slot="date-input"]::-webkit-datetime-edit-day-field,
+input[data-slot="date-input"]::-webkit-datetime-edit-year-field {
+  box-sizing: border-box;
+  width: calc(2ch + 4px);
+  height: calc(var(--ui-spacing) * 5.5);
+  padding: 0 2px;
+  border-radius: calc(var(--ui-radius) / 2);
+  /* The digits in the middle of the part's height, whatever the line height around it. */
+  align-content: center;
+  text-box: trim-both text;
+  text-align: center;
+}
+
+input[data-slot="date-input"]::-webkit-datetime-edit-year-field {
+  width: calc(4ch + 4px);
+}
+
+input[data-slot="date-input"]::-webkit-datetime-edit-month-field:focus,
+input[data-slot="date-input"]::-webkit-datetime-edit-day-field:focus,
+input[data-slot="date-input"]::-webkit-datetime-edit-year-field:focus {
+  background: var(--ui-primary);
+  color: var(--ui-primary-foreground);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<DateInput />
+```
+
+One part only: the parts of the date are the browser's, styled through its pseudo-elements, and their order and language follow the browser's locale, not a `locale` option.
+
+The stylesheet takes the browser's calendar button away, to look like the date input built on core. Without that rule the input opens the browser's calendar.
+
 ## API Reference
 
 ### `DateInput`

@@ -1,0 +1,50 @@
+/*
+ * The look core's stylesheet gives a collapsible, on a <details> and its
+ * <summary>. Its rule for [data-slot="collapsible-trigger"] already draws the
+ * summary as the trigger: this takes the browser's marker away, and turns the
+ * chevron from the element's own [open].
+ */
+summary[data-slot="collapsible-trigger"] {
+  list-style: none;
+}
+
+summary[data-slot="collapsible-trigger"]::-webkit-details-marker {
+  display: none;
+}
+
+details[data-slot="collapsible"][open] > summary::after {
+  rotate: 180deg;
+}
+
+details[data-slot="collapsible"]:not([open]) .when-open,
+details[data-slot="collapsible"][open] .when-closed {
+  display: none;
+}
+
+/*
+ * This example keeps one repository in view between the summary and the
+ * panel. The details gives up its own box, so its summary and its panel take
+ * their places in the grid around it.
+ */
+.starred {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.starred > details {
+  display: contents;
+}
+
+.starred > details > summary {
+  grid-area: 1 / 2;
+}
+
+.starred > div {
+  grid-area: 2 / 1 / auto / -1;
+}
+
+.starred > details::details-content {
+  grid-area: 3 / 1 / auto / -1;
+}

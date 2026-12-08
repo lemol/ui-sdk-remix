@@ -250,6 +250,101 @@ export const FieldMixins = clientEntry(import.meta.url, function FieldMixins(han
 
 A control joins a field when its element is the field's control: put `field.control()` in its `mix` before the control's own mixin, like `[field.control(), input.root()]` or `[field.control(), checkbox.root()]`. It takes the field's id, label and descriptions. Give the control's own Context its `name`. Give each of several errors or descriptions in one field its own `value`.
 
+## Native entry
+
+`ui-sdk-remix/field/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+The browser validates the control from `required` and `type`, and decides when to say so, with `:user-invalid`: after the user changed the field or tried to submit. The Error part, left empty, shows the browser's own message.
+
+```tsx title="field/native.tsx"
+import { clientEntry, on, type Handle } from "remix/component"
+import { button } from "ui-sdk-remix/button/native"
+import { field } from "ui-sdk-remix/field/native"
+import { input } from "ui-sdk-remix/input/native"
+
+export const NativeFieldDemo = clientEntry(import.meta.url, function NativeFieldDemo(handle: Handle) {
+  let subscribed: string | null = null
+  return () => (
+    <form
+      style={{ display: "flex", flexDirection: "column", gap: "1rem", width: "min(100%, 20rem)" }}
+      mix={on("submit", (event) => {
+        event.preventDefault()
+        subscribed = String(new FormData(event.currentTarget).get("email"))
+        handle.update()
+      })}
+    >
+      <field.Context>
+        <div mix={field.root()}>
+          <label mix={field.label()}>Email</label>
+          {/* The field's control mixin first, then the input's own. */}
+          <input.Context>
+            <input
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              required
+              mix={[field.control(), input.root()]}
+            />
+          </input.Context>
+          <p mix={field.description()}>We'll send the newsletter here, once a month.</p>
+          {/* Left empty, the error shows the browser's own message, in its language. */}
+          <p mix={field.error()} />
+        </div>
+      </field.Context>
+      <button.Context>
+        <button type="submit" data-variant="solid" style={{ alignSelf: "flex-start" }} mix={button.root()}>
+          Subscribe
+        </button>
+      </button.Context>
+      {subscribed && (
+        <p role="status" style={{ margin: 0 }}>
+          Subscribed as {subscribed}.
+        </p>
+      )}
+    </form>
+  )
+})
+```
+
+```css title="field/native.css"
+/*
+ * A native field takes core's look from its parts' [data-slot] as it is. The
+ * browser decides when the control is invalid, with :user-invalid: these
+ * rules show the error then, and mark the control, with no script.
+ */
+[data-slot="field-error"] {
+  display: none;
+}
+
+[data-slot="field"]:has(:user-invalid) [data-slot="field-error"],
+[data-slot="field"][data-invalid] [data-slot="field-error"] {
+  display: block;
+}
+
+[data-slot="field"] [data-slot="input"]:is(:user-invalid, [aria-invalid="true"]) {
+  border-color: var(--ui-destructive);
+}
+
+[data-slot="field"] [data-slot="input"]:is(:user-invalid, [aria-invalid="true"]):focus-visible {
+  outline-color: color-mix(in oklab, var(--ui-destructive) 20%, transparent);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Field>
+  <FieldLabel />
+  <FieldControl />
+  <FieldDescription />
+  <FieldError />
+</Field>
+```
+
+One control per field, and the browser's rules only: for a rule of your own, call the control's `setCustomValidity()`.
+
 ## API Reference
 
 ### `Field`

@@ -1,6 +1,7 @@
 import { SelectDemo } from "../../demos/public/select/basic.tsx"
 import { SelectMixins } from "../../demos/public/select/mixins.tsx"
 import { SelectMultiple } from "../../demos/public/select/multiple.tsx"
+import { NativeSelectDemo } from "../../demos/public/select/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -50,4 +51,26 @@ export default defineDoc({
     ["A–Z", "Highlights the next item starting with the typed text."],
     ["Escape", "Closes the list and returns focus to the trigger."],
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "A `<select>` the stylesheet opts into `appearance: base-select`, so its button, its picker and its options are drawn in CSS, and an option holds a name and a hint. The browser opens it, moves through it and submits it.",
+        component: NativeSelectDemo,
+        file: "select/native.tsx",
+      },
+    ],
+    styles: "select/native.css",
+    composition: `<Select>
+  <button>
+    <selectedcontent />
+  </button>
+  <option />
+</Select>`,
+    notes: [
+      "The options are plain `<option>` elements, not parts, and the picker is the browser's: there's no Content, List or Item part to listen on.",
+      "A browser without `appearance: base-select`, like Firefox, shows its own picker with each option's text.",
+    ],
+  },
 })

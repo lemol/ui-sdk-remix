@@ -1,5 +1,6 @@
 import { InputDemo } from "../../demos/public/input/basic.tsx"
 import { InputControlled } from "../../demos/public/input/controlled.tsx"
+import { NativeInputDemo } from "../../demos/public/input/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -24,4 +25,18 @@ export default defineDoc({
 </InputGroup>`,
   notes:
     "For an uncontrolled input, put `defaultValue` on the `<input>` itself: it's in the server HTML, and core reads it as it binds and writes the live value from then on. A `value` on the element would make Remix control it: control the text with `value` on `input.Context` instead, as in the second example.",
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "A search `<input>`. The browser draws its clear button and empties it on Escape, so the frame around it holds only the icon.",
+        component: NativeInputDemo,
+        file: "input/native.tsx",
+      },
+    ],
+    styles: "input/native.css",
+    composition: `<Input />`,
+    notes: "Firefox draws no clear button in a search input.",
+  },
 })

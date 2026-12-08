@@ -165,6 +165,94 @@ export const AccordionMultiple = clientEntry(import.meta.url, function Accordion
 | `ArrowDown` `ArrowUp` | Moves focus to the next or previous trigger. |
 | `Home` `End` | Moves focus to the first or last trigger. |
 
+## Native entry
+
+`ui-sdk-remix/accordion/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+Each item is a `<details>`. The items share a `name`, so the browser keeps one open at a time, with no script. The heading goes inside the summary.
+
+```tsx title="accordion/native.tsx"
+import { clientEntry } from "remix/component"
+import { accordion } from "ui-sdk-remix/accordion/native"
+
+const questions = [
+  {
+    value: "shipping",
+    question: "How long does shipping take?",
+    answer: "Orders ship within two business days and arrive in three to five.",
+  },
+  {
+    value: "returns",
+    question: "Can I return an order?",
+    answer: "Yes. Send it back within 30 days, unused, for a full refund.",
+  },
+  {
+    value: "support",
+    question: "How do I reach support?",
+    answer: "Write to us any time. We answer within a day, weekends included.",
+  },
+]
+
+export const NativeAccordionDemo = clientEntry(import.meta.url, function NativeAccordionDemo() {
+  return () => (
+    <accordion.Context defaultValue={["shipping"]}>
+      <div mix={accordion.root()}>
+        {questions.map((item) => (
+          // Each item is a <details>. They share a name, so the browser keeps one open at a time.
+          <accordion.ItemContext key={item.value} value={item.value}>
+            <details mix={accordion.item()}>
+              <summary mix={accordion.trigger()}>
+                <h3 mix={accordion.header()}>{item.question}</h3>
+              </summary>
+              <div mix={accordion.panel()}>
+                <p>{item.answer}</p>
+              </div>
+            </details>
+          </accordion.ItemContext>
+        ))}
+      </div>
+    </accordion.Context>
+  )
+})
+```
+
+```css title="accordion/native.css"
+/*
+ * The look core's stylesheet gives an accordion, on <details> and <summary>.
+ * Its rule for [data-slot="accordion-trigger"] already draws the summary as
+ * the trigger: this takes the browser's marker away, and turns the chevron
+ * from the element's own [open].
+ */
+summary[data-slot="accordion-trigger"] {
+  list-style: none;
+}
+
+summary[data-slot="accordion-trigger"]::-webkit-details-marker {
+  display: none;
+}
+
+details[data-slot="accordion-item"][open] > summary::after {
+  rotate: 180deg;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Accordion>
+  <AccordionItem>
+    <AccordionTrigger>
+      <AccordionHeader />
+    </AccordionTrigger>
+    <AccordionPanel />
+  </AccordionItem>
+</Accordion>
+```
+
+The arrow keys don't move between the triggers: each summary is a Tab stop, as the browser has it.
+
 ## API Reference
 
 ### `Accordion`

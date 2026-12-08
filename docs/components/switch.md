@@ -192,6 +192,90 @@ export const SwitchMixins = clientEntry(import.meta.url, function SwitchMixins(h
 | `Space` | Turns the focused switch on or off. |
 | `Enter` | Turns the focused switch on or off. |
 
+## Native entry
+
+`ui-sdk-remix/switch/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+Each switch is an `<input type="checkbox" role="switch">`, in a native field for its label and description. Its `name` and `disabled` are the input's own attributes.
+
+```tsx title="switch/native.tsx"
+import { clientEntry } from "remix/component"
+import { field } from "ui-sdk-remix/field/native"
+import { switchControl } from "ui-sdk-remix/switch/native"
+
+const settings = [
+  { name: "airplane", label: "Airplane mode", description: "Turns off every wireless connection.", checked: false },
+  { name: "wifi", label: "Wi-Fi", description: "Connected to Home.", checked: true },
+  { name: "bluetooth", label: "Bluetooth", description: "Managed by your organization.", checked: true, disabled: true },
+]
+
+export const NativeSwitchDemo = clientEntry(import.meta.url, function NativeSwitchDemo() {
+  return () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", width: "min(100%, 20rem)" }}>
+      {settings.map((setting) => (
+        <field.Context key={setting.name}>
+          <div mix={field.root()} data-disabled={setting.disabled ? "" : undefined}>
+            <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem", flex: 1 }}>
+                <label mix={field.label()}>{setting.label}</label>
+                <p mix={field.description()}>{setting.description}</p>
+              </div>
+              <switchControl.Context defaultValue={setting.checked}>
+                {/* The switch is the input itself: its name and disabled state are its own attributes. */}
+                <input mix={[field.control(), switchControl.root()]} name={setting.name} disabled={setting.disabled} />
+              </switchControl.Context>
+            </div>
+          </div>
+        </field.Context>
+      ))}
+    </div>
+  )
+})
+```
+
+```css title="switch/native.css"
+/*
+ * The look core's stylesheet gives a switch, on an <input type="checkbox">.
+ * Its rule for [data-slot="switch"] already draws the track: this takes the
+ * browser's checkbox away and draws the thumb.
+ */
+input[data-slot="switch"] {
+  appearance: none;
+  margin: 0;
+}
+
+input[data-slot="switch"]::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: calc(var(--ui-radius) * 999);
+  background: var(--ui-muted-foreground);
+}
+
+input[data-slot="switch"]:checked {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary);
+}
+
+input[data-slot="switch"]:checked::before {
+  margin-inline-start: auto;
+  background: var(--ui-primary-foreground);
+}
+
+input[data-slot="switch"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Switch />
+```
+
 ## API Reference
 
 ### `Switch`

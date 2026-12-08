@@ -210,6 +210,103 @@ export const DrawerMixins = clientEntry(import.meta.url, function DrawerMixins(h
 | `Tab` `Shift+Tab` | Moves focus within the drawer. |
 | `Escape` | Closes the drawer and returns focus to the trigger. |
 
+## Native entry
+
+`ui-sdk-remix/drawer/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<dialog>` the stylesheet places against the bottom edge, from the `data-side` its `side` option writes. It closes on Escape, on a press outside and on its button.
+
+```tsx title="drawer/native.tsx"
+import { clientEntry } from "remix/component"
+import { drawer } from "ui-sdk-remix/drawer/native"
+
+const goals = [
+  { label: "Move", value: "420 / 500 kcal" },
+  { label: "Exercise", value: "26 / 30 min" },
+  { label: "Stand", value: "9 / 12 h" },
+]
+
+export const NativeDrawerDemo = clientEntry(import.meta.url, function NativeDrawerDemo() {
+  return () => (
+    <drawer.Context>
+      <button mix={drawer.trigger()}>Today's activity</button>
+      {/* A <dialog> the stylesheet places against an edge, by its `data-side`. */}
+      <dialog mix={drawer.content()}>
+        <h2 mix={drawer.title()}>Today's activity</h2>
+        <p mix={drawer.description()}>Press Escape, or outside the drawer, to close.</p>
+        <ul style={{ margin: 0 }}>
+          {goals.map((goal) => (
+            <li key={goal.label}>
+              <span>{goal.label}</span>: <strong>{goal.value}</strong>
+            </li>
+          ))}
+        </ul>
+        <button mix={drawer.close()} data-variant="solid">
+          Done
+        </button>
+      </dialog>
+    </drawer.Context>
+  )
+})
+```
+
+```css title="drawer/native.css"
+/*
+ * The look core's stylesheet gives a drawer, on a <dialog>. Its rule for
+ * [data-slot="drawer-content"] already draws the panel for each side: this
+ * places the dialog against that edge of the viewport, gives a closed one
+ * its own display back, and draws the browser's backdrop.
+ */
+dialog[data-slot="drawer-content"]:not([open]) {
+  display: none;
+}
+
+dialog[data-slot="drawer-content"] {
+  position: fixed;
+  inset: auto 0 0;
+  margin-block: 0;
+}
+
+dialog[data-slot="drawer-content"][data-side="top"] {
+  inset: 0 0 auto;
+}
+
+dialog[data-slot="drawer-content"]:is([data-side="left"], [data-side="right"]) {
+  inset: 0 auto 0 0;
+  margin: 0;
+}
+
+dialog[data-slot="drawer-content"][data-side="right"] {
+  inset: 0 0 0 auto;
+}
+
+/* Core's panel covers the gap a drag past the edge opens. This one isn't dragged. */
+dialog[data-slot="drawer-content"]::after {
+  content: none;
+}
+
+dialog[data-slot="drawer-content"]::backdrop {
+  background: var(--ui-overlay);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Drawer>
+  <DrawerTrigger />
+  <DrawerContent>
+    <DrawerTitle />
+    <DrawerDescription />
+    <DrawerClose />
+  </DrawerContent>
+</Drawer>
+```
+
+It isn't dragged: there's no swipe to close, no snap points, and no Handle part, so this example has no handle where the drawer built on core has one.
+
 ## API Reference
 
 ### `Drawer`

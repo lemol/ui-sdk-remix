@@ -1,6 +1,7 @@
 import { DateInputMixins } from "../../demos/public/date-input/mixins.tsx"
 import { DateInputDemo } from "../../demos/public/date-input/basic.tsx"
 import { DateInputLocales } from "../../demos/public/date-input/locales.tsx"
+import { NativeDateInputDemo } from "../../demos/public/date-input/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -38,4 +39,21 @@ export default defineDoc({
   ],
   notes:
     "Pass a `locale` when the page renders on the server, so the segments' order doesn't change as it hydrates. The input mixed with `dateInput.hiddenInput()` carries the ISO date to the form, under the Context's `name`.",
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "An `<input type=\"date\">`: the browser splits the date into parts, each typed or stepped with the arrow keys, in the user's locale. The value is `YYYY-MM-DD`, or `\"\"` while the date isn't whole.",
+        component: NativeDateInputDemo,
+        file: "date-input/native.tsx",
+      },
+    ],
+    styles: "date-input/native.css",
+    composition: `<DateInput />`,
+    notes: [
+      "One part only: the parts of the date are the browser's, styled through its pseudo-elements, and their order and language follow the browser's locale, not a `locale` option.",
+      "The stylesheet takes the browser's calendar button away, to look like the date input built on core. Without that rule the input opens the browser's calendar.",
+    ],
+  },
 })

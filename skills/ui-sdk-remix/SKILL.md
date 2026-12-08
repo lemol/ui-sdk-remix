@@ -21,6 +21,10 @@ The docs for the installed version ship in the package, as Markdown:
   `node_modules/ui-sdk-remix/docs/components/select.md`: its demos as code,
   how the parts nest, its keys and every prop. Don't read the whole
   `docs/components/` folder.
+- For a dialog, a popover, a disclosure or a form control that has to work
+  before hydration, or on a page with no script, read
+  `node_modules/ui-sdk-remix/docs/native.md`: the entries under
+  `ui-sdk-remix/<component>/native`, and what each can and can't do.
 - For Remix itself, read `node_modules/remix/INDEX.md` and the guides it
   lists for the task, like Rendering UI and Interactivity.
 - For a component the package doesn't ship, read "Your own primitives" in

@@ -1,0 +1,82 @@
+/*
+ * The look core's stylesheet gives a slider, on an <input type="range">. The
+ * input is as wide as the track plus a thumb, so the thumb's center runs from
+ * one end of the track to the other. The track and its filled part are the
+ * input's background: --slider-fill is the value as a percentage, written by
+ * the page, since CSS can't read how far a range input is.
+ */
+.slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ui-spacing) * 2);
+  width: 100%;
+  min-width: 12rem;
+}
+
+.slider-value {
+  color: var(--ui-muted-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-variant-numeric: tabular-nums;
+}
+
+input[data-slot="slider"] {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 1rem);
+  min-width: 0;
+  height: 1.25rem;
+  margin: 0 -0.5rem;
+  padding: 0;
+  border-radius: calc(var(--ui-radius) / 2);
+  background: linear-gradient(to right, var(--ui-primary) var(--slider-fill, 0%), var(--ui-muted) 0) center /
+    calc(100% - 1rem) 0.25rem no-repeat;
+  cursor: pointer;
+  outline: none;
+}
+
+input[data-slot="slider"]:dir(rtl) {
+  background-image: linear-gradient(to left, var(--ui-primary) var(--slider-fill, 0%), var(--ui-muted) 0);
+}
+
+input[data-slot="slider"]::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+}
+
+input[data-slot="slider"]::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  margin-block: 0.125rem;
+  border: 1px solid var(--ui-primary);
+  border-radius: calc(var(--ui-radius) * 999);
+  background: var(--ui-background);
+}
+
+input[data-slot="slider"]::-moz-range-track {
+  background: none;
+}
+
+input[data-slot="slider"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--ui-primary);
+  border-radius: calc(var(--ui-radius) * 999);
+  background: var(--ui-background);
+}
+
+input[data-slot="slider"]:focus-visible::-webkit-slider-thumb {
+  outline: 4px solid var(--ui-ring);
+}
+
+input[data-slot="slider"]:focus-visible::-moz-range-thumb {
+  outline: 4px solid var(--ui-ring);
+}
+
+input[data-slot="slider"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

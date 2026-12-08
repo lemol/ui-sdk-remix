@@ -193,6 +193,128 @@ export const SegmentedControlMixins = clientEntry(import.meta.url, function Segm
 | `ArrowRight` `ArrowLeft` | Selects the next or previous item. |
 | `Home` `End` | Selects the first or last item. |
 
+## Native entry
+
+`ui-sdk-remix/segmented-control/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<fieldset>` of radios, each inside the label that is its segment. `segmentedControl.onValueChange()` hears each change, with its reason.
+
+```tsx title="segmented-control/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { segmentedControl } from "ui-sdk-remix/segmented-control/native"
+
+const views = [
+  { value: "list", label: "List" },
+  { value: "board", label: "Board" },
+  { value: "calendar", label: "Calendar" },
+]
+
+export const NativeSegmentedControlDemo = clientEntry(import.meta.url, function NativeSegmentedControlDemo(handle: Handle) {
+  let view: string | null = "board"
+
+  return () => (
+    <div>
+      <segmentedControl.Context value={view}>
+        <fieldset
+          aria-label="View"
+          mix={[
+            segmentedControl.root(),
+            segmentedControl.onValueChange((event) => {
+              view = event.value
+              handle.update()
+            }),
+          ]}
+        >
+          {/* Each segment is a label around its radio: the arrow keys move between them, and a form submits the checked one. */}
+          {views.map((option) => (
+            <label key={option.value}>
+              <input type="radio" name="view" value={option.value} defaultChecked={option.value === view} />
+              {option.label}
+            </label>
+          ))}
+        </fieldset>
+      </segmentedControl.Context>
+      <p>
+        Showing tasks as a <strong>{view}</strong>.
+      </p>
+    </div>
+  )
+})
+```
+
+```css title="segmented-control/native.css"
+/*
+ * The look core's stylesheet gives a segmented control, on a <fieldset> of
+ * <input type="radio">. Its rule for [data-slot="segmented-control"] already
+ * draws the frame: each segment is a label, and the one whose radio is checked
+ * takes the look of core's indicator.
+ */
+fieldset[data-slot="segmented-control"] {
+  min-width: 0;
+  margin: 0;
+}
+
+fieldset[data-slot="segmented-control"] > label {
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: calc(var(--ui-spacing) * 7);
+  padding-inline: calc(var(--ui-spacing) * 3);
+  border-radius: max(0px, calc(var(--ui-radius) - 3px));
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-font-size);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+fieldset[data-slot="segmented-control"] > label:is(:hover, :has(:checked)) {
+  color: var(--ui-foreground);
+}
+
+fieldset[data-slot="segmented-control"] > label:has(:checked) {
+  background: var(--ui-background);
+  box-shadow: inset 0 0 0 1px var(--ui-input);
+}
+
+fieldset[data-slot="segmented-control"] > label:has(:focus-visible) {
+  outline: 4px solid var(--ui-ring);
+}
+
+fieldset[data-slot="segmented-control"] > label:has(:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The radio fills its segment, unseen: it still takes the focus and the keys. */
+fieldset[data-slot="segmented-control"] input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<SegmentedControl>
+  <label>
+    <input type="radio" />
+  </label>
+</SegmentedControl>
+```
+
+There's no Indicator part that slides between segments: the checked segment takes its look in place.
+
 ## API Reference
 
 ### `SegmentedControl`

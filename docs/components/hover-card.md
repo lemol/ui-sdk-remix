@@ -176,6 +176,100 @@ export const HoverCardMixins = clientEntry(import.meta.url, function HoverCardMi
 | `Tab` | Focusing the link opens the card after its delay. |
 | `Escape` | Closes the card. |
 
+## Native entry
+
+`ui-sdk-remix/hover-card/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+An element with `popover="hint"` that a link names through `interestfor`: the browser shows the card when the pointer rests on the link or the keyboard reaches it, and keeps it while the pointer is on the card.
+
+```tsx title="hover-card/native.tsx"
+import { clientEntry } from "remix/component"
+import { hoverCard } from "ui-sdk-remix/hover-card/native"
+
+export const NativeHoverCardDemo = clientEntry(import.meta.url, function NativeHoverCardDemo() {
+  return () => (
+    <div>
+      Built on the work of{" "}
+      <hoverCard.Context>
+        {/* The browser shows the card when the pointer rests on the link or the keyboard reaches it. */}
+        <a href="https://en.wikipedia.org/wiki/Ada_Lovelace" mix={hoverCard.trigger()}>
+          @ada
+        </a>
+        <div mix={hoverCard.content({ sideOffset: 8 })}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <span class="initials" aria-hidden="true">
+              AL
+            </span>
+            <div>
+              <div>
+                <strong>Ada Lovelace</strong>
+              </div>
+              <div>@ada</div>
+            </div>
+          </div>
+          <div>Mathematician. Wrote the first program, for a machine that wasn't built yet.</div>
+          <div>
+            <strong>1,815</strong> following · <strong>184k</strong> followers
+          </div>
+        </div>
+      </hoverCard.Context>
+      , who saw what computers could be.
+    </div>
+  )
+})
+```
+
+```css title="hover-card/native.css"
+/*
+ * The look core's stylesheet gives a hover card, on an element with
+ * `popover="hint"`. Its rule for [data-slot="hover-card-content"] already
+ * draws the box, and sets its display: this gives a closed card its own back.
+ */
+[data-slot="hover-card-content"][popover]:not(:popover-open) {
+  display: none;
+}
+
+/*
+ * Next to its link the popover has to take its own size, and this only where
+ * anchors exist: elsewhere the browser keeps it in the middle of the
+ * viewport.
+ */
+@supports (position-area: block-end) {
+  [data-slot="hover-card-content"][popover] {
+    inset: auto;
+  }
+}
+
+/* The initials beside the name. */
+[data-slot="hover-card-content"] .initials {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--ui-spacing) * 8);
+  height: calc(var(--ui-spacing) * 8);
+  border-radius: var(--ui-radius);
+  background: var(--ui-muted);
+  color: var(--ui-muted-foreground);
+  font-size: calc(var(--ui-font-size) - 0.125rem);
+  font-weight: 500;
+  user-select: none;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<HoverCard>
+  <HoverCardTrigger />
+  <HoverCardContent />
+</HoverCard>
+```
+
+There's no Arrow part. Where the browser has no `interestfor`, the parts show the card themselves, on hover and on focus.
+
 ## API Reference
 
 ### `HoverCard`

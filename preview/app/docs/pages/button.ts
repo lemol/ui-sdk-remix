@@ -1,6 +1,7 @@
 import { ButtonMixins } from "../../demos/public/button/mixins.tsx"
 import { ButtonDemo } from "../../demos/public/button/basic.tsx"
 import { ButtonVariants } from "../../demos/public/button/variants.tsx"
+import { NativeButtonDemo } from "../../demos/public/button/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -32,4 +33,16 @@ export default defineDoc({
     "`button.Context` takes `action(event, details)`, the core option. Return a Promise and the button stays pending until it settles.",
     "To listen to clicks yourself, put `on(\"click\", …)` before `button.root()` in `mix`: it runs before the button's own handler, and `preventDefault()` skips the action.",
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "A `<button>` with an `action`: while its Promise is pending the button is busy and ignores presses. It takes core's look from `[data-slot=\"button\"]` as it is.",
+        component: NativeButtonDemo,
+        file: "button/native.tsx",
+      },
+    ],
+    composition: `<Button />`,
+  },
 })

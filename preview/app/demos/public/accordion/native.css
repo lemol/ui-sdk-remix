@@ -1,0 +1,17 @@
+/*
+ * The look core's stylesheet gives an accordion, on <details> and <summary>.
+ * Its rule for [data-slot="accordion-trigger"] already draws the summary as
+ * the trigger: this takes the browser's marker away, and turns the chevron
+ * from the element's own [open].
+ */
+summary[data-slot="accordion-trigger"] {
+  list-style: none;
+}
+
+summary[data-slot="accordion-trigger"]::-webkit-details-marker {
+  display: none;
+}
+
+details[data-slot="accordion-item"][open] > summary::after {
+  rotate: 180deg;
+}

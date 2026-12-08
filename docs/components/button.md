@@ -192,6 +192,54 @@ export const ButtonMixins = clientEntry(import.meta.url, function ButtonMixins(h
 
 To listen to clicks yourself, put `on("click", …)` before `button.root()` in `mix`: it runs before the button's own handler, and `preventDefault()` skips the action.
 
+## Native entry
+
+`ui-sdk-remix/button/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<button>` with an `action`: while its Promise is pending the button is busy and ignores presses. It takes core's look from `[data-slot="button"]` as it is.
+
+```tsx title="button/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { button } from "ui-sdk-remix/button/native"
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** The button's text, read from the nearest button: it renders again when `pending` changes. */
+function Label(handle: Handle) {
+  return () => (button.read(handle).slotState("root").pending ? "Saving…" : "Save changes")
+}
+
+export const NativeButtonDemo = clientEntry(import.meta.url, function NativeButtonDemo(handle: Handle) {
+  let saves = 0
+
+  return () => (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" }}>
+      <button.Context
+        action={async () => {
+          // While the Promise is pending the button is busy and ignores presses.
+          await wait(1200)
+          saves++
+          handle.update()
+        }}
+      >
+        <button data-variant="solid" mix={button.root()}>
+          <Label />
+        </button>
+      </button.Context>
+      <p aria-live="polite" style={{ margin: 0 }}>
+        {saves === 0 ? "Not saved yet." : `Saved ${saves} ${saves === 1 ? "time" : "times"}.`}
+      </p>
+    </div>
+  )
+})
+```
+
+The components nest like this:
+
+```tsx
+<Button />
+```
+
 ## API Reference
 
 ### `Button`

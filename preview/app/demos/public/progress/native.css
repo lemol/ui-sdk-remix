@@ -1,0 +1,47 @@
+/*
+ * The look core's stylesheet gives a progress bar, on a <progress>. The
+ * element is the track and the browser's own bar inside it is the filled
+ * part; its label and its value are beside it, in a grid.
+ */
+.progress-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(var(--ui-spacing) * 1.5);
+  width: 100%;
+  min-width: 12rem;
+}
+
+.progress-field > label {
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-weight: 500;
+}
+
+.progress-field > span {
+  color: var(--ui-muted-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-variant-numeric: tabular-nums;
+}
+
+progress[data-slot="progress"] {
+  appearance: none;
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  height: 0.5rem;
+  overflow: clip;
+  border: 0 solid;
+  border-radius: calc(var(--ui-radius) / 2);
+  background: var(--ui-muted);
+}
+
+progress[data-slot="progress"]::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress[data-slot="progress"]::-webkit-progress-value {
+  background: var(--ui-primary);
+}
+
+progress[data-slot="progress"]::-moz-progress-bar {
+  background: var(--ui-primary);
+}

@@ -1,5 +1,5 @@
 import { renderToStream } from "remix/component/server"
-import { type Browser, chromium, type Page } from "playwright"
+import { type Browser, type BrowserType, chromium, type Page, webkit } from "playwright"
 import { Document } from "./island.tsx"
 
 /**
@@ -13,7 +13,19 @@ import { Document } from "./island.tsx"
  *   bundled on its first visit. Each group of components has its own.
  * - `/island` is server-rendered by `renderToStream` and hydrated by `run()`
  *   through `clientEntry`, from `island.tsx` and `client.ts`.
+ * - `/static/<name>` is server-rendered from `static/<name>.tsx` and never
+ *   hydrated: the page has no script, for what works from HTML alone.
+ *
+ * `UI_SDK_BROWSER=webkit` runs a suite in WebKit instead of Chromium, for the
+ * parts that lean on the platform: `bunx playwright install webkit` first.
  */
+const engines: Record<string, BrowserType> = { chromium, webkit }
+const engineName = process.env.UI_SDK_BROWSER ?? "chromium"
+const engine = engines[engineName] ?? chromium
+
+/** The engine the suite runs in, for the few checks that differ by one. */
+export const browserName = engine.name()
+
 let browser: Browser | undefined
 let server: ReturnType<typeof Bun.serve> | undefined
 
@@ -78,6 +90,27 @@ async function start(): Promise<ReturnType<typeof Bun.serve>> {
           ? new Response(page, { headers: { "content-type": "text/html" } })
           : new Response("No such fixture", { status: 404 })
       }
+      const fixed = pathname.match(/^\/static\/([a-z0-9-]+)$/)?.[1]
+      if (fixed) {
+        const file = here(`./static/${fixed}.tsx`)
+        if (!(await Bun.file(file).exists())) {
+          return new Response("No such page", { status: 404 })
+        }
+        const Page = (await import(file)).default
+        const stream = renderToStream(
+          <html>
+            <head>
+              <meta charset="utf-8" />
+              <title>ui-sdk-remix static page</title>
+            </head>
+            <body data-ready>
+              <Page />
+            </body>
+          </html>,
+          { onError: (error) => console.error(error) },
+        )
+        return new Response(stream, { headers: { "content-type": "text/html" } })
+      }
       if (pathname === "/island") {
         const stream = renderToStream(<Document />, {
           resolveClientEntry: (entryId) => ({
@@ -101,8 +134,8 @@ export async function withPage(
   body: (page: Page, errors: string[]) => Promise<void>,
   path = "/",
 ): Promise<void> {
-  browser ??= await chromium.launch().catch((error) => {
-    throw new Error(`Could not launch Chromium. Run: bunx playwright install chromium\n${String(error)}`)
+  browser ??= await engine.launch().catch((error) => {
+    throw new Error(`Could not launch ${engine.name()}. Run: bunx playwright install ${engine.name()}\n${String(error)}`)
   })
   server ??= await start()
   const tab = await browser.newPage()

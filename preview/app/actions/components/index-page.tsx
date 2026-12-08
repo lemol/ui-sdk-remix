@@ -1,10 +1,11 @@
 import type { Handle } from "remix/component"
 import type { CatalogEntry } from "../../docs/catalog.ts"
 import { installCommands, repository } from "../../docs/install.ts"
-import { routes } from "../../routes.ts"
+import { nativeSlugs, pageHref, type Engine } from "../../docs/native.ts"
 import { CodeBlock } from "./component-page.tsx"
 
-export function IndexPage(handle: Handle<{ entries: CatalogEntry[] }>) {
+export function IndexPage(handle: Handle<{ entries: CatalogEntry[]; engine?: Engine }>) {
+  const engine = () => handle.props.engine ?? "core"
   return () => (
     <article class="page">
       <header class="page-header">
@@ -32,8 +33,11 @@ export function IndexPage(handle: Handle<{ entries: CatalogEntry[] }>) {
       <ul class="card-grid">
         {handle.props.entries.map((entry) => (
           <li key={entry.slug}>
-            <a class="card" href={routes.components.show.href({ name: entry.slug })}>
-              <span class="card-title">{entry.title}</span>
+            <a class="card" href={pageHref(engine(), entry.slug)}>
+              <span class="card-title">
+                {entry.title}
+                {engine() === "native" && nativeSlugs.has(entry.slug) && <span class="engine-badge">Native</span>}
+              </span>
               <span class="card-description">{entry.description}</span>
             </a>
           </li>

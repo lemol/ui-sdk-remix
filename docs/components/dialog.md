@@ -260,6 +260,108 @@ export const DialogMixins = clientEntry(import.meta.url, function DialogMixins(h
 | `Tab` `Shift+Tab` | Moves focus within the dialog, which keeps it inside. |
 | `Escape` | Closes the dialog and returns focus to the trigger. |
 
+## Native entry
+
+`ui-sdk-remix/dialog/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<dialog>` its trigger opens through `commandfor`, before the page hydrates too. The browser makes it modal, keeps the focus inside, closes it on Escape and returns the focus. The form has `method="dialog"`, so a valid submit closes it.
+
+```tsx title="dialog/native.tsx"
+import { clientEntry, on, type Handle } from "remix/component"
+import { button } from "ui-sdk-remix/button/native"
+import { dialog } from "ui-sdk-remix/dialog/native"
+import { field } from "ui-sdk-remix/field/native"
+import { input } from "ui-sdk-remix/input/native"
+
+/** A labelled text field: the field's control mixin, then the input's own. */
+function TextField(handle: Handle<{ label: string; name: string; defaultValue: string; required?: boolean }>) {
+  return () => {
+    const { label, name, defaultValue, required } = handle.props
+    return (
+      <field.Context>
+        <div mix={field.root()}>
+          <label mix={field.label()}>{label}</label>
+          <input.Context defaultValue={defaultValue}>
+            <input name={name} required={required} mix={[field.control(), input.root()]} />
+          </input.Context>
+        </div>
+      </field.Context>
+    )
+  }
+}
+
+export const NativeDialogDemo = clientEntry(import.meta.url, function NativeDialogDemo(handle: Handle) {
+  let name = "Ada Lovelace"
+
+  return () => (
+    <dialog.Context>
+      {/* The trigger opens the <dialog> through `commandfor`, before the page hydrates too. */}
+      <button mix={dialog.trigger()}>Edit profile</button>
+      <dialog mix={dialog.content()}>
+        <h2 mix={dialog.title()}>Edit profile</h2>
+        <p mix={dialog.description()}>Changes show on your public page.</p>
+        {/* A form with method="dialog" closes its dialog as it submits, once its fields are valid. */}
+        <form
+          method="dialog"
+          style={{ display: "contents" }}
+          mix={on("submit", (event) => {
+            name = String(new FormData(event.currentTarget).get("name"))
+            handle.update()
+          })}
+        >
+          <TextField label="Name" name="name" defaultValue={name} required />
+          <TextField label="Username" name="username" defaultValue="@ada" />
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+            <button mix={dialog.close()}>Cancel</button>
+            <button.Context>
+              <button type="submit" mix={button.root()} data-variant="solid">
+                Save
+              </button>
+            </button.Context>
+          </div>
+        </form>
+      </dialog>
+    </dialog.Context>
+  )
+})
+```
+
+```css title="dialog/native.css"
+/*
+ * The look core's stylesheet gives a dialog, on a <dialog>. Its rule for
+ * [data-slot="dialog-content"] already draws the box, and sets its display:
+ * this gives a closed dialog its own back, and draws the browser's backdrop.
+ */
+dialog[data-slot="dialog-content"]:not([open]) {
+  display: none;
+}
+
+dialog[data-slot="dialog-content"] {
+  max-width: none;
+}
+
+dialog[data-slot="dialog-content"]::backdrop {
+  background: var(--ui-overlay);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Dialog>
+  <DialogTrigger />
+  <DialogContent>
+    <DialogTitle />
+    <DialogDescription />
+    <DialogClose />
+  </DialogContent>
+</Dialog>
+```
+
+There's no Backdrop part: the backdrop is the dialog's own `::backdrop`, styled in CSS.
+
 ## API Reference
 
 ### `AlertDialog`

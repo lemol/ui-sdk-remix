@@ -1,6 +1,7 @@
 import { SegmentedControlMixins } from "../../demos/public/segmented-control/mixins.tsx"
 import { SegmentedControlDemo } from "../../demos/public/segmented-control/basic.tsx"
 import { SegmentedControlBilling } from "../../demos/public/segmented-control/billing.tsx"
+import { NativeSegmentedControlDemo } from "../../demos/public/segmented-control/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -34,4 +35,22 @@ export default defineDoc({
     ["ArrowRight ArrowLeft", "Selects the next or previous item."],
     ["Home End", "Selects the first or last item."],
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "A `<fieldset>` of radios, each inside the label that is its segment. `segmentedControl.onValueChange()` hears each change, with its reason.",
+        component: NativeSegmentedControlDemo,
+        file: "segmented-control/native.tsx",
+      },
+    ],
+    styles: "segmented-control/native.css",
+    composition: `<SegmentedControl>
+  <label>
+    <input type="radio" />
+  </label>
+</SegmentedControl>`,
+    notes: "There's no Indicator part that slides between segments: the checked segment takes its look in place.",
+  },
 })

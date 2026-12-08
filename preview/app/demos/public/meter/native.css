@@ -1,0 +1,54 @@
+/*
+ * The look core's stylesheet gives a meter, on a <meter>. The browser's own
+ * bar is the track and its value the filled part; the label and the reading
+ * are beside it, in a grid.
+ */
+.meter-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(var(--ui-spacing) * 1.5);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 12rem;
+}
+
+.meter-field > label {
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-weight: 500;
+}
+
+.meter-field > span {
+  color: var(--ui-muted-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-variant-numeric: tabular-nums;
+}
+
+meter[data-slot="meter"] {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  height: 0.5rem;
+}
+
+meter[data-slot="meter"]::-webkit-meter-bar {
+  height: 0.5rem;
+  border: 0;
+  border-radius: calc(var(--ui-radius) / 2);
+  background: var(--ui-muted);
+}
+
+meter[data-slot="meter"]::-webkit-meter-optimum-value {
+  background: var(--ui-primary);
+}
+
+meter[data-slot="meter"]::-webkit-meter-suboptimum-value {
+  background: var(--ui-primary);
+}
+
+meter[data-slot="meter"]::-webkit-meter-even-less-good-value {
+  background: var(--ui-primary);
+}
+
+meter[data-slot="meter"]::-moz-meter-bar {
+  background: var(--ui-primary);
+}

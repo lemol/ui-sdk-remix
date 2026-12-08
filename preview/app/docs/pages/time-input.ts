@@ -1,6 +1,7 @@
 import { TimeInputMixins } from "../../demos/public/time-input/mixins.tsx"
 import { TimeInputDemo } from "../../demos/public/time-input/basic.tsx"
 import { TimeInputFormats } from "../../demos/public/time-input/formats.tsx"
+import { NativeTimeInputDemo } from "../../demos/public/time-input/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -37,4 +38,18 @@ export default defineDoc({
     ["A P", "Sets AM or PM in the day-period segment."],
   ],
   notes: "Pass a `locale` when the page renders on the server, so the clock doesn't change as it hydrates. The input mixed with `timeInput.hiddenInput()` submits the value under the Context's `name`.",
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "An `<input type=\"time\">`: the browser splits the time into parts, each typed or stepped with the arrow keys, with AM and PM where the user's locale has them. The value is `HH:MM`, or `\"\"` while the time isn't whole.",
+        component: NativeTimeInputDemo,
+        file: "time-input/native.tsx",
+      },
+    ],
+    styles: "time-input/native.css",
+    composition: `<TimeInput />`,
+    notes: "One part only: the parts of the time are the browser's, styled through its pseudo-elements, and the 12 or 24 hour clock follows the browser's locale, not a `locale` or `hourCycle` option.",
+  },
 })

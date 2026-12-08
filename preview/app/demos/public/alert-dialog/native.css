@@ -1,0 +1,23 @@
+/*
+ * The look core's stylesheet gives an alert dialog, on a <dialog>. Its rule
+ * for [data-slot="alert-dialog-content"] already draws the box, and sets its
+ * display: this gives a closed dialog its own back, and draws the browser's
+ * backdrop.
+ */
+dialog[data-slot="alert-dialog-content"]:not([open]) {
+  display: none;
+}
+
+dialog[data-slot="alert-dialog-content"] {
+  max-width: none;
+}
+
+dialog[data-slot="alert-dialog-content"]::backdrop {
+  background: var(--ui-overlay);
+}
+
+/* The trigger is disabled with the button's own attribute. */
+[data-slot="alert-dialog-trigger"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

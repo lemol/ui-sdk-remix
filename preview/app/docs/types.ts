@@ -27,6 +27,26 @@ export type ComponentDoc = {
    * paragraphs, where `code` in backticks renders as code, or nodes.
    */
   notes?: string | string[] | RemixNode
+  /** The native entry's page, when the component has one. */
+  native?: NativeDoc
+}
+
+/**
+ * The page of a component's native entry, `ui-sdk-remix/<slug>/native`, shown
+ * under `/native/<slug>`. Its first example mirrors the page's first example,
+ * and looks the same.
+ */
+export type NativeDoc = {
+  examples: Example[]
+  /**
+   * A stylesheet under `demos/public/` that gives the native elements the look
+   * core's stylesheet gives its parts, shown beside each example.
+   */
+  styles?: string
+  /** The parts as nested JSX. */
+  composition?: string
+  /** What is particular to the native entry: paragraphs, where `code` in backticks renders as code. */
+  notes?: string | string[]
 }
 
 export function defineDoc(doc: ComponentDoc): ComponentDoc {

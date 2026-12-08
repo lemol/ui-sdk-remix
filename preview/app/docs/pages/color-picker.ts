@@ -1,6 +1,7 @@
 import { ColorPickerMixins } from "../../demos/public/color-picker/mixins.tsx"
 import { ColorPickerDemo } from "../../demos/public/color-picker/basic.tsx"
 import { ColorPickerChannels } from "../../demos/public/color-picker/channels.tsx"
+import { NativeColorPickerDemo } from "../../demos/public/color-picker/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -46,4 +47,18 @@ export default defineDoc({
     ["Shift+Arrow", "Moves a slider thumb ten times as far."],
     ["Home End", "Sets a slider's channel to its minimum or maximum."],
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "An `<input type=\"color\">` drawn as a swatch: a press opens the browser's own color picker. The value is `#rrggbb`. The text field and the presets beside it are the page's, and set the same value.",
+        component: NativeColorPickerDemo,
+        file: "color-picker/native.tsx",
+      },
+    ],
+    styles: "color-picker/native.css",
+    composition: `<ColorPicker />`,
+    notes: "One part only. This is the one native page that doesn't look like its counterpart: the area and the hue slider are inside the browser's picker, which CSS doesn't reach, and a color input has no alpha.",
+  },
 })

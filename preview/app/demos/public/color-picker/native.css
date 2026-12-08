@@ -1,0 +1,81 @@
+/*
+ * The swatch, the text field and the presets of core's color picker, around
+ * an <input type="color">. The input is the swatch, and the area and the
+ * sliders are in the picker the browser opens from it.
+ */
+.color-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ui-spacing) * 3);
+  width: 16rem;
+  max-width: 100%;
+}
+
+.color-field > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ui-spacing) * 2);
+}
+
+input[data-slot="color-picker"] {
+  appearance: none;
+  display: block;
+  flex-shrink: 0;
+  width: calc(var(--ui-spacing) * 8);
+  height: calc(var(--ui-spacing) * 8);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius);
+  background: none;
+  cursor: pointer;
+}
+
+input[data-slot="color-picker"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[data-slot="color-picker"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--ui-radius);
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+
+input[data-slot="color-picker"]::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--ui-radius);
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+
+.color-field [data-slot="input"] {
+  font-family: var(--ui-font-mono);
+}
+
+.color-field [data-slot="input"]:user-invalid {
+  border-color: var(--ui-destructive);
+}
+
+.color-field > [role="group"] {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: calc(var(--ui-spacing) * 2);
+}
+
+.color-field > [role="group"] > button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius);
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+  cursor: pointer;
+}
+
+.color-field > [role="group"] > button[aria-pressed="true"] {
+  outline: 2px solid var(--ui-foreground);
+  outline-offset: 2px;
+}
+
+.color-field > [role="group"] > button:focus-visible {
+  outline: 4px solid var(--ui-ring);
+  outline-offset: 2px;
+}

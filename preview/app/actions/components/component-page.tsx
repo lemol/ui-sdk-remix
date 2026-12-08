@@ -2,8 +2,8 @@ import type { Handle, RemixNode } from "remix/component"
 import type { ApiReference, Field, PartDoc, PrimitiveDoc } from "../../docs/api.ts"
 import type { CatalogEntry } from "../../docs/catalog.ts"
 import { installCommands, repository } from "../../docs/install.ts"
+import { pageHref, type Engine } from "../../docs/native.ts"
 import type { ComponentDoc, Example } from "../../docs/types.ts"
-import { routes } from "../../routes.ts"
 import { highlight, languageOf } from "../../ui/highlight.tsx"
 import { inline } from "../../ui/inline.tsx"
 import type { TocItem } from "../../ui/layout.tsx"
@@ -26,7 +26,7 @@ async function readFile(file: string): Promise<ExampleFile> {
 }
 
 /** Each example with its files, highlighted, for the code tabs. */
-export async function loadExamples(doc: ComponentDoc | undefined): Promise<LoadedExample[]> {
+export async function loadExamples(doc: Pick<ComponentDoc, "examples" | "styles"> | undefined): Promise<LoadedExample[]> {
   if (!doc) return []
   const styles = doc.styles ? await readFile(doc.styles) : undefined
   return Promise.all(
@@ -67,7 +67,7 @@ export function CodeBlock(handle: Handle<{ code: string; file?: string; language
   }
 }
 
-function ExampleView(handle: Handle<{ example: LoadedExample; label: string }>) {
+export function ExampleView(handle: Handle<{ example: LoadedExample; label: string }>) {
   return () => {
     const { example, label } = handle.props
     const Demo = example.component
@@ -174,11 +174,13 @@ type ComponentPageProps = {
   mixins: string | undefined
   examples: LoadedExample[]
   pager: { previous?: CatalogEntry | undefined; next?: CatalogEntry | undefined }
+  /** `"native"` when the page is shown among the native ones, for a component with no native entry. */
+  engine?: Engine
 }
 
 export function ComponentPage(handle: Handle<ComponentPageProps>) {
   return () => {
-    const { entry, doc, api, mixins, examples, pager } = handle.props
+    const { entry, doc, api, mixins, examples, pager, engine = "core" } = handle.props
     const [first, ...rest] = examples
     const imports = api?.components ?? []
     const usage = `import {\n${imports.map((name) => `  ${name},`).join("\n")}\n} from "ui-sdk-remix/${entry.slug}"`
@@ -190,11 +192,18 @@ export function ComponentPage(handle: Handle<ComponentPageProps>) {
       <article class="page">
         <header class="page-header">
           <p class="eyebrow">
-            <a href={routes.components.index.href()}>Components</a>
+            <a href={pageHref(engine)}>Components</a>
           </p>
           <h1>{entry.title}</h1>
           <p class="lead">{entry.description}</p>
         </header>
+
+        {engine === "native" && (
+          <p class="callout">
+            {entry.title} has no native entry: HTML has no element that does this by itself. This is the
+            component built on <code>@ui-sdk/core</code>.
+          </p>
+        )}
 
         {first ? (
           <section class="example-section" aria-label={`${entry.title} demo`}>
@@ -381,7 +390,7 @@ export function ComponentPage(handle: Handle<ComponentPageProps>) {
 
         <nav class="pager" aria-label="Components">
           {pager.previous ? (
-            <a class="pager-link" rel="prev" href={routes.components.show.href({ name: pager.previous.slug })}>
+            <a class="pager-link" rel="prev" href={pageHref(engine, pager.previous.slug)}>
               <span class="pager-label">Previous</span>
               <span class="pager-title">{pager.previous.title}</span>
             </a>
@@ -389,7 +398,7 @@ export function ComponentPage(handle: Handle<ComponentPageProps>) {
             <span />
           )}
           {pager.next && (
-            <a class="pager-link pager-next" rel="next" href={routes.components.show.href({ name: pager.next.slug })}>
+            <a class="pager-link pager-next" rel="next" href={pageHref(engine, pager.next.slug)}>
               <span class="pager-label">Next</span>
               <span class="pager-title">{pager.next.title}</span>
             </a>

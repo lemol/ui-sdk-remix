@@ -350,6 +350,129 @@ export const MenuMixins = clientEntry(import.meta.url, function MenuMixins(handl
 | `Enter` | Chooses the highlighted item. |
 | `Escape` | Closes the menu. |
 
+## Native entry
+
+`ui-sdk-remix/menu/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+An element with `popover` that its trigger toggles through `commandfor`, with buttons for items in a `focusgroup`: the browser opens it, moves between the items with the arrow keys and closes it on Escape and on a press outside. Each item's `onSelect` runs when it's chosen.
+
+```tsx title="menu/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { menu } from "ui-sdk-remix/menu/native"
+
+export const NativeMenuDemo = clientEntry(import.meta.url, function NativeMenuDemo(handle: Handle) {
+  let last = "Nothing yet"
+  const act = (action: string) => () => {
+    last = action
+    handle.update()
+  }
+
+  return () => (
+    <div style={{ display: "grid", justifyItems: "center", gap: "1rem" }}>
+      <menu.Context>
+        {/* The trigger toggles the popover through `commandfor`, before the page hydrates too. */}
+        <button mix={menu.trigger()}>
+          Options
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+        <div mix={menu.content({ sideOffset: 6 })}>
+          {/* The items are a focus group: the browser moves between them with the arrow keys. */}
+          <div mix={menu.items()}>
+            <button mix={menu.item({ onSelect: act("New tab") })}>New tab</button>
+            <button mix={menu.item({ onSelect: act("New window") })}>New window</button>
+            <button mix={menu.item({ disabled: true })}>Print…</button>
+            <hr />
+            <button mix={menu.item({ onSelect: act("Email link") })}>Email link</button>
+            <button mix={menu.item({ onSelect: act("Copy link") })}>Copy link</button>
+            <hr />
+            <button data-destructive="" mix={menu.item({ onSelect: act("Close window") })}>
+              Close window
+            </button>
+          </div>
+        </div>
+      </menu.Context>
+      <p style={{ margin: 0 }}>Last action: {last}</p>
+    </div>
+  )
+})
+```
+
+```css title="menu/native.css"
+/*
+ * The look core's stylesheet gives a menu, on an element with `popover` and
+ * buttons for items. Its rules for [data-slot="menu-content"] and
+ * [data-slot="menu-item"] already draw the box and the rows: this takes the
+ * button's own look away from each item, and marks the one the pointer or the
+ * keyboard is on.
+ */
+[data-slot="menu-content"][popover] {
+  overflow-x: hidden;
+}
+
+/*
+ * Next to its trigger the popover has to take its own size, and this only
+ * where anchors exist: elsewhere the browser keeps it in the middle of the
+ * viewport.
+ */
+@supports (position-area: block-end) {
+  [data-slot="menu-content"][popover] {
+    inset: auto;
+  }
+}
+
+:is(button, a)[data-slot="menu-item"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+:is(button, a)[data-slot="menu-item"]:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+  background: var(--ui-muted);
+}
+
+:is(button, a)[data-slot="menu-item"]:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.5;
+}
+
+:is(button, a)[data-slot="menu-item"][data-destructive] {
+  color: var(--ui-destructive);
+}
+
+[data-slot="menu-items"] > hr {
+  height: 1px;
+  margin: calc(var(--ui-spacing) * 1) calc(var(--ui-spacing) * -1);
+  border: 0;
+  background: var(--ui-border);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Menu>
+  <MenuTrigger />
+  <MenuContent>
+    <MenuItems>
+      <MenuItem />
+    </MenuItems>
+  </MenuContent>
+</Menu>
+```
+
+There are no submenus, checkbox or radio items, shortcuts or typeahead, so this example has fewer rows than the menu built on core: its Share items are in the menu itself.
+
+Where the browser has no `focusgroup`, the parts move the focus with the arrow keys themselves.
+
 ## API Reference
 
 ### `Menu`

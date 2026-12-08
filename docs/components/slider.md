@@ -215,6 +215,145 @@ export const SliderVertical = clientEntry(import.meta.url, function SliderVertic
 | `Shift+Arrow` | Changes it by `largeStep` too. |
 | `Home` `End` | Sets it to the minimum or maximum. |
 
+## Native entry
+
+`ui-sdk-remix/slider/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+The slider is an `<input type="range">`: the browser moves it with the pointer and the keys. `slider.onValueChange()` hears each change, for the value beside the label and for the filled part of the track.
+
+```tsx title="slider/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { field } from "ui-sdk-remix/field/native"
+import { slider } from "ui-sdk-remix/slider/native"
+
+export const NativeSliderDemo = clientEntry(import.meta.url, function NativeSliderDemo(handle: Handle) {
+  let volume = 40
+
+  return () => (
+    <field.Context>
+      <div mix={field.root()}>
+        <div class="slider-field">
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <label mix={field.label()}>Volume</label>
+            <output class="slider-value">{volume}</output>
+          </div>
+          <slider.Context value={volume}>
+            {/* The stylesheet fills the track up to --slider-fill, which CSS can't read from the input. */}
+            <input
+              name="volume"
+              style={{ "--slider-fill": `${volume}%` }}
+              mix={[
+                field.control(),
+                slider.root(),
+                slider.onValueChange((event) => {
+                  volume = event.value
+                  handle.update()
+                }),
+              ]}
+            />
+          </slider.Context>
+        </div>
+      </div>
+    </field.Context>
+  )
+})
+```
+
+```css title="slider/native.css"
+/*
+ * The look core's stylesheet gives a slider, on an <input type="range">. The
+ * input is as wide as the track plus a thumb, so the thumb's center runs from
+ * one end of the track to the other. The track and its filled part are the
+ * input's background: --slider-fill is the value as a percentage, written by
+ * the page, since CSS can't read how far a range input is.
+ */
+.slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ui-spacing) * 2);
+  width: 100%;
+  min-width: 12rem;
+}
+
+.slider-value {
+  color: var(--ui-muted-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-variant-numeric: tabular-nums;
+}
+
+input[data-slot="slider"] {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 1rem);
+  min-width: 0;
+  height: 1.25rem;
+  margin: 0 -0.5rem;
+  padding: 0;
+  border-radius: calc(var(--ui-radius) / 2);
+  background: linear-gradient(to right, var(--ui-primary) var(--slider-fill, 0%), var(--ui-muted) 0) center /
+    calc(100% - 1rem) 0.25rem no-repeat;
+  cursor: pointer;
+  outline: none;
+}
+
+input[data-slot="slider"]:dir(rtl) {
+  background-image: linear-gradient(to left, var(--ui-primary) var(--slider-fill, 0%), var(--ui-muted) 0);
+}
+
+input[data-slot="slider"]::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+}
+
+input[data-slot="slider"]::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  margin-block: 0.125rem;
+  border: 1px solid var(--ui-primary);
+  border-radius: calc(var(--ui-radius) * 999);
+  background: var(--ui-background);
+}
+
+input[data-slot="slider"]::-moz-range-track {
+  background: none;
+}
+
+input[data-slot="slider"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--ui-primary);
+  border-radius: calc(var(--ui-radius) * 999);
+  background: var(--ui-background);
+}
+
+input[data-slot="slider"]:focus-visible::-webkit-slider-thumb {
+  outline: 4px solid var(--ui-ring);
+}
+
+input[data-slot="slider"]:focus-visible::-moz-range-thumb {
+  outline: 4px solid var(--ui-ring);
+}
+
+input[data-slot="slider"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Slider />
+```
+
+One thumb only: a range input holds one value. CSS can't read that value, so the page writes it as `--slider-fill` for the track's filled part.
+
 ## API Reference
 
 ### `Slider`

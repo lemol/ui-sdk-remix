@@ -2,6 +2,7 @@ import { ProgressMixins } from "../../demos/public/progress/mixins.tsx"
 import { ProgressDemo } from "../../demos/public/progress/basic.tsx"
 import { ProgressIndeterminate } from "../../demos/public/progress/indeterminate.tsx"
 import { inline } from "../../ui/inline.tsx"
+import { NativeProgressDemo } from "../../demos/public/progress/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -35,4 +36,18 @@ export default defineDoc({
     <ProgressIndicator />
   </ProgressTrack>
 </Progress>`,
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "A `<progress>` with its `<label>`: the browser draws the track and tells assistive technology the value. `format` is what it says for it, as `aria-valuetext`.",
+        component: NativeProgressDemo,
+        file: "progress/native.tsx",
+      },
+    ],
+    styles: "progress/native.css",
+    composition: `<Progress />`,
+    notes: "One part only: the label and the value are elements of the page, and the track and its filled part are styled through the element's pseudo-elements.",
+  },
 })

@@ -1,0 +1,85 @@
+/*
+ * The look core's stylesheet gives a number input, on an
+ * <input type="number">. The browser's own arrows are taken away: the two
+ * buttons around the input are the page's, and call its stepDown() and
+ * stepUp().
+ */
+.number-stepper {
+  display: inline-flex;
+}
+
+.number-stepper > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--ui-spacing) * 8);
+  height: calc(var(--ui-spacing) * 8);
+  padding: 0;
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius);
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  cursor: pointer;
+}
+
+.number-stepper > button::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--ui-icon-plus) center / contain no-repeat;
+}
+
+.number-stepper > button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.number-stepper > button:first-child::before {
+  mask-image: var(--ui-icon-minus);
+}
+
+.number-stepper > button:last-child {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.number-stepper > button:hover:not(:disabled) {
+  background: var(--ui-muted);
+}
+
+.number-stepper > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[data-slot="number-input"] {
+  position: relative;
+  appearance: textfield;
+  box-sizing: border-box;
+  width: 4rem;
+  height: calc(var(--ui-spacing) * 8);
+  margin: 0 -1px;
+  border: 1px solid var(--ui-input);
+  border-radius: 0;
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  font: inherit;
+  font-size: var(--ui-font-size);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+input[data-slot="number-input"]::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+input[data-slot="number-input"]:focus-visible {
+  z-index: 1;
+  border-color: var(--ui-ring-border);
+}
+
+input[data-slot="number-input"]:user-invalid {
+  border-color: var(--ui-destructive);
+}

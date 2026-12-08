@@ -194,6 +194,272 @@ export const FileInputAvatar = clientEntry(import.meta.url, function FileInputAv
 
 With mixins, render the list yourself from `fileInput.read(handle).state.value`. Give each item's `fileInput.ItemContext` the `file` and `fileKey(file)` as its `value`: the key keeps the list's one tab stop, and `fileInput.itemRemove()` inside reads its file from the Context. Put the native `<input mix={fileInput.input()} />` in the root: the trigger opens it and the form submits it.
 
+## Native entry
+
+`ui-sdk-remix/file-input/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+An `<input type="file">` over the dropzone, unseen: the browser opens its chooser on a press, and takes the files dropped on the input. The value is a `File[]`. It's controlled here, so the input holds only the files the page kept, and a form submits those.
+
+```tsx title="file-input/native.tsx"
+import { clientEntry, on, type Handle } from "remix/component"
+import { fileInput } from "ui-sdk-remix/file-input/native"
+
+const maxFiles = 4
+const maxSize = 5 * 1024 * 1024
+
+/** Why a file isn't taken, or nothing when it is. `accept` only filters the browser's chooser: a drop gets past it. */
+function refusal(file: File, index: number): string | undefined {
+  if (!file.type.startsWith("image/") && file.type !== "application/pdf") return "isn't an image or a PDF"
+  if (file.size > maxSize) return "is bigger than 5 MB"
+  if (index >= maxFiles) return "is one file too many"
+  return undefined
+}
+
+const size = (bytes: number) =>
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+
+export const NativeFileInputDemo = clientEntry(import.meta.url, function NativeFileInputDemo(handle: Handle) {
+  let files: File[] = []
+  let rejected: { file: File; why: string }[] = []
+
+  function take(next: File[]) {
+    files = []
+    rejected = []
+    for (const file of next) {
+      const why = refusal(file, files.length)
+      if (why) rejected.push({ file, why })
+      else files.push(file)
+    }
+    handle.update()
+  }
+
+  return () => (
+    <div class="file-field">
+      <div class="file-dropzone">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15V4m0 0L8 8m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <p>Drop files here or paste them</p>
+        <p>Images or PDFs, up to 4 files of 5 MB each.</p>
+        <span class="file-browse" aria-hidden="true">
+          Browse files
+        </span>
+        {/* Controlled: the input holds the files the page kept, so a form submits those. */}
+        <fileInput.Context value={files}>
+          {/* The input covers the dropzone, unseen: a press opens the browser's chooser, and a drop lands on it. */}
+          <input
+            aria-label="Attachments"
+            name="attachments"
+            multiple
+            accept="image/*,.pdf"
+            mix={[
+              fileInput.root(),
+              fileInput.onValueChange((event) => take(event.value)),
+              // A file input takes no paste by itself.
+              on("paste", (event) => {
+                const pasted = [...(event.clipboardData?.files ?? [])]
+                if (pasted.length > 0) take([...files, ...pasted])
+              }),
+            ]}
+          />
+        </fileInput.Context>
+      </div>
+      {rejected.length > 0 && (
+        <ul role="alert">
+          {rejected.map(({ file, why }) => (
+            <li key={file.name}>
+              {file.name} {why}.
+            </li>
+          ))}
+        </ul>
+      )}
+      <ul class="file-list">
+        {files.map((file) => (
+          <li key={`${file.name}:${file.size}:${file.lastModified}`}>
+            <span>{file.name}</span>
+            <span>{size(file.size)}</span>
+            <button
+              type="button"
+              aria-label={`Remove ${file.name}`}
+              mix={on("click", () => take(files.filter((other) => other !== file)))}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+})
+```
+
+```css title="file-input/native.css"
+/*
+ * The look core's stylesheet gives a file input, on an <input type="file">.
+ * The input covers the dropzone, unseen: the browser opens its chooser on a
+ * press and takes the files dropped on it. The list of files is the page's.
+ */
+.file-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ui-spacing) * 3);
+  width: 100%;
+  max-width: 24rem;
+}
+
+.file-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--ui-spacing) * 1);
+  box-sizing: border-box;
+  padding: calc(var(--ui-spacing) * 8) calc(var(--ui-spacing) * 6);
+  border: 1px dashed var(--ui-input);
+  border-radius: var(--ui-radius);
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-font-size);
+  text-align: center;
+}
+
+.file-dropzone > p {
+  margin: 0;
+}
+
+.file-dropzone > p:first-of-type {
+  color: var(--ui-foreground);
+  font-weight: 500;
+}
+
+.file-dropzone > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: calc(var(--ui-spacing) * 2);
+}
+
+/* What looks like the button. The input over it is what's pressed. */
+.file-browse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: calc(var(--ui-spacing) * 8);
+  margin-top: calc(var(--ui-spacing) * 3);
+  padding-inline: calc(var(--ui-spacing) * 3);
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius);
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.file-dropzone:hover .file-browse {
+  background: var(--ui-muted);
+}
+
+.file-dropzone:has(:focus-visible) .file-browse {
+  outline: 4px solid var(--ui-ring);
+}
+
+input[data-slot="file-input"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The chooser's own button fills the input, so the pointer is a hand all over it. */
+input[data-slot="file-input"]::file-selector-button {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  font-size: var(--ui-font-size);
+  list-style: none;
+}
+
+.file-list:empty {
+  display: none;
+}
+
+.file-list > li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ui-spacing) * 2);
+  min-height: calc(var(--ui-spacing) * 9);
+  padding-inline: calc(var(--ui-spacing) * 3) calc(var(--ui-spacing) * 1);
+}
+
+.file-list > li + li {
+  border-top: 1px solid var(--ui-border);
+}
+
+.file-list > li > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-list > li > span + span {
+  color: var(--ui-muted-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.file-list > li > button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--ui-spacing) * 7);
+  height: calc(var(--ui-spacing) * 7);
+  padding: 0;
+  border: 0;
+  border-radius: max(0px, calc(var(--ui-radius) - 2px));
+  background: transparent;
+  color: var(--ui-muted-foreground);
+  cursor: pointer;
+}
+
+.file-list > li > button::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--ui-icon-x) center / contain no-repeat;
+}
+
+.file-list > li > button:hover {
+  background: var(--ui-muted);
+  color: var(--ui-foreground);
+}
+
+.file-list > li > button:focus-visible {
+  outline: 4px solid var(--ui-ring);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<FileInput />
+```
+
+One part only: there are no Dropzone, List or Item parts and no `maxSize` or `maxFiles`, so the limits, the list and the paste are the page's. `accept` filters the browser's chooser, not a drop.
+
 ## API Reference
 
 ### `FileInput`

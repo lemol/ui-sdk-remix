@@ -175,6 +175,83 @@ export const CheckboxGroupDemo = clientEntry(import.meta.url, function CheckboxG
 | --- | --- |
 | `Space` | Checks or unchecks the focused checkbox. |
 
+## Native entry
+
+`ui-sdk-remix/checkbox/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+The checkbox is an `<input type="checkbox">`, in a native field for its label and description. Its `name` is the input's own attribute, and the form submits it with no script.
+
+```tsx title="checkbox/native.tsx"
+import { clientEntry } from "remix/component"
+import { checkbox } from "ui-sdk-remix/checkbox/native"
+import { field } from "ui-sdk-remix/field/native"
+
+export const NativeCheckboxDemo = clientEntry(import.meta.url, function NativeCheckboxDemo() {
+  return () => (
+    <field.Context>
+      <div mix={field.root()}>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
+          <checkbox.Context defaultValue={true}>
+            {/* The checkbox is the input itself: the field gives it its id and description. */}
+            <input name="terms" mix={[field.control(), checkbox.root()]} />
+          </checkbox.Context>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+            <label mix={field.label()}>Accept terms and conditions</label>
+            <p mix={field.description()}>You agree to our terms of service and privacy policy.</p>
+          </div>
+        </div>
+      </div>
+    </field.Context>
+  )
+})
+```
+
+```css title="checkbox/native.css"
+/*
+ * The look core's stylesheet gives a checkbox, on an <input type="checkbox">.
+ * Its rule for [data-slot="checkbox"] already draws the box: this takes the
+ * browser's checkbox away and draws the mark.
+ */
+input[data-slot="checkbox"] {
+  appearance: none;
+  margin: 0;
+}
+
+input[data-slot="checkbox"]:is(:checked, :indeterminate) {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary);
+}
+
+input[data-slot="checkbox"]:is(:checked, :indeterminate)::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+  mask: var(--ui-icon-check) center / contain no-repeat;
+}
+
+input[data-slot="checkbox"]:indeterminate::before {
+  mask-image: var(--ui-icon-minus);
+}
+
+input[data-slot="checkbox"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[data-slot="checkbox"]:user-invalid {
+  border-color: var(--ui-destructive);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Checkbox />
+```
+
 ## API Reference
 
 ### `Checkbox`

@@ -1,0 +1,52 @@
+/*
+ * The look core's stylesheet gives a menu, on an element with `popover` and
+ * buttons for items. Its rules for [data-slot="menu-content"] and
+ * [data-slot="menu-item"] already draw the box and the rows: this takes the
+ * button's own look away from each item, and marks the one the pointer or the
+ * keyboard is on.
+ */
+[data-slot="menu-content"][popover] {
+  overflow-x: hidden;
+}
+
+/*
+ * Next to its trigger the popover has to take its own size, and this only
+ * where anchors exist: elsewhere the browser keeps it in the middle of the
+ * viewport.
+ */
+@supports (position-area: block-end) {
+  [data-slot="menu-content"][popover] {
+    inset: auto;
+  }
+}
+
+:is(button, a)[data-slot="menu-item"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+:is(button, a)[data-slot="menu-item"]:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+  background: var(--ui-muted);
+}
+
+:is(button, a)[data-slot="menu-item"]:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.5;
+}
+
+:is(button, a)[data-slot="menu-item"][data-destructive] {
+  color: var(--ui-destructive);
+}
+
+[data-slot="menu-items"] > hr {
+  height: 1px;
+  margin: calc(var(--ui-spacing) * 1) calc(var(--ui-spacing) * -1);
+  border: 0;
+  background: var(--ui-border);
+}

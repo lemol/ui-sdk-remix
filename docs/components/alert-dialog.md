@@ -174,6 +174,96 @@ export const AlertDialogMixins = clientEntry(import.meta.url, function AlertDial
 | `Tab` `Shift+Tab` | Moves focus between its buttons. |
 | `Escape` | Closes it, like Cancel. A press outside doesn't. |
 
+## Native entry
+
+`ui-sdk-remix/alert-dialog/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<dialog>` that closes on its buttons only. Each close button's `value` becomes the dialog's `returnValue`, which `onOpenChange` reads to know which one was pressed.
+
+```tsx title="alert-dialog/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { alertDialog } from "ui-sdk-remix/alert-dialog/native"
+
+export const NativeAlertDialogDemo = clientEntry(import.meta.url, function NativeAlertDialogDemo(handle: Handle) {
+  let deleted = false
+
+  return () => (
+    <div style={{ display: "grid", justifyItems: "center", gap: "1rem" }}>
+      <alertDialog.Context
+        // A close button's `value` is the dialog's `returnValue`: it says which one closed it.
+        onOpenChange={(open, details) => {
+          if (!open && details.returnValue === "delete") {
+            deleted = true
+            handle.update()
+          }
+        }}
+      >
+        <button disabled={deleted} mix={alertDialog.trigger()}>
+          Delete project
+        </button>
+        {/* An alert dialog doesn't close on a press outside: only on its buttons, and on Escape. */}
+        <dialog mix={alertDialog.content()}>
+          <h2 mix={alertDialog.title()}>Delete “Website redesign”?</h2>
+          <p mix={alertDialog.description()}>Its 24 files and their history go with it. This can't be undone.</p>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+            <button mix={alertDialog.close()}>Cancel</button>
+            <button data-variant="destructive" mix={alertDialog.close({ value: "delete" })}>
+              Delete
+            </button>
+          </div>
+        </dialog>
+      </alertDialog.Context>
+      <p style={{ margin: 0 }} aria-live="polite">
+        {deleted ? "The project was deleted." : "The project is still here."}
+      </p>
+    </div>
+  )
+})
+```
+
+```css title="alert-dialog/native.css"
+/*
+ * The look core's stylesheet gives an alert dialog, on a <dialog>. Its rule
+ * for [data-slot="alert-dialog-content"] already draws the box, and sets its
+ * display: this gives a closed dialog its own back, and draws the browser's
+ * backdrop.
+ */
+dialog[data-slot="alert-dialog-content"]:not([open]) {
+  display: none;
+}
+
+dialog[data-slot="alert-dialog-content"] {
+  max-width: none;
+}
+
+dialog[data-slot="alert-dialog-content"]::backdrop {
+  background: var(--ui-overlay);
+}
+
+/* The trigger is disabled with the button's own attribute. */
+[data-slot="alert-dialog-trigger"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<AlertDialog>
+  <AlertDialogTrigger />
+  <AlertDialogContent>
+    <AlertDialogTitle />
+    <AlertDialogDescription />
+    <AlertDialogClose />
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+There's no Backdrop part: the backdrop is the dialog's own `::backdrop`, styled in CSS.
+
 ## API Reference
 
 ### `AlertDialog`

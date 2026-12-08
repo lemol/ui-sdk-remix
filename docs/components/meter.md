@@ -186,6 +186,99 @@ export const MeterMixins = clientEntry(import.meta.url, function MeterMixins(han
 })
 ```
 
+## Native entry
+
+`ui-sdk-remix/meter/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<meter>` with its `<label>`. `format` is what assistive technology says for the reading, as `aria-valuetext`.
+
+```tsx title="meter/native.tsx"
+import { clientEntry } from "remix/component"
+import { meter } from "ui-sdk-remix/meter/native"
+
+const gigabytes = new Intl.NumberFormat("en", { style: "unit", unit: "gigabyte", maximumFractionDigits: 0 })
+
+export const NativeMeterDemo = clientEntry(import.meta.url, function NativeMeterDemo() {
+  return () => (
+    <div class="meter-field" style={{ maxWidth: "20rem" }}>
+      <label for="native-meter-storage">Storage</label>
+      <span aria-hidden="true">{gigabytes.format(87)} of 128 GB</span>
+      <meter.Context value={87} max={128} format={(value) => `${gigabytes.format(value)} of 128 GB used`}>
+        {/* The track and its filled part are the <meter> element's own. */}
+        <meter id="native-meter-storage" mix={meter.root()} />
+      </meter.Context>
+    </div>
+  )
+})
+```
+
+```css title="meter/native.css"
+/*
+ * The look core's stylesheet gives a meter, on a <meter>. The browser's own
+ * bar is the track and its value the filled part; the label and the reading
+ * are beside it, in a grid.
+ */
+.meter-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(var(--ui-spacing) * 1.5);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 12rem;
+}
+
+.meter-field > label {
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-weight: 500;
+}
+
+.meter-field > span {
+  color: var(--ui-muted-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-variant-numeric: tabular-nums;
+}
+
+meter[data-slot="meter"] {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  height: 0.5rem;
+}
+
+meter[data-slot="meter"]::-webkit-meter-bar {
+  height: 0.5rem;
+  border: 0;
+  border-radius: calc(var(--ui-radius) / 2);
+  background: var(--ui-muted);
+}
+
+meter[data-slot="meter"]::-webkit-meter-optimum-value {
+  background: var(--ui-primary);
+}
+
+meter[data-slot="meter"]::-webkit-meter-suboptimum-value {
+  background: var(--ui-primary);
+}
+
+meter[data-slot="meter"]::-webkit-meter-even-less-good-value {
+  background: var(--ui-primary);
+}
+
+meter[data-slot="meter"]::-moz-meter-bar {
+  background: var(--ui-primary);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Meter />
+```
+
+One part only: the label and the reading are elements of the page, and the bar is styled through the element's pseudo-elements.
+
 ## API Reference
 
 ### `Meter`

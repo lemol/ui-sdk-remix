@@ -239,6 +239,163 @@ export const ColorPickerMixins = clientEntry(import.meta.url, function ColorPick
 | `Shift+Arrow` | Moves a slider thumb ten times as far. |
 | `Home` `End` | Sets a slider's channel to its minimum or maximum. |
 
+## Native entry
+
+`ui-sdk-remix/color-picker/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+An `<input type="color">` drawn as a swatch: a press opens the browser's own color picker. The value is `#rrggbb`. The text field and the presets beside it are the page's, and set the same value.
+
+```tsx title="color-picker/native.tsx"
+import { clientEntry, on, type Handle } from "remix/component"
+import { colorPicker } from "ui-sdk-remix/color-picker/native"
+import { input } from "ui-sdk-remix/input/native"
+
+const presets = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"]
+
+export const NativeColorPickerDemo = clientEntry(import.meta.url, function NativeColorPickerDemo(handle: Handle) {
+  let color = "#3b82f6"
+  // What's typed in the text field, which is a color only once it's whole.
+  let typed = color
+
+  function pick(next: string) {
+    color = typed = next
+    handle.update()
+  }
+
+  return () => (
+    <div class="color-field">
+      <div>
+        <colorPicker.Context value={color}>
+          {/* The swatch is the input: a press opens the browser's own color picker. */}
+          <input aria-label="Color" name="accent" mix={[colorPicker.root(), colorPicker.onValueChange((event) => pick(event.value))]} />
+        </colorPicker.Context>
+        <input.Context value={typed}>
+          <input
+            aria-label="Hex color"
+            pattern="#[0-9a-fA-F]{6}"
+            spellcheck={false}
+            mix={[
+              input.root(),
+              input.onValueChange((event) => {
+                typed = event.value
+                if (/^#[0-9a-f]{6}$/i.test(typed)) color = typed.toLowerCase()
+                handle.update()
+              }),
+            ]}
+          />
+        </input.Context>
+      </div>
+      <div role="group" aria-label="Presets">
+        {presets.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            aria-label={preset}
+            aria-pressed={preset === color ? "true" : "false"}
+            style={{ "--swatch": preset }}
+            mix={on("click", () => pick(preset))}
+          />
+        ))}
+      </div>
+    </div>
+  )
+})
+```
+
+```css title="color-picker/native.css"
+/*
+ * The swatch, the text field and the presets of core's color picker, around
+ * an <input type="color">. The input is the swatch, and the area and the
+ * sliders are in the picker the browser opens from it.
+ */
+.color-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ui-spacing) * 3);
+  width: 16rem;
+  max-width: 100%;
+}
+
+.color-field > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ui-spacing) * 2);
+}
+
+input[data-slot="color-picker"] {
+  appearance: none;
+  display: block;
+  flex-shrink: 0;
+  width: calc(var(--ui-spacing) * 8);
+  height: calc(var(--ui-spacing) * 8);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius);
+  background: none;
+  cursor: pointer;
+}
+
+input[data-slot="color-picker"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[data-slot="color-picker"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--ui-radius);
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+
+input[data-slot="color-picker"]::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--ui-radius);
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+
+.color-field [data-slot="input"] {
+  font-family: var(--ui-font-mono);
+}
+
+.color-field [data-slot="input"]:user-invalid {
+  border-color: var(--ui-destructive);
+}
+
+.color-field > [role="group"] {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: calc(var(--ui-spacing) * 2);
+}
+
+.color-field > [role="group"] > button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius);
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+  cursor: pointer;
+}
+
+.color-field > [role="group"] > button[aria-pressed="true"] {
+  outline: 2px solid var(--ui-foreground);
+  outline-offset: 2px;
+}
+
+.color-field > [role="group"] > button:focus-visible {
+  outline: 4px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<ColorPicker />
+```
+
+One part only. This is the one native page that doesn't look like its counterpart: the area and the hue slider are inside the browser's picker, which CSS doesn't reach, and a color input has no alpha.
+
 ## API Reference
 
 ### `ColorPicker`

@@ -1,6 +1,7 @@
 import { NumberInputMixins } from "../../demos/public/number-input/mixins.tsx"
 import { NumberInputDemo } from "../../demos/public/number-input/basic.tsx"
 import { NumberInputCurrency } from "../../demos/public/number-input/currency.tsx"
+import { NativeNumberInputDemo } from "../../demos/public/number-input/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -44,4 +45,18 @@ export default defineDoc({
     ["Enter", "Commits the typed text, formatting it."],
   ],
   notes: "Write the hidden input yourself, `<input mix={numberInput.hiddenInput()} />`: it carries the `name` and the plain number a form submits.",
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "An `<input type=\"number\">` with `min` and `max`: the browser keeps the value a number and steps it with the arrow keys. The value is a number, or `null` when empty. The two buttons are the page's, and call the input's `stepDown()` and `stepUp()`.",
+        component: NativeNumberInputDemo,
+        file: "number-input/native.tsx",
+      },
+    ],
+    styles: "number-input/native.css",
+    composition: `<NumberInput />`,
+    notes: "One part only: there are no Increment, Decrement or ScrubArea parts, and no formatting of the number as it's shown.",
+  },
 })

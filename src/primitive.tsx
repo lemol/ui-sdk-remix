@@ -80,7 +80,7 @@ import type { Forwardable, Optional } from "./internal/forwardable.ts"
  * Attributes core writes as `""` that Remix would set as a property, where
  * `""` means false. They become `true`.
  */
-const booleans = new Set(["hidden", "disabled", "readonly", "required", "inert", "multiple", "autofocus"])
+const booleans = new Set(["hidden", "disabled", "readonly", "required", "inert", "multiple", "autofocus", "open"])
 
 const styles = new Map<string, Record<string, string>>()
 
@@ -141,6 +141,11 @@ export function hostPatch(props: ElementProps, own: Attrs): ElementProps {
       patch[name] = name === "hidden" && raw === "until-found" ? raw : true
       continue
     }
+    if ((platformReferences.has(name) || name === "type") && props[name] != null) {
+      // The app named the element itself, like a dialog it gave an id of its
+      // own, or wrote the element's `type`, like a button that submits.
+      continue
+    }
     if (name === "checked") {
       // Core's `checked` is the default checkedness, which a form reset returns
       // to; core writes the current one itself. Remix's `checked` would control it.
@@ -150,6 +155,65 @@ export function hostPatch(props: ElementProps, own: Attrs): ElementProps {
     patch[name] = raw
   }
   return patch
+}
+
+/**
+ * Attributes that name the element the platform acts on, like the dialog a
+ * button's `command` opens. Core keeps its ARIA references on an id the
+ * author wrote; these follow it here.
+ */
+const platformReferences = new Set(["commandfor", "popovertarget", "interestfor"])
+
+/** The ids authors wrote on parts' elements, by the id the part made, per instance. */
+const ownIds = new WeakMap<object, { ids: Map<string, string>; listeners: Set<() => void> }>()
+
+/**
+ * A part's attributes with its platform references on the ids authors wrote.
+ * `given` is the id on the part's own element, which the other parts of the
+ * instance hear about: those rendered before it render again.
+ */
+function followOwnIds(part: Part, own: Attrs, given?: unknown, note = false): Attrs {
+  let entry = ownIds.get(part.store)
+  const made = own.id
+  if (note && typeof made === "string") {
+    const written = typeof given === "string" && given !== made ? given : undefined
+    if (written !== entry?.ids.get(made)) {
+      if (!entry) {
+        ownIds.set(part.store, (entry = { ids: new Map(), listeners: new Set() }))
+      }
+      if (written === undefined) {
+        entry.ids.delete(made)
+      } else {
+        entry.ids.set(made, written)
+      }
+      for (const listener of entry.listeners) {
+        listener()
+      }
+    }
+  }
+  if (!entry?.ids.size) {
+    return own
+  }
+  let result: Record<string, string | undefined> | undefined
+  for (const name of platformReferences) {
+    const id = own[name]
+    const written = id === undefined ? undefined : entry.ids.get(id)
+    if (written !== undefined) {
+      ;(result ??= { ...own })[name] = written
+    }
+  }
+  return result ?? own
+}
+
+/** Runs `listener` when an author's id joins or leaves the instance's parts. */
+function onOwnIds(part: Part, listener: () => void): () => void {
+  let entry = ownIds.get(part.store)
+  if (!entry) {
+    ownIds.set(part.store, (entry = { ids: new Map(), listeners: new Set() }))
+  }
+  const { listeners } = entry
+  listeners.add(listener)
+  return () => listeners.delete(listener)
 }
 
 function sameAttrs(a: Attrs, b: Attrs, skip?: readonly string[]): boolean {
@@ -405,7 +469,7 @@ export function createPartMixin(merge: MergeAttrs, mode: PartMixinMode = {}) {
     if (mode.absent && isPresent(current, slotProps) !== showing) {
       return safeUpdate(handle, signal)
     }
-    if (shown && sameAttrs(partAttrs(current, slotProps), shown, directNames(current))) {
+    if (shown && sameAttrs(followOwnIds(current, partAttrs(current, slotProps)), shown, directNames(current))) {
       return
     }
     safeUpdate(handle, signal)
@@ -418,11 +482,16 @@ export function createPartMixin(merge: MergeAttrs, mode: PartMixinMode = {}) {
     }
     watched?.stop()
     // Live keys never change attributes: core writes the ones that read them.
-    const stop = subscribe(current, (liveOnly) => {
+    const unsubscribe = subscribe(current, (liveOnly) => {
       if (!liveOnly) {
         check()
       }
     })
+    const unfollow = onOwnIds(current, check)
+    const stop = () => {
+      unsubscribe()
+      unfollow()
+    }
     watched = { part: current, stop }
   }
 
@@ -504,7 +573,7 @@ export function createPartMixin(merge: MergeAttrs, mode: PartMixinMode = {}) {
       }
     }
     takeOwnId(next, props.id)
-    const own = partAttrs(next, slotProps)
+    const own = followOwnIds(next, partAttrs(next, slotProps), props.id, true)
     shown = own
     const patch = merge(props, own, next)
     if ("value" in patch && props.value === undefined && editable.has(hostType as string) && !fixedValue.has(String(patch.type ?? props.type))) {

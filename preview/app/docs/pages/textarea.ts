@@ -1,5 +1,6 @@
 import { TextareaDemo } from "../../demos/public/textarea/basic.tsx"
 import { TextareaComposer } from "../../demos/public/textarea/composer.tsx"
+import { NativeTextareaDemo } from "../../demos/public/textarea/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -28,4 +29,18 @@ export default defineDoc({
     ["Shift+Enter", "With submitShortcut=\"enter\", adds a line."],
     ["Mod+Enter", "With submitShortcut=\"mod+enter\", runs onSubmit, or submits the form."],
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "The textarea grows with its text through `field-sizing: content` in the stylesheet, so it needs no option for it. `textarea.onValueChange()` hears each change for the counter.",
+        component: NativeTextareaDemo,
+        file: "textarea/native.tsx",
+      },
+    ],
+    styles: "textarea/native.css",
+    composition: `<Textarea />`,
+    notes: "Where the browser has no `field-sizing`, the textarea keeps its height and its resize handle.",
+  },
 })

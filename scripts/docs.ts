@@ -14,7 +14,7 @@
 import { apiReference, mixinComposition, type Field, type PartDoc, type PrimitiveDoc } from "../preview/app/docs/api.ts"
 import { catalog, type CatalogEntry } from "../preview/app/docs/catalog.ts"
 import { installCommands } from "../preview/app/docs/install.ts"
-import type { ComponentDoc } from "../preview/app/docs/types.ts"
+import type { ComponentDoc, NativeDoc } from "../preview/app/docs/types.ts"
 
 const root = new URL("..", import.meta.url).pathname
 const pages = `${root}preview/app/docs/pages/`
@@ -72,10 +72,29 @@ async function loadDoc(slug: string): Promise<ComponentDoc | undefined> {
   return (await import(file)).default
 }
 
-async function exampleBlock(doc: ComponentDoc, file: string): Promise<string> {
+async function exampleBlock(doc: Pick<ComponentDoc, "styles">, file: string): Promise<string> {
   const blocks = [fence(await Bun.file(`${demos}${file}`).text(), languageOf(file), file)]
   if (doc.styles) blocks.push(fence(await Bun.file(`${demos}${doc.styles}`).text(), "css", doc.styles))
   return blocks.join("\n\n")
+}
+
+/** A component's native entry: what its page under `/native` in the preview app shows. */
+async function nativeSection(slug: string, native: NativeDoc): Promise<string[]> {
+  const out = [
+    "## Native entry",
+    `\`ui-sdk-remix/${slug}/native\` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).`,
+  ]
+  for (const example of native.examples) {
+    if (native.examples.length > 1) out.push(`### ${example.title}`)
+    if (typeof example.description === "string") out.push(example.description)
+    out.push(await exampleBlock(native, example.file))
+  }
+  if (native.styles) {
+    out.push("A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.")
+  }
+  if (native.composition) out.push("The components nest like this:", fence(native.composition, "tsx"))
+  out.push(...[native.notes ?? []].flat())
+  return out
 }
 
 /** A component's page, with the same sections as its page in the preview app. */
@@ -156,6 +175,8 @@ async function componentPage(entry: CatalogEntry): Promise<string> {
     if (notes.length) out.push("## Notes", ...notes)
   }
 
+  if (doc?.native) out.push(...(await nativeSection(entry.slug, doc.native)))
+
   out.push("## API Reference")
   if (api && (api.primitives.length || api.extra.length)) {
     for (const primitive of api.primitives) out.push(...primitiveReference(primitive))
@@ -207,7 +228,7 @@ async function llmsTxt(): Promise<string> {
     ].join("\n"),
     await readmeGuide(),
     "## Component pages",
-    "Each page has the component's demo and examples as code, how its parts nest, its keyboard support, notes and every prop.",
+    "Each page has the component's demo and examples as code, how its parts nest, its keyboard support, notes and every prop. Where the component has a native entry, its page has that entry's example and stylesheet too.",
     index.join("\n"),
   ].join("\n\n")}\n`
 }

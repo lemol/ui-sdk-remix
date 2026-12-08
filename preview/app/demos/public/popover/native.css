@@ -1,0 +1,19 @@
+/*
+ * The look core's stylesheet gives a popover, on an element with `popover`.
+ * Its rule for [data-slot="popover-content"] already draws the box, and sets
+ * its display: this gives a closed popover its own back.
+ */
+[data-slot="popover-content"][popover]:not(:popover-open) {
+  display: none;
+}
+
+/*
+ * The browser centers a popover in the viewport with `inset: 0` and auto
+ * margins. Next to its trigger it has to take its own size, and this only
+ * where anchors exist: elsewhere it stays in the middle of the viewport.
+ */
+@supports (position-area: block-end) {
+  [data-slot="popover-content"][popover] {
+    inset: auto;
+  }
+}

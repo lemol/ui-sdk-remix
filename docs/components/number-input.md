@@ -224,6 +224,161 @@ export const NumberInputMixins = clientEntry(import.meta.url, function NumberInp
 
 Write the hidden input yourself, `<input mix={numberInput.hiddenInput()} />`: it carries the `name` and the plain number a form submits.
 
+## Native entry
+
+`ui-sdk-remix/number-input/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+An `<input type="number">` with `min` and `max`: the browser keeps the value a number and steps it with the arrow keys. The value is a number, or `null` when empty. The two buttons are the page's, and call the input's `stepDown()` and `stepUp()`.
+
+```tsx title="number-input/native.tsx"
+import { clientEntry, on, type Handle } from "remix/component"
+import { field } from "ui-sdk-remix/field/native"
+import { numberInput } from "ui-sdk-remix/number-input/native"
+
+const min = 1
+const max = 12
+
+/** Steps the input beside the button, the way its own arrows do, and says so with an `input` event. */
+const step = (by: 1 | -1) =>
+  on<HTMLButtonElement>("click", (event) => {
+    const control = event.currentTarget.parentElement!.querySelector("input")!
+    if (by > 0) control.stepUp()
+    else control.stepDown()
+    control.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+
+export const NativeNumberInputDemo = clientEntry(import.meta.url, function NativeNumberInputDemo(handle: Handle) {
+  let guests: number | null = 2
+
+  return () => (
+    <field.Context>
+      <div mix={field.root()}>
+        <label mix={field.label()}>Guests</label>
+        <div class="number-stepper" role="group">
+          <button type="button" aria-label="Fewer guests" tabIndex={-1} disabled={guests !== null && guests <= min} mix={step(-1)} />
+          <numberInput.Context value={guests}>
+            {/* The browser keeps the value a number within min and max, and steps it with the arrow keys. */}
+            <input
+              name="guests"
+              min={min}
+              max={max}
+              mix={[
+                field.control(),
+                numberInput.root(),
+                numberInput.onValueChange((event) => {
+                  guests = event.value
+                  handle.update()
+                }),
+              ]}
+            />
+          </numberInput.Context>
+          <button type="button" aria-label="More guests" tabIndex={-1} disabled={guests !== null && guests >= max} mix={step(1)} />
+        </div>
+        <p mix={field.description()}>Up to 12. The arrow keys change it too.</p>
+      </div>
+    </field.Context>
+  )
+})
+```
+
+```css title="number-input/native.css"
+/*
+ * The look core's stylesheet gives a number input, on an
+ * <input type="number">. The browser's own arrows are taken away: the two
+ * buttons around the input are the page's, and call its stepDown() and
+ * stepUp().
+ */
+.number-stepper {
+  display: inline-flex;
+}
+
+.number-stepper > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--ui-spacing) * 8);
+  height: calc(var(--ui-spacing) * 8);
+  padding: 0;
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius);
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  cursor: pointer;
+}
+
+.number-stepper > button::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--ui-icon-plus) center / contain no-repeat;
+}
+
+.number-stepper > button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.number-stepper > button:first-child::before {
+  mask-image: var(--ui-icon-minus);
+}
+
+.number-stepper > button:last-child {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.number-stepper > button:hover:not(:disabled) {
+  background: var(--ui-muted);
+}
+
+.number-stepper > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[data-slot="number-input"] {
+  position: relative;
+  appearance: textfield;
+  box-sizing: border-box;
+  width: 4rem;
+  height: calc(var(--ui-spacing) * 8);
+  margin: 0 -1px;
+  border: 1px solid var(--ui-input);
+  border-radius: 0;
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  font: inherit;
+  font-size: var(--ui-font-size);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+input[data-slot="number-input"]::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+input[data-slot="number-input"]:focus-visible {
+  z-index: 1;
+  border-color: var(--ui-ring-border);
+}
+
+input[data-slot="number-input"]:user-invalid {
+  border-color: var(--ui-destructive);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<NumberInput />
+```
+
+One part only: there are no Increment, Decrement or ScrubArea parts, and no formatting of the number as it's shown.
+
 ## API Reference
 
 ### `NumberInput`

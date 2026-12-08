@@ -1,0 +1,35 @@
+/*
+ * The look core's stylesheet gives a hover card, on an element with
+ * `popover="hint"`. Its rule for [data-slot="hover-card-content"] already
+ * draws the box, and sets its display: this gives a closed card its own back.
+ */
+[data-slot="hover-card-content"][popover]:not(:popover-open) {
+  display: none;
+}
+
+/*
+ * Next to its link the popover has to take its own size, and this only where
+ * anchors exist: elsewhere the browser keeps it in the middle of the
+ * viewport.
+ */
+@supports (position-area: block-end) {
+  [data-slot="hover-card-content"][popover] {
+    inset: auto;
+  }
+}
+
+/* The initials beside the name. */
+[data-slot="hover-card-content"] .initials {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--ui-spacing) * 8);
+  height: calc(var(--ui-spacing) * 8);
+  border-radius: var(--ui-radius);
+  background: var(--ui-muted);
+  color: var(--ui-muted-foreground);
+  font-size: calc(var(--ui-font-size) - 0.125rem);
+  font-weight: 500;
+  user-select: none;
+}

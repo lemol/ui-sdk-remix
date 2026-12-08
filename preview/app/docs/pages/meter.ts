@@ -2,6 +2,7 @@ import { MeterMixins } from "../../demos/public/meter/mixins.tsx"
 import { MeterDemo } from "../../demos/public/meter/basic.tsx"
 import { MeterLevels } from "../../demos/public/meter/levels.tsx"
 import { inline } from "../../ui/inline.tsx"
+import { NativeMeterDemo } from "../../demos/public/meter/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -37,4 +38,18 @@ export default defineDoc({
     <MeterIndicator />
   </MeterTrack>
 </Meter>`,
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "A `<meter>` with its `<label>`. `format` is what assistive technology says for the reading, as `aria-valuetext`.",
+        component: NativeMeterDemo,
+        file: "meter/native.tsx",
+      },
+    ],
+    styles: "meter/native.css",
+    composition: `<Meter />`,
+    notes: "One part only: the label and the reading are elements of the page, and the bar is styled through the element's pseudo-elements.",
+  },
 })

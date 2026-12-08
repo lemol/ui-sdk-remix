@@ -1,0 +1,35 @@
+/*
+ * The look core's stylesheet gives a checkbox, on an <input type="checkbox">.
+ * Its rule for [data-slot="checkbox"] already draws the box: this takes the
+ * browser's checkbox away and draws the mark.
+ */
+input[data-slot="checkbox"] {
+  appearance: none;
+  margin: 0;
+}
+
+input[data-slot="checkbox"]:is(:checked, :indeterminate) {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary);
+}
+
+input[data-slot="checkbox"]:is(:checked, :indeterminate)::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+  mask: var(--ui-icon-check) center / contain no-repeat;
+}
+
+input[data-slot="checkbox"]:indeterminate::before {
+  mask-image: var(--ui-icon-minus);
+}
+
+input[data-slot="checkbox"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[data-slot="checkbox"]:user-invalid {
+  border-color: var(--ui-destructive);
+}

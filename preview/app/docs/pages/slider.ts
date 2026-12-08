@@ -1,6 +1,7 @@
 import { SliderDemo } from "../../demos/public/slider/basic.tsx"
 import { SliderRange } from "../../demos/public/slider/range.tsx"
 import { SliderVertical } from "../../demos/public/slider/vertical.tsx"
+import { NativeSliderDemo } from "../../demos/public/slider/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -41,4 +42,18 @@ export default defineDoc({
     ["Shift+Arrow", "Changes it by `largeStep` too."],
     ["Home End", "Sets it to the minimum or maximum."],
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "The slider is an `<input type=\"range\">`: the browser moves it with the pointer and the keys. `slider.onValueChange()` hears each change, for the value beside the label and for the filled part of the track.",
+        component: NativeSliderDemo,
+        file: "slider/native.tsx",
+      },
+    ],
+    styles: "slider/native.css",
+    composition: `<Slider />`,
+    notes: "One thumb only: a range input holds one value. CSS can't read that value, so the page writes it as `--slider-fill` for the track's filled part.",
+  },
 })

@@ -1,6 +1,7 @@
 import { RatingMixins } from "../../demos/public/rating/mixins.tsx"
 import { RatingDemo } from "../../demos/public/rating/basic.tsx"
 import { RatingHalf } from "../../demos/public/rating/half.tsx"
+import { NativeRatingDemo } from "../../demos/public/rating/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -33,4 +34,22 @@ export default defineDoc({
     ["ArrowLeft ArrowDown", "Lowers it by `step`."],
     ["Home End", "Sets the lowest or highest score."],
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "A `<fieldset>` of radios, one per star. The value is a number, and the stylesheet fills the stars up to the checked one.",
+        component: NativeRatingDemo,
+        file: "rating/native.tsx",
+      },
+    ],
+    styles: "rating/native.css",
+    composition: `<Rating>
+  <label>
+    <input type="radio" />
+  </label>
+</Rating>`,
+    notes: "Whole stars only: a radio is checked or it isn't.",
+  },
 })

@@ -224,6 +224,188 @@ export const OTPInputMixins = clientEntry(import.meta.url, function OTPInputMixi
 
 Write the native input yourself, `<input mix={otpInput.control()} />`, inside the root after the slots: core lays it over them. Name it there, with `aria-label` or `aria-labelledby`.
 
+## Native entry
+
+`ui-sdk-remix/otp-input/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+One `<input autocomplete="one-time-code">` over six boxes. The browser types, pastes and fills the code from a text message; the page draws each character in its box, from the value `otpInput.onValueChange()` gives it.
+
+```tsx title="otp-input/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { otpInput } from "ui-sdk-remix/otp-input/native"
+
+const length = 6
+
+/** Three boxes, each showing one character of the code. */
+function Boxes(handle: Handle<{ code: string; from: number }>) {
+  return () => {
+    const { code, from } = handle.props
+    // The box the next character goes in, or the last one when the code is whole.
+    const active = Math.min(code.length, length - 1)
+    return (
+      <div class="otp-group" aria-hidden="true">
+        {[0, 1, 2].map((offset) => (
+          <div key={offset} class="otp-box" data-active={from + offset === active ? "" : undefined}>
+            {code[from + offset]}
+          </div>
+        ))}
+      </div>
+    )
+  }
+}
+
+export const NativeOTPInputDemo = clientEntry(import.meta.url, function NativeOTPInputDemo(handle: Handle) {
+  let code = ""
+  let status: "idle" | "checking" | "done" = "idle"
+
+  return () => (
+    <div>
+      <p>Enter the 6-digit code we sent to your phone.</p>
+      <div class="otp-field">
+        <Boxes code={code} from={0} />
+        <div class="otp-separator" aria-hidden="true" />
+        <Boxes code={code} from={3} />
+        <otpInput.Context value={code}>
+          {/* One real input over the boxes: the browser fills it from a text message, pastes into it and submits it. */}
+          <input
+            aria-label="Verification code"
+            name="code"
+            maxLength={length}
+            pattern={`[0-9]{${length}}`}
+            required
+            mix={[
+              otpInput.root(),
+              otpInput.onValueChange((event) => {
+                // Controlled, so the input keeps only the digits.
+                code = event.value.replace(/\D/g, "")
+                status = code.length === length ? "checking" : "idle"
+                handle.update()
+                if (status === "checking") {
+                  setTimeout(() => {
+                    status = "done"
+                    handle.update()
+                  }, 600)
+                }
+              }),
+            ]}
+          />
+        </otpInput.Context>
+      </div>
+      <p role="status">{status === "checking" ? "Checking the code…" : status === "done" ? "Verified." : ""}</p>
+    </div>
+  )
+})
+```
+
+```css title="otp-input/native.css"
+/*
+ * The look core's stylesheet gives an OTP input, on one <input>. The input
+ * lies over the boxes, unseen, and takes the typing, the paste and the code
+ * from a text message. The boxes are the page's: it draws a character of the
+ * input's value in each.
+ */
+.otp-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ui-spacing) * 2);
+}
+
+.otp-group {
+  display: flex;
+}
+
+.otp-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--ui-spacing) * 8);
+  height: calc(var(--ui-spacing) * 8);
+  border: 1px solid var(--ui-input);
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  font-size: var(--ui-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.otp-box + .otp-box {
+  margin-inline-start: -1px;
+}
+
+.otp-box:first-child {
+  border-start-start-radius: var(--ui-radius);
+  border-end-start-radius: var(--ui-radius);
+}
+
+.otp-box:last-child {
+  border-start-end-radius: var(--ui-radius);
+  border-end-end-radius: var(--ui-radius);
+}
+
+/* While the input has the focus, the box the next character goes in. */
+.otp-field:focus-within .otp-box[data-active] {
+  z-index: 1;
+  border-color: var(--ui-ring-border);
+  outline: 4px solid var(--ui-ring);
+}
+
+.otp-field:focus-within .otp-box[data-active]:empty::after {
+  width: 1px;
+  height: 1em;
+  background: currentColor;
+  content: "";
+}
+
+.otp-field:has(:user-invalid) .otp-box {
+  border-color: var(--ui-destructive);
+}
+
+.otp-separator {
+  display: flex;
+  color: var(--ui-muted-foreground);
+}
+
+.otp-separator::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--ui-icon-minus) center / contain no-repeat;
+}
+
+input[data-slot="otp-input"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  appearance: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font: 16px monospace;
+  letter-spacing: -0.5em;
+}
+
+input[data-slot="otp-input"]::selection {
+  background: transparent;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<OTPInput />
+```
+
+One part only: there are no Slot, Group or Separator parts, so boxes like these are elements of the page. Until the page hydrates, what's typed is in the input but not in the boxes.
+
 ## API Reference
 
 ### `OTPInput`

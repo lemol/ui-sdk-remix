@@ -1,0 +1,7 @@
+/*
+ * A native textarea takes core's look from [data-slot="textarea"] as it is.
+ * It grows with its text in CSS, where the browser sizes a field to its content.
+ */
+textarea[data-slot="textarea"] {
+  field-sizing: content;
+}

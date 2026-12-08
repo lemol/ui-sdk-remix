@@ -128,6 +128,107 @@ export const InputControlled = clientEntry(import.meta.url, function InputContro
 
 For an uncontrolled input, put `defaultValue` on the `<input>` itself: it's in the server HTML, and core reads it as it binds and writes the live value from then on. A `value` on the element would make Remix control it: control the text with `value` on `input.Context` instead, as in the second example.
 
+## Native entry
+
+`ui-sdk-remix/input/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A search `<input>`. The browser draws its clear button and empties it on Escape, so the frame around it holds only the icon.
+
+```tsx title="input/native.tsx"
+import { clientEntry } from "remix/component"
+import { input } from "ui-sdk-remix/input/native"
+
+export const NativeInputDemo = clientEntry(import.meta.url, function NativeInputDemo() {
+  return () => (
+    <div class="search-field">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.5" />
+        <path d="m10.5 10.5 3 3" />
+      </svg>
+      <input.Context defaultValue="Remix">
+        {/* A search input clears itself: the browser draws the button, and Escape empties it. */}
+        <input type="search" aria-label="Search" placeholder="Search projects" mix={input.root()} />
+      </input.Context>
+    </div>
+  )
+})
+```
+
+```css title="input/native.css"
+/*
+ * A native input takes core's look from [data-slot="input"] as it is. This is
+ * the frame around the search input and its icon, and the browser's own clear
+ * button drawn like the rest.
+ */
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ui-spacing) * 1);
+  box-sizing: border-box;
+  min-width: 0;
+  height: calc(var(--ui-spacing) * 8);
+  padding-inline: calc(var(--ui-spacing) * 2.5) calc(var(--ui-spacing) * 1);
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius);
+  background: var(--ui-background);
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-font-size);
+}
+
+.search-field:has(:focus-visible) {
+  border-color: var(--ui-ring-border);
+  outline: 4px solid var(--ui-ring);
+}
+
+.search-field > svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.search-field input[data-slot="input"] {
+  flex: 1;
+  height: 100%;
+  /* Room at the end for the clear button, which the rule below moves into it. */
+  padding: 0;
+  padding-inline-end: calc(var(--ui-spacing) * 7);
+  border: 0;
+  background: transparent;
+  color: var(--ui-foreground);
+  outline: none;
+  appearance: none;
+}
+
+.search-field input::-webkit-search-cancel-button {
+  appearance: none;
+  flex-shrink: 0;
+  width: calc(var(--ui-spacing) * 6);
+  height: calc(var(--ui-spacing) * 6);
+  margin-inline: calc(var(--ui-spacing) * 1) calc(var(--ui-spacing) * -7);
+  /* Chrome shows it only while the input is hovered or focused. */
+  opacity: 1;
+  pointer-events: auto;
+  background: var(--ui-muted-foreground);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='m4 4 8 8M12 4l-8 8'/%3E%3C/svg%3E")
+    center / 1rem no-repeat;
+  cursor: pointer;
+}
+
+.search-field input::-webkit-search-cancel-button:hover {
+  background: var(--ui-foreground);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Input />
+```
+
+Firefox draws no clear button in a search input.
+
 ## API Reference
 
 ### `Input`

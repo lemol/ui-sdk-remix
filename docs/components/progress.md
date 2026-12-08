@@ -194,6 +194,112 @@ export const ProgressMixins = clientEntry(import.meta.url, function ProgressMixi
 })
 ```
 
+## Native entry
+
+`ui-sdk-remix/progress/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<progress>` with its `<label>`: the browser draws the track and tells assistive technology the value. `format` is what it says for it, as `aria-valuetext`.
+
+```tsx title="progress/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { button } from "ui-sdk-remix/button/native"
+import { progress } from "ui-sdk-remix/progress/native"
+
+export const NativeProgressDemo = clientEntry(import.meta.url, function NativeProgressDemo(handle: Handle) {
+  let value = 0
+  let timer: ReturnType<typeof setInterval> | undefined
+  const stop = () => clearInterval(timer)
+  handle.signal.addEventListener("abort", stop)
+
+  function upload() {
+    stop()
+    value = 0
+    handle.update()
+    timer = setInterval(() => {
+      value = Math.min(100, value + 4 + Math.round(Math.random() * 8))
+      if (value === 100) stop()
+      handle.update()
+    }, 120)
+  }
+
+  return () => (
+    <div style={{ display: "grid", justifyItems: "start", gap: "1rem", width: "min(100%, 20rem)" }}>
+      <div class="progress-field">
+        <label for="native-progress-upload">{value === 100 ? "Uploaded report.pdf" : "Uploading report.pdf"}</label>
+        <span aria-hidden="true">{value}%</span>
+        <progress.Context value={value} format={(_value, percent) => `${Math.round(percent)}%`}>
+          {/* The track and its filled part are the <progress> element's own. */}
+          <progress id="native-progress-upload" mix={progress.root()} />
+        </progress.Context>
+      </div>
+      <button.Context action={upload}>
+        <button mix={button.root()}>{value === 0 ? "Start upload" : "Upload again"}</button>
+      </button.Context>
+    </div>
+  )
+})
+```
+
+```css title="progress/native.css"
+/*
+ * The look core's stylesheet gives a progress bar, on a <progress>. The
+ * element is the track and the browser's own bar inside it is the filled
+ * part; its label and its value are beside it, in a grid.
+ */
+.progress-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(var(--ui-spacing) * 1.5);
+  width: 100%;
+  min-width: 12rem;
+}
+
+.progress-field > label {
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-weight: 500;
+}
+
+.progress-field > span {
+  color: var(--ui-muted-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-variant-numeric: tabular-nums;
+}
+
+progress[data-slot="progress"] {
+  appearance: none;
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  height: 0.5rem;
+  overflow: clip;
+  border: 0 solid;
+  border-radius: calc(var(--ui-radius) / 2);
+  background: var(--ui-muted);
+}
+
+progress[data-slot="progress"]::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress[data-slot="progress"]::-webkit-progress-value {
+  background: var(--ui-primary);
+}
+
+progress[data-slot="progress"]::-moz-progress-bar {
+  background: var(--ui-primary);
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Progress />
+```
+
+One part only: the label and the value are elements of the page, and the track and its filled part are styled through the element's pseudo-elements.
+
 ## API Reference
 
 ### `Progress`

@@ -1,5 +1,6 @@
 import { AccordionDemo } from "../../demos/public/accordion/basic.tsx"
 import { AccordionMultiple } from "../../demos/public/accordion/multiple.tsx"
+import { NativeAccordionDemo } from "../../demos/public/accordion/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -31,4 +32,25 @@ export default defineDoc({
     ["ArrowDown ArrowUp", "Moves focus to the next or previous trigger."],
     ["Home End", "Moves focus to the first or last trigger."],
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "Each item is a `<details>`. The items share a `name`, so the browser keeps one open at a time, with no script. The heading goes inside the summary.",
+        component: NativeAccordionDemo,
+        file: "accordion/native.tsx",
+      },
+    ],
+    styles: "accordion/native.css",
+    composition: `<Accordion>
+  <AccordionItem>
+    <AccordionTrigger>
+      <AccordionHeader />
+    </AccordionTrigger>
+    <AccordionPanel />
+  </AccordionItem>
+</Accordion>`,
+    notes: "The arrow keys don't move between the triggers: each summary is a Tab stop, as the browser has it.",
+  },
 })

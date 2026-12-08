@@ -8,6 +8,7 @@ API reference. It is a Remix 3 app, run by Bun.
 bun run preview          # http://localhost:44100/components
 bun test test/preview    # every page renders, hydrates, and its demos work
 bun scripts/preview-shot.ts /components/select shot.png [--dark] [--full] [--click="text=Open"]
+bun scripts/preview-diff.ts select out/ [--dark] [--click="button"] [--clip="dialog[open]"]   # a page against its native one
 bun run build:preview    # the static site, in dist/preview
 PREVIEW_URL=https://ui-sdk-remix.vercel.app bun test test/preview   # test a deployed preview
 ```
@@ -18,7 +19,7 @@ PREVIEW_URL=https://ui-sdk-remix.vercel.app bun test test/preview   # test a dep
 preview/
 ├── server.ts                    # Bun.serve → router.fetch
 └── app/
-    ├── routes.ts                # /, /components, /components/:name, /assets/*
+    ├── routes.ts                # /, /components, /components/:name, /native, /native/:name, /assets/*
     ├── router.ts                # render({ assets }) middleware, controllers
     ├── assets.ts                # Remix's asset server: app public/ folders, src/, npm
     ├── actions/
@@ -28,10 +29,12 @@ preview/
     │   └── components/          # the index and component pages
     ├── docs/
     │   ├── catalog.ts           # every component: slug, title, summary
+    │   ├── native.ts            # which components have a native entry, and its exports
     │   ├── api.ts               # the API reference, read from core's schemas and types
-    │   └── pages/<slug>.ts      # a component's examples, composition, keyboard, notes
+    │   └── pages/<slug>.ts      # a component's examples, composition, keyboard, notes, and its native page
     ├── demos/public/<slug>/     # the demos: client entries, styled by core's web.css
-    └── ui/                      # layout, highlighter; public/: search, theme, code tabs
+    │   └── native.tsx, native.css   # the native entry's demo, and the look of core's web.css for it
+    └── ui/                      # layout, highlighter; public/: search, theme, Native switch, code tabs
 ```
 
 - Components get their look from `@ui-sdk/core/web.css`, loaded on every page
@@ -46,6 +49,26 @@ preview/
   primitive's options and parts from its schema, their descriptions and
   types from `@ui-sdk/core`'s `.d.ts` files, and the parts' summaries from
   this package's documentation comments.
+
+## Native pages
+
+A component with a native entry, `ui-sdk-remix/<slug>/native`, has a second
+page at `/native/<slug>`: the same example, written with the native entry
+only. The Native switch in the header moves between the two, and every link
+stays on the side you're on. A component with no native entry shows its one
+page on both sides, and says so; the sidebar dims it.
+
+The two pages have to look the same. Core's stylesheet reaches a native part
+by its `data-slot`, and `demos/public/<slug>/native.css` draws what the
+browser draws itself: a checkbox's mark, a slider's track, a closed
+`<dialog>`. It's loaded on the native page only, shown as a tab beside the
+example's code, and shipped in `docs/components/<slug>.md`.
+
+`test/preview/native.browser.test.ts` holds them to it: each native demo
+imports native entries only, and its first example draws the same pixels as
+the component's. The few that can't are listed in the test with the reason.
+`scripts/preview-diff.ts` writes both screenshots and their difference while
+you work on one, in dark mode or with a popup open too.
 
 ## Static build
 
@@ -90,7 +113,11 @@ page that fetched from the app at runtime would fail once deployed.
 3. Describe the page in `app/docs/pages/<slug>.ts` with `defineDoc()`: its
    examples (the first shows under the title), the parts' composition, keys,
    and notes on what is particular to this package.
-4. Run `bun run docs`. The package ships each page as Markdown too, in
+4. If the component has a native entry, write `app/demos/public/<slug>/native.tsx`
+   with it, and `native.css` for what core's stylesheet doesn't draw on the
+   browser's element, and name both in the page's `native` block. Compare
+   with `bun scripts/preview-diff.ts <slug>` until it says `identical`.
+5. Run `bun run docs`. The package ships each page as Markdown too, in
    `docs/components/<slug>.md`, with `docs/llms.txt` as their index, for
    agents. Both are generated from the catalog, the page and its demos, and
    `bun run check` fails while they're out of date.

@@ -1,0 +1,78 @@
+/*
+ * The look core's stylesheet gives a time input, on an <input type="time">.
+ * Its rule for [data-slot="time-input"] already draws the frame. The parts of
+ * the time are the browser's, reached through its pseudo-elements, and its
+ * clock button is taken away: delete that rule to have the browser's picker
+ * back.
+ */
+input[data-slot="time-input"] {
+  padding-block: 0;
+  font: inherit;
+  font-size: var(--ui-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+input[data-slot="time-input"]:focus-visible {
+  border-color: var(--ui-ring-border);
+  outline: 4px solid var(--ui-ring);
+}
+
+input[data-slot="time-input"]:user-invalid {
+  border-color: var(--ui-destructive);
+}
+
+input[data-slot="time-input"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[data-slot="time-input"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+input[data-slot="time-input"]::-webkit-datetime-edit,
+input[data-slot="time-input"]::-webkit-datetime-edit-fields-wrapper {
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+/* As wide as its parts: the browser sizes it for parts of its own width. */
+input[data-slot="time-input"]::-webkit-datetime-edit {
+  min-width: max-content;
+  max-width: max-content;
+}
+
+/* The text between the parts. */
+input[data-slot="time-input"]::-webkit-datetime-edit-text {
+  padding: 0 1px;
+  color: var(--ui-muted-foreground);
+  white-space: pre;
+}
+
+input[data-slot="time-input"]::-webkit-datetime-edit-hour-field,
+input[data-slot="time-input"]::-webkit-datetime-edit-minute-field,
+input[data-slot="time-input"]::-webkit-datetime-edit-second-field,
+input[data-slot="time-input"]::-webkit-datetime-edit-ampm-field {
+  box-sizing: border-box;
+  width: calc(2ch + 4px);
+  height: calc(var(--ui-spacing) * 5.5);
+  padding: 0 2px;
+  border-radius: calc(var(--ui-radius) / 2);
+  /* The digits in the middle of the part's height, whatever the line height around it. */
+  align-content: center;
+  text-box: trim-both text;
+  text-align: center;
+}
+
+input[data-slot="time-input"]::-webkit-datetime-edit-ampm-field {
+  width: calc(2.6ch + 4px);
+}
+
+input[data-slot="time-input"]::-webkit-datetime-edit-hour-field:focus,
+input[data-slot="time-input"]::-webkit-datetime-edit-minute-field:focus,
+input[data-slot="time-input"]::-webkit-datetime-edit-second-field:focus,
+input[data-slot="time-input"]::-webkit-datetime-edit-ampm-field:focus {
+  background: var(--ui-primary);
+  color: var(--ui-primary-foreground);
+}

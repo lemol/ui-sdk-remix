@@ -1,0 +1,21 @@
+/*
+ * A native field takes core's look from its parts' [data-slot] as it is. The
+ * browser decides when the control is invalid, with :user-invalid: these
+ * rules show the error then, and mark the control, with no script.
+ */
+[data-slot="field-error"] {
+  display: none;
+}
+
+[data-slot="field"]:has(:user-invalid) [data-slot="field-error"],
+[data-slot="field"][data-invalid] [data-slot="field-error"] {
+  display: block;
+}
+
+[data-slot="field"] [data-slot="input"]:is(:user-invalid, [aria-invalid="true"]) {
+  border-color: var(--ui-destructive);
+}
+
+[data-slot="field"] [data-slot="input"]:is(:user-invalid, [aria-invalid="true"]):focus-visible {
+  outline-color: color-mix(in oklab, var(--ui-destructive) 20%, transparent);
+}

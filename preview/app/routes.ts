@@ -7,4 +7,9 @@ export const routes = route({
     index: get("/components"),
     show: get("/components/:name"),
   },
+  // The same pages, with each component's native entry where it has one.
+  native: {
+    index: get("/native"),
+    show: get("/native/:name"),
+  },
 })

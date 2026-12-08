@@ -187,6 +187,132 @@ export const RatingMixins = clientEntry(import.meta.url, function RatingMixins(h
 | `ArrowLeft` `ArrowDown` | Lowers it by `step`. |
 | `Home` `End` | Sets the lowest or highest score. |
 
+## Native entry
+
+`ui-sdk-remix/rating/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<fieldset>` of radios, one per star. The value is a number, and the stylesheet fills the stars up to the checked one.
+
+```tsx title="rating/native.tsx"
+import { clientEntry, type Handle } from "remix/component"
+import { rating } from "ui-sdk-remix/rating/native"
+
+const labels = ["Terrible", "Poor", "Okay", "Good", "Excellent"]
+
+export const NativeRatingDemo = clientEntry(import.meta.url, function NativeRatingDemo(handle: Handle) {
+  let value: number | null = 3
+
+  return () => (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem" }}>
+      <span id="native-rating-demo-label">How was your stay?</span>
+      <rating.Context value={value}>
+        <fieldset
+          aria-labelledby="native-rating-demo-label"
+          mix={[
+            rating.root(),
+            rating.onValueChange((event) => {
+              value = event.value
+              handle.update()
+            }),
+          ]}
+        >
+          {/* One radio per star, in a label the stylesheet draws as a star. */}
+          {[1, 2, 3, 4, 5].map((star) => (
+            <label key={star}>
+              <input
+                type="radio"
+                name="stay"
+                value={star}
+                aria-label={star === 1 ? "1 star" : `${star} stars`}
+                defaultChecked={star === value}
+              />
+            </label>
+          ))}
+        </fieldset>
+      </rating.Context>
+      <output>{value ? labels[value - 1] : "Not rated"}</output>
+    </div>
+  )
+})
+```
+
+```css title="rating/native.css"
+/*
+ * The look core's stylesheet gives a rating, on a <fieldset> of
+ * <input type="radio">. Its rule for [data-slot="rating"] already lines the
+ * stars up: each star is a label, filled when its radio or a later one is
+ * checked.
+ */
+fieldset[data-slot="rating"] {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset[data-slot="rating"] > label {
+  position: relative;
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+}
+
+fieldset[data-slot="rating"] > label::before {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-input);
+  content: "";
+  mask: var(--ui-icon-star) center / contain no-repeat;
+  pointer-events: none;
+}
+
+fieldset[data-slot="rating"] > label:is(:has(:checked), :has(~ label :checked))::before {
+  background: var(--ui-primary);
+}
+
+/* Under the pointer, the stars up to it show what a press would give. */
+fieldset[data-slot="rating"]:has(> label:hover) > label::before {
+  background: var(--ui-input);
+}
+
+fieldset[data-slot="rating"] > label:is(:hover, :has(~ label:hover))::before {
+  background: var(--ui-muted-foreground);
+}
+
+fieldset[data-slot="rating"] > label:has(:focus-visible) {
+  outline: 4px solid var(--ui-ring);
+}
+
+fieldset[data-slot="rating"]:disabled {
+  opacity: 0.5;
+}
+
+fieldset[data-slot="rating"] input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Rating>
+  <label>
+    <input type="radio" />
+  </label>
+</Rating>
+```
+
+Whole stars only: a radio is checked or it isn't.
+
 ## API Reference
 
 ### `Rating`

@@ -120,6 +120,111 @@ Every part component takes its element's props, `class`, `style` and `children` 
 
 A mixin can't remove its element, so a closed panel stays in the page with `hidden`, and `hiddenUntilFound` lets the browser's find-in-page open it. To leave a closed panel out of the page, render it conditionally from `collapsible.read(handle).present("panel")`, as here.
 
+## Native entry
+
+`ui-sdk-remix/collapsible/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<details>` and its `<summary>`: the browser opens and closes it, with the keyboard too, and finds text inside a closed one. `collapsible.Context` reports each change and can control it.
+
+```tsx title="collapsible/native.tsx"
+import { clientEntry } from "remix/component"
+import { collapsible } from "ui-sdk-remix/collapsible/native"
+
+const repositories = ["remix-run/remix", "vercel-labs/ui", "oven-sh/bun", "microsoft/typescript"]
+
+export const NativeCollapsibleDemo = clientEntry(import.meta.url, function NativeCollapsibleDemo() {
+  return () => (
+    <div class="starred" style={{ width: "min(100%, 20rem)" }}>
+      <span>
+        <strong>@ada</strong> starred 4 repositories
+      </span>
+      <collapsible.Context>
+        {/* The summary opens its details with no script, and the stylesheet picks its label from `[open]`. */}
+        <details mix={collapsible.root()}>
+          <summary mix={collapsible.trigger()}>
+            <span class="when-closed">Show all</span>
+            <span class="when-open">Hide</span>
+          </summary>
+          {/* A closed panel stays in the page, hidden: the browser's find-in-page opens it. */}
+          <div mix={collapsible.panel()}>
+            {repositories.slice(1).map((repository) => (
+              <div key={repository}>{repository}</div>
+            ))}
+          </div>
+        </details>
+      </collapsible.Context>
+      <div>{repositories[0]}</div>
+    </div>
+  )
+})
+```
+
+```css title="collapsible/native.css"
+/*
+ * The look core's stylesheet gives a collapsible, on a <details> and its
+ * <summary>. Its rule for [data-slot="collapsible-trigger"] already draws the
+ * summary as the trigger: this takes the browser's marker away, and turns the
+ * chevron from the element's own [open].
+ */
+summary[data-slot="collapsible-trigger"] {
+  list-style: none;
+}
+
+summary[data-slot="collapsible-trigger"]::-webkit-details-marker {
+  display: none;
+}
+
+details[data-slot="collapsible"][open] > summary::after {
+  rotate: 180deg;
+}
+
+details[data-slot="collapsible"]:not([open]) .when-open,
+details[data-slot="collapsible"][open] .when-closed {
+  display: none;
+}
+
+/*
+ * This example keeps one repository in view between the summary and the
+ * panel. The details gives up its own box, so its summary and its panel take
+ * their places in the grid around it.
+ */
+.starred {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.starred > details {
+  display: contents;
+}
+
+.starred > details > summary {
+  grid-area: 1 / 2;
+}
+
+.starred > div {
+  grid-area: 2 / 1 / auto / -1;
+}
+
+.starred > details::details-content {
+  grid-area: 3 / 1 / auto / -1;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Collapsible>
+  <CollapsibleTrigger />
+  <CollapsiblePanel />
+</Collapsible>
+```
+
+The trigger is the `<summary>`, the first child of its `<details>`, and everything else inside is the panel. This example keeps a line between the two in view, so its stylesheet lays the summary and the panel out in a grid around the details.
+
 ## API Reference
 
 ### `Collapsible`

@@ -32,6 +32,8 @@ const origin = "http://localhost"
 const pages: { path: string; file: string; status: number }[] = [
   { path: "/components", file: "components.html", status: 200 },
   ...catalog.map((entry) => ({ path: `/components/${entry.slug}`, file: `components/${entry.slug}.html`, status: 200 })),
+  { path: "/native", file: "native.html", status: 200 },
+  ...catalog.map((entry) => ({ path: `/native/${entry.slug}`, file: `native/${entry.slug}.html`, status: 200 })),
   { path: "/404", file: "404.html", status: 404 },
 ]
 

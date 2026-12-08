@@ -1,6 +1,7 @@
 import { SwitchMixins } from "../../demos/public/switch/mixins.tsx"
 import { SwitchDemo } from "../../demos/public/switch/basic.tsx"
 import { SwitchForm } from "../../demos/public/switch/form.tsx"
+import { NativeSwitchDemo } from "../../demos/public/switch/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -33,4 +34,17 @@ export default defineDoc({
     ["Space", "Turns the focused switch on or off."],
     ["Enter", "Turns the focused switch on or off."],
   ],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "Each switch is an `<input type=\"checkbox\" role=\"switch\">`, in a native field for its label and description. Its `name` and `disabled` are the input's own attributes.",
+        component: NativeSwitchDemo,
+        file: "switch/native.tsx",
+      },
+    ],
+    styles: "switch/native.css",
+    composition: `<Switch />`,
+  },
 })

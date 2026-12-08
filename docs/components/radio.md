@@ -223,6 +223,125 @@ export const RadioMixins = clientEntry(import.meta.url, function RadioMixins(han
 | `Space` | Checks the focused radio. |
 | `Tab` | Moves into the group, to the checked radio, and out of it. |
 
+## Native entry
+
+`ui-sdk-remix/radio/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+A `<fieldset>` of radios that share a `name`: the browser checks one at a time and moves between them with the arrow keys. The legend names the group, so it needs no field.
+
+```tsx title="radio/native.tsx"
+import { clientEntry } from "remix/component"
+import { radioGroup } from "ui-sdk-remix/radio/native"
+
+const options = [
+  { value: "all", label: "All new messages" },
+  { value: "mentions", label: "Direct messages and mentions" },
+  { value: "none", label: "Nothing" },
+]
+
+export const NativeRadioDemo = clientEntry(import.meta.url, function NativeRadioDemo() {
+  return () => (
+    <radioGroup.Context>
+      {/* A fieldset of radios that share a name: its legend names the group, and the checked one is its value. */}
+      <fieldset mix={radioGroup.root()}>
+        <legend>Notify me about</legend>
+        {options.map((option) => (
+          <label key={option.value}>
+            <input type="radio" name="notify" value={option.value} defaultChecked={option.value === "mentions"} />
+            {option.label}
+          </label>
+        ))}
+      </fieldset>
+    </radioGroup.Context>
+  )
+})
+```
+
+```css title="radio/native.css"
+/*
+ * The look core's stylesheet gives a radio group, on a <fieldset> of
+ * <input type="radio">. Its rule for [data-slot="radio-group"] already stacks
+ * the options: this takes the fieldset's frame away and draws each radio.
+ */
+fieldset[data-slot="radio-group"] {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset[data-slot="radio-group"] > legend {
+  margin-block-end: calc(var(--ui-spacing) * 1.5);
+  padding: 0;
+  color: var(--ui-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-weight: 500;
+}
+
+fieldset[data-slot="radio-group"] > label {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--ui-spacing) * 1.5);
+  font-size: var(--ui-font-size);
+  line-height: var(--ui-line-height);
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"] {
+  appearance: none;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  /* Centers the radio on the first line, so a long label wraps under its text. */
+  margin: calc((1lh - 1rem) / 2) 0 0;
+  border: 1px solid var(--ui-input);
+  border-radius: 50%;
+  background: var(--ui-background);
+  /* The label's line height, which the margin above is measured in. */
+  font: inherit;
+  cursor: pointer;
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"]:checked {
+  border-color: var(--ui-primary);
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"]:checked::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ui-primary);
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"]:focus-visible {
+  outline: 4px solid var(--ui-ring);
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<RadioGroup>
+  <legend />
+  <label>
+    <input type="radio" />
+  </label>
+</RadioGroup>
+```
+
+The radios are plain `<input type="radio">` elements, not parts: the group reads its value from the one that is checked.
+
 ## API Reference
 
 ### `RadioGroup`

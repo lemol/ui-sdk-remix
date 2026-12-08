@@ -1,0 +1,16 @@
+/*
+ * The look core's stylesheet gives a dialog, on a <dialog>. Its rule for
+ * [data-slot="dialog-content"] already draws the box, and sets its display:
+ * this gives a closed dialog its own back, and draws the browser's backdrop.
+ */
+dialog[data-slot="dialog-content"]:not([open]) {
+  display: none;
+}
+
+dialog[data-slot="dialog-content"] {
+  max-width: none;
+}
+
+dialog[data-slot="dialog-content"]::backdrop {
+  background: var(--ui-overlay);
+}

@@ -1,5 +1,6 @@
 import { CheckboxDemo } from "../../demos/public/checkbox/basic.tsx"
 import { CheckboxGroupDemo } from "../../demos/public/checkbox/group.tsx"
+import { NativeCheckboxDemo } from "../../demos/public/checkbox/native.tsx"
 import { defineDoc } from "../types.ts"
 
 export default defineDoc({
@@ -27,4 +28,17 @@ export default defineDoc({
   </Checkbox>
 </CheckboxGroup>`,
   keyboard: [["Space", "Checks or unchecks the focused checkbox."]],
+  native: {
+    examples: [
+      {
+        title: "Basic",
+        description:
+          "The checkbox is an `<input type=\"checkbox\">`, in a native field for its label and description. Its `name` is the input's own attribute, and the form submits it with no script.",
+        component: NativeCheckboxDemo,
+        file: "checkbox/native.tsx",
+      },
+    ],
+    styles: "checkbox/native.css",
+    composition: `<Checkbox />`,
+  },
 })

@@ -1,0 +1,67 @@
+/*
+ * The look core's stylesheet gives a radio group, on a <fieldset> of
+ * <input type="radio">. Its rule for [data-slot="radio-group"] already stacks
+ * the options: this takes the fieldset's frame away and draws each radio.
+ */
+fieldset[data-slot="radio-group"] {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset[data-slot="radio-group"] > legend {
+  margin-block-end: calc(var(--ui-spacing) * 1.5);
+  padding: 0;
+  color: var(--ui-foreground);
+  font-size: calc(var(--ui-font-size) - 0.0625rem);
+  font-weight: 500;
+}
+
+fieldset[data-slot="radio-group"] > label {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--ui-spacing) * 1.5);
+  font-size: var(--ui-font-size);
+  line-height: var(--ui-line-height);
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"] {
+  appearance: none;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  /* Centers the radio on the first line, so a long label wraps under its text. */
+  margin: calc((1lh - 1rem) / 2) 0 0;
+  border: 1px solid var(--ui-input);
+  border-radius: 50%;
+  background: var(--ui-background);
+  /* The label's line height, which the margin above is measured in. */
+  font: inherit;
+  cursor: pointer;
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"]:checked {
+  border-color: var(--ui-primary);
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"]:checked::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ui-primary);
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"]:focus-visible {
+  outline: 4px solid var(--ui-ring);
+}
+
+fieldset[data-slot="radio-group"] input[type="radio"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

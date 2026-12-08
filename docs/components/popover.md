@@ -146,6 +146,86 @@ export const PopoverPlacement = clientEntry(import.meta.url, function PopoverPla
 | `Tab` | Moves focus through the popover's content. |
 | `Escape` | Closes the popover and returns focus to the trigger. |
 
+## Native entry
+
+`ui-sdk-remix/popover/native` is this component on the browser's own element: its HTML works with no script, and the parts report and control it. [What a native entry adds and what it leaves out](../native.md).
+
+An element with `popover`, opened by its trigger through `popovertarget`, before the page hydrates too. The browser puts it in the top layer, closes it on Escape and on a press outside, and returns the focus. CSS anchor positioning places it against the trigger and flips it where it doesn't fit.
+
+```tsx title="popover/native.tsx"
+import { clientEntry } from "remix/component"
+import { field } from "ui-sdk-remix/field/native"
+import { input } from "ui-sdk-remix/input/native"
+import { popover } from "ui-sdk-remix/popover/native"
+
+export const NativePopoverDemo = clientEntry(import.meta.url, function NativePopoverDemo() {
+  return () => (
+    <popover.Context>
+      {/* The trigger opens the popover through `popovertarget`, before the page hydrates too. */}
+      <button mix={popover.trigger()}>Share</button>
+      {/* A `popover` element, in the top layer, placed against its trigger by CSS anchor positioning. */}
+      <div mix={popover.content({ sideOffset: 8 })}>
+        <h2 mix={popover.title()}>Share this document</h2>
+        <p mix={popover.description()}>Anyone with the link can view it.</p>
+        <field.Context>
+          <div mix={field.root()}>
+            <label mix={field.label()}>Link</label>
+            {/* A popover leaves the focus on its trigger, unless something inside asks for it with `autofocus`. */}
+            <input.Context defaultValue="https://example.com/d/q3-plan">
+              <input readOnly autofocus mix={[field.control(), input.root()]} />
+            </input.Context>
+          </div>
+        </field.Context>
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <button mix={popover.close()} data-variant="solid">
+            Done
+          </button>
+        </div>
+      </div>
+    </popover.Context>
+  )
+})
+```
+
+```css title="popover/native.css"
+/*
+ * The look core's stylesheet gives a popover, on an element with `popover`.
+ * Its rule for [data-slot="popover-content"] already draws the box, and sets
+ * its display: this gives a closed popover its own back.
+ */
+[data-slot="popover-content"][popover]:not(:popover-open) {
+  display: none;
+}
+
+/*
+ * The browser centers a popover in the viewport with `inset: 0` and auto
+ * margins. Next to its trigger it has to take its own size, and this only
+ * where anchors exist: elsewhere it stays in the middle of the viewport.
+ */
+@supports (position-area: block-end) {
+  [data-slot="popover-content"][popover] {
+    inset: auto;
+  }
+}
+```
+
+A native element isn't styled by `@ui-sdk/core/web.css` the way a part of the component above is: the stylesheet gives it the same look.
+
+The components nest like this:
+
+```tsx
+<Popover>
+  <PopoverTrigger />
+  <PopoverContent>
+    <PopoverTitle />
+    <PopoverDescription />
+    <PopoverClose />
+  </PopoverContent>
+</Popover>
+```
+
+There's no Arrow or Backdrop part. A browser without anchor positioning shows the popover in the middle of the viewport.
+
 ## API Reference
 
 ### `Popover`
