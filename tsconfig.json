@@ -11,7 +11,8 @@
     "module": "Preserve",
     "moduleResolution": "bundler",
     "types": [
-      "bun"
+      "bun",
+      "remix/assets/types/hmr"
     ],
     "strict": true,
     "noUncheckedIndexedAccess": true,

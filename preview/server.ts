@@ -12,3 +12,7 @@ const server = Bun.serve({
 })
 
 console.log(`UI SDK for Remix: http://localhost:${server.port}/components`)
+
+if (process.env.REMIX_BUN_HMR === "1") {
+  (await import("remix/bun-hmr/runtime")).emitServerReady()
+}

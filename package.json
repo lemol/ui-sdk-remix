@@ -136,18 +136,18 @@
     "exports": "bun scripts/exports.ts",
     "docs": "bun scripts/docs.ts",
     "check": "bun scripts/exports.ts --check && bun scripts/docs.ts --check && bun run typecheck && bun run test",
-    "preview": "bun --watch preview/server.ts",
+    "preview": "NODE_ENV=development bun preview/hmr.ts",
     "build:preview": "NODE_ENV=production bun scripts/build-preview.ts"
   },
   "peerDependencies": {
     "@ui-sdk/core": "0.1.0-beta.23",
-    "remix": "^3.4.0"
+    "remix": "^3.5.0"
   },
   "devDependencies": {
     "@types/bun": "1.4.4",
     "@ui-sdk/core": "0.1.0-beta.23",
     "playwright": "1.65.0",
-    "remix": "3.4.0",
+    "remix": "3.5.0",
     "typescript": "7.0.2"
   }
 }

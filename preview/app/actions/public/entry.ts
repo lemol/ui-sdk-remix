@@ -22,3 +22,9 @@ app.addEventListener("error", (event) => {
 
 await app.ready()
 document.documentElement.dataset.hydrated = ""
+
+if (import.meta.hot) {
+  import.meta.hot.on("server:update", async () => {
+    await app.frames.top.reload()
+  })
+}
